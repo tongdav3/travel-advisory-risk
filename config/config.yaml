@@ -103,3 +103,14 @@ model:
 text:
   zero_shot_model: facebook/bart-large-mnli
   risk_labels: [crime, terrorism, kidnapping, civil unrest, health, natural hazard]
+
+indices:
+  # Two axes, each the equal-weight mean of within-tier z-scores (sign: + = more risk).
+  # Never averaged together. PCA is a coherence check only (features.build.coherence).
+  axes:
+    serious:            # counted deaths per 100k residents (objective spine)
+      components: {ind_homicide_log: 1, ind_road_deaths: 1, ind_conflict_total_log: 1}
+      min_components: 2
+    perceived:          # survey / crowd-sourced perception of crime and safety
+      components: {per_gallup_loi: -1, per_numbeo_crime: 1}
+      min_components: 1

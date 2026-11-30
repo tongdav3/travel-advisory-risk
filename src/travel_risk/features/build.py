@@ -32,6 +32,7 @@ FCFG = CFG["features"]
 INTERIM = resolve("interim", CFG)
 PROCESSED = resolve("processed", CFG)
 REPORTS = resolve("reports", CFG)
+FIGURES = resolve("figures", CFG)
 COUNTRY_TABLE = PROCESSED / "country_table.csv"
 FEATURES = PROCESSED / "features.csv"
 DECISIONS = REPORTS / "02_merge_log.csv"
@@ -349,13 +350,150 @@ def encode(t: pd.DataFrame | None = None) -> pd.DataFrame:
     return f
 
 
-def build_indices():
-    """Return the two standardized risk indices (serious counted, perceived nuisance)."""
-    raise NotImplementedError   # Phase 5
+# --------------------------------------------------------------------------- indices
+
+INDICES = PROCESSED / "indices.csv"
+
+
+def _reference(f: pd.DataFrame) -> pd.Series:
+    """Standardization population: places rated by all three issuers."""
+    return f[["ca_level", "us_level", "uk_level"]].notna().all(axis=1)
+
+
+def _component_z(f: pd.DataFrame, spec: dict) -> pd.DataFrame:
+    """z-score each component (after its sign) against the reference population."""
+    ref = _reference(f)
+    z = {}
+    for col, sign in spec.items():
+        x = sign * f[col]
+        z[col] = (x - x[ref].mean()) / x[ref].std()
+    return pd.DataFrame(z, index=f.index)
+
+
+def build_indices(f: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Return the two standardized risk indices (serious counted, perceived nuisance).
+
+    Each axis is the mean of its components' z-scores, using only components from its own
+    tier, with a minimum number of components present (config `indices`). The mean is
+    re-standardized so both axes are in SD units of the rated population (0 = typical
+    rated place, positive = more risk). The axes are never averaged together.
+    """
+    if f is None:
+        f = pd.read_csv(FEATURES, index_col="iso3", keep_default_na=False, na_values=[""])
+    icfg = CFG["indices"]
+    ref = _reference(f)
+    out = pd.DataFrame(index=f.index)
+    for axis, a in icfg["axes"].items():
+        z = _component_z(f, a["components"])
+        n = z.notna().sum(axis=1)
+        idx = z.mean(axis=1).where(n >= a["min_components"])
+        idx = (idx - idx[ref].mean()) / idx[ref].std()
+        out = out.join(z.add_prefix(f"{axis}_z_"))
+        out[f"{axis}_n"] = n
+        out[f"{axis}_index"] = idx
+    out.to_csv(INDICES)
+    return out
+
+
+def coherence(f: pd.DataFrame | None = None) -> pd.DataFrame:
+    """PCA as a coherence check only (never used to weight an axis).
+
+    Per axis, on the reference places with every component present: share of variance
+    on PC1, PC1 loadings (all the same sign = the components measure one thing), and the
+    correlation between the equal-weight index and the PC1 score (near 1 = the equal
+    weights lose nothing).
+    """
+    from sklearn.decomposition import PCA
+    if f is None:
+        f = pd.read_csv(FEATURES, index_col="iso3", keep_default_na=False, na_values=[""])
+    rows = []
+    for axis, a in CFG["indices"]["axes"].items():
+        z = _component_z(f, a["components"])[_reference(f)].dropna()
+        pca = PCA().fit(z)
+        load = pd.Series(pca.components_[0], index=z.columns)
+        load *= np.sign(load.sum()) or 1
+        pc1 = pca.transform(z)[:, 0] * (np.sign(pca.components_[0].sum()) or 1)
+        rows.append({"axis": axis, "n_complete": len(z), "components": len(z.columns),
+                     "pc1_var_share": round(pca.explained_variance_ratio_[0], 3),
+                     "pc2_var_share": round(pca.explained_variance_ratio_[1], 3),
+                     "loadings": load.round(3).to_dict(),
+                     "same_sign": bool((load > 0).all() or (load < 0).all()),
+                     "r_index_vs_pc1": round(float(np.corrcoef(z.mean(axis=1), pc1)[0, 1]), 3)})
+    return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
     pd.set_option("display.width", 200)
     t = clean()
     f = encode(t)
-    print(t.shape, f.shape)
+    i = build_indices(f)
+    print(t.shape, f.shape, i.shape)
+
+
+def robustness(f: pd.DataFrame | None = None) -> pd.DataFrame:
+    """How much does each axis depend on its construction choices?
+
+    Spearman correlation (rated places) between the main index and: each leave-one-
+    component-out version; a percentile-rank mean instead of a z mean; and, for the
+    serious axis, a version that falls back to stale homicide values (pre-2013).
+    """
+    from scipy import stats
+    if f is None:
+        f = pd.read_csv(FEATURES, index_col="iso3", keep_default_na=False, na_values=[""])
+    ref = _reference(f)
+    rows = []
+
+    def rho(a, b):
+        d = pd.concat([a, b], axis=1)[ref].dropna()
+        return round(float(stats.spearmanr(d.iloc[:, 0], d.iloc[:, 1])[0]), 3), len(d)
+
+    for axis, a in CFG["indices"]["axes"].items():
+        spec = a["components"]
+        z = _component_z(f, spec)
+        main = z.mean(axis=1).where(z.notna().sum(axis=1) >= a["min_components"])
+        for drop in spec:
+            alt = z.drop(columns=drop).mean(axis=1)
+            r, n = rho(main, alt)
+            rows.append({"axis": axis, "variant": f"without {drop}", "rho_with_main": r, "n": n})
+        pct = pd.DataFrame({c: (s * f[c])[ref].rank(pct=True).reindex(f.index)
+                            for c, s in spec.items()})
+        r, n = rho(main, pct.mean(axis=1).where(pct.notna().sum(axis=1) >= a["min_components"]))
+        rows.append({"axis": axis, "variant": "percentile-rank mean", "rho_with_main": r, "n": n})
+        if axis == "serious":
+            g = f.assign(ind_homicide_log=f["ind_homicide_log"].fillna(
+                np.log1p(f["ind_homicide_stale"])))
+            zs = _component_z(g, spec)
+            alt = zs.mean(axis=1).where(zs.notna().sum(axis=1) >= a["min_components"])
+            r, n = rho(main, alt)
+            rows.append({"axis": axis, "variant": "with stale homicide", "rho_with_main": r,
+                         "n": n, "n_with_all_3": int((zs[ref].notna().sum(axis=1) == 3).sum())})
+    return pd.DataFrame(rows)
+
+
+def plot_axes(f: pd.DataFrame | None = None, label_top: int = 14) -> None:
+    """The two axes against each other, coloured by the mean of the three ratings."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    if f is None:
+        f = pd.read_csv(FEATURES, index_col="iso3", keep_default_na=False, na_values=[""])
+    i = pd.read_csv(INDICES, index_col="iso3", keep_default_na=False, na_values=[""])
+    a = f.join(i)[_reference(f)].dropna(subset=["serious_index", "perceived_index"])
+    lvl = a[["ca_level", "us_level", "uk_level"]].mean(axis=1)
+    fig, ax = plt.subplots(figsize=(9, 7))
+    sc = ax.scatter(a["serious_index"], a["perceived_index"], c=lvl, cmap="RdYlBu_r",
+                    vmin=0, vmax=3, s=36, edgecolor="k", linewidth=0.3)
+    fig.colorbar(sc, ax=ax, label="mean advisory level (CA, US, UK; 0-3)")
+    # label the places furthest from the origin
+    far = (a["serious_index"] ** 2 + a["perceived_index"] ** 2).nlargest(label_top).index
+    for iso in far:
+        ax.annotate(iso, (a.at[iso, "serious_index"], a.at[iso, "perceived_index"]),
+                    fontsize=7, xytext=(3, 3), textcoords="offset points")
+    ax.axhline(0, color="grey", lw=0.5)
+    ax.axvline(0, color="grey", lw=0.5)
+    ax.set(xlabel="serious counted index (homicide, road, conflict deaths per 100k; SD units)",
+           ylabel="perceived nuisance index (Gallup, Numbeo; SD units)",
+           title=f"Two risk axes, never blended (n={len(a)} rated places with both)")
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGURES / "05_axes.png", dpi=130, bbox_inches="tight")
+    plt.close(fig)
