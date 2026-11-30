@@ -1,8 +1,8 @@
 # Phase 2 findings: clean and encode
 
-Outputs: `data/processed/country_table.csv` (239 rows x 70 columns, one per ISO3: 217
-World Bank economies plus 22 rated territories and Taiwan), `data/processed/features.csv`
-(+ encoded columns), `data/interim/us_deaths_clean.csv` and `uk_consular_clean.csv`.
+Outputs: `data/processed/country_table.csv` (239 rows x 79 columns after the addendum below, one
+per ISO3: 217 World Bank economies plus 22 rated territories and Taiwan),
+`data/processed/features.csv` (92 columns: + encoded columns), `data/interim/us_deaths_clean.csv` and `uk_consular_clean.csv`.
 Every cleaning decision that touched a named country is in `02_merge_log.csv`; the full
 US cause mapping is in `02_us_cause_map.csv`.
 

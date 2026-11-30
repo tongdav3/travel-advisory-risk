@@ -422,14 +422,6 @@ def coherence(f: pd.DataFrame | None = None) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-if __name__ == "__main__":
-    pd.set_option("display.width", 200)
-    t = clean()
-    f = encode(t)
-    i = build_indices(f)
-    print(t.shape, f.shape, i.shape)
-
-
 def robustness(f: pd.DataFrame | None = None) -> pd.DataFrame:
     """How much does each axis depend on its construction choices?
 
@@ -497,3 +489,11 @@ def plot_axes(f: pd.DataFrame | None = None, label_top: int = 14) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / "05_axes.png", dpi=130, bbox_inches="tight")
     plt.close(fig)
+
+
+if __name__ == "__main__":
+    pd.set_option("display.width", 200)
+    t = clean()
+    f = encode(t)
+    i = build_indices(f)
+    print(t.shape, f.shape, i.shape)

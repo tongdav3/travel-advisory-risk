@@ -73,6 +73,9 @@ def pairwise_kappa(labels: pd.DataFrame, n_boot: int = 2000,
     rate. `mapping` recodes levels first (sensitivity scales).
     """
     seed = CFG["seed"]
+    # fixed label set: weighted kappa measures distance by label position, so a level
+    # missing from a bootstrap resample must not shrink the scale
+    levels = sorted(set(mapping.values())) if mapping else LEVELS
     rows = []
     for a, b in itertools.combinations(ISSUERS, 2):
         d = labels[[a, b]].dropna().astype(int)
@@ -86,7 +89,7 @@ def pairwise_kappa(labels: pd.DataFrame, n_boot: int = 2000,
                "mean_diff": round((d[a] - d[b]).mean(), 3)}
         for w in (None, "linear", "quadratic"):
             name = f"kappa_{w or 'unweighted'}"
-            f = (lambda s, w=w: cohen_kappa_score(s[a], s[b], weights=w))
+            f = (lambda s, w=w: cohen_kappa_score(s[a], s[b], labels=levels, weights=w))
             row[name] = round(f(d), 3)
             row[f"{name}_ci"] = _boot(f, d, n_boot, seed)
         rows.append(row)

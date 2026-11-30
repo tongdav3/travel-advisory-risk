@@ -49,6 +49,9 @@ warning lands at 1 however much of the country it covers. Two checks:
    Libya). The FCDO warns against all travel to parts of each and all-but-essential travel
    to the rest, which may cover the whole country.
 
+   Quadratic kappa on the 209 places all three rate (the headline table uses every place
+   each pair rates, hence Canada-UK 0.63 here vs 0.64 above):
+
    | UK scoring | Canada-UK | US-UK | UK lower than the other issuer |
    |---|---|---|---|
    | Primary (any parts warning = 1) | 0.63 | 0.56 | 39-44% |

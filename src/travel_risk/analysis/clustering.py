@@ -261,22 +261,30 @@ def rating_contrasts(a: pd.DataFrame, table: pd.DataFrame, baseline: str = "Midd
     Difference in mean level (archetype - baseline) with a bootstrap 95% CI and a
     Mann-Whitney p-value, per issuer. Answers 'do the ratings distinguish this kind of
     danger?' with honest uncertainty at these group sizes.
+
+    Computed on two samples: 'all' (every place with an archetype) and 'core' (only the
+    places clustered on all four dimensions, excluding the nearest-centroid assignments),
+    so a conclusion that depends on the partial assignments is visible.
     """
     from scipy import stats
-    rng = np.random.default_rng(CFG["seed"])
-    d = a.loc[table.index].assign(archetype=table["archetype"])
-    base = d[d["archetype"] == baseline]
+    samples = {"all": table, "core": table[~table["assigned_partial"].astype(bool)]}
     rows = []
-    for arch in table["archetype"].unique():
-        if arch == baseline:
-            continue
-        g = d[d["archetype"] == arch]
-        for lvl, issuer in [("ca_level", "Canada"), ("us_level", "US"), ("uk_level", "UK")]:
-            x, y = g[lvl].to_numpy(), base[lvl].to_numpy()
-            boots = [rng.choice(x, len(x)).mean() - rng.choice(y, len(y)).mean()
-                     for _ in range(n_boot)]
-            rows.append({"archetype": arch, "issuer": issuer, "n": len(x), "n_baseline": len(y),
-                         "diff_vs_baseline": round(x.mean() - y.mean(), 2),
-                         "ci": tuple(np.round(np.percentile(boots, [2.5, 97.5]), 2)),
-                         "mannwhitney_p": round(stats.mannwhitneyu(x, y).pvalue, 4)})
-    return pd.DataFrame(rows).sort_values(["archetype", "issuer"])
+    for sample, t in samples.items():
+        rng = np.random.default_rng(CFG["seed"])
+        d = a.loc[t.index].assign(archetype=t["archetype"])
+        base = d[d["archetype"] == baseline]
+        for arch in t["archetype"].unique():
+            if arch == baseline:
+                continue
+            g = d[d["archetype"] == arch]
+            for lvl, issuer in [("ca_level", "Canada"), ("us_level", "US"), ("uk_level", "UK")]:
+                x, y = g[lvl].to_numpy(), base[lvl].to_numpy()
+                boots = [rng.choice(x, len(x)).mean() - rng.choice(y, len(y)).mean()
+                         for _ in range(n_boot)]
+                lo, hi = np.percentile(boots, [2.5, 97.5])
+                rows.append({"sample": sample, "archetype": arch, "issuer": issuer,
+                             "n": len(x), "n_baseline": len(y),
+                             "diff_vs_baseline": round(float(x.mean() - y.mean()), 2),
+                             "ci_low": round(float(lo), 2), "ci_high": round(float(hi), 2),
+                             "mannwhitney_p": round(float(stats.mannwhitneyu(x, y).pvalue), 4)})
+    return pd.DataFrame(rows).sort_values(["sample", "archetype", "issuer"])

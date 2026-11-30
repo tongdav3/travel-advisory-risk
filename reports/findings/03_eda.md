@@ -21,6 +21,32 @@ serious-harm axis a tourism-volume axis.** The brief forbids per-visit normaliza
 the normalization-free option is **composition** (shares within a country), the same idea
 as the US cause mix. Recommendation for Phase 5 below.
 
+## 2. What the ratings track: political stability, not violent crime
+
+Spearman correlation with each issuer's 0-3 level (CA / US / UK):
+
+| Measure | rho | After controlling for |
+|---|---|---|
+| Political stability (WGI) | -0.74 / -0.70 / -0.71 | income: -0.64 / -0.58 / -0.59 |
+| Income group | -0.51 / -0.49 / -0.52 | |
+| Road deaths per 100k | 0.46 / 0.43 / 0.37 | income: 0.18 / 0.15 / 0.03 |
+| Numbeo crime | 0.41 / 0.34 / 0.32 | income: 0.21 / 0.13 / 0.00 |
+| Gallup Law and Order (higher = safer) | -0.36 / -0.35 / -0.26 | |
+| Homicide per 100k | 0.17 / 0.21 / 0.22 | political stability: 0.07 / 0.14 / 0.16 |
+| US deaths: terrorism/conflict share | 0.53 / 0.54 / 0.48 | |
+| US deaths: homicide share | 0.30 / 0.39 / 0.39 | |
+| US deaths: road share | 0.10 / 0.07 / 0.20 | |
+
+- Political stability dominates and survives controlling for income. Road deaths and
+  Numbeo crime mostly ride on income.
+- **Homicide barely registers.** Once stability is held fixed, little is left. By region:
+  Latin America and the Caribbean has median homicide 15.7 per 100k (10x East Asia or
+  Europe) but median ratings 1/1/0. The Middle East and North Africa has median homicide
+  1.2 but median ratings 2/2/1.
+- In the US deaths data, the ratings follow the terrorism/conflict share of deaths, not
+  the road share. This is the first sign of the roads-vs-terrorism headline (Phase 10).
+- These are bivariate associations on ~150-200 countries, not causal effects.
+
 ## 2a. Addendum: objective conflict deaths (UCDP GED, added after the first EDA pass)
 
 The WGI political stability index is a composite of expert and commercial risk ratings,
@@ -56,32 +82,6 @@ Holding one fixed and asking what the other adds:
 - GED files Gaza and West Bank events under Israel; they are reassigned to Palestine by
   first-level region (61,633 + 1,037 deaths, 2021-2025), matching how the advisories split
   them.
-
-## 2. What the ratings track: political stability, not violent crime
-
-Spearman correlation with each issuer's 0-3 level (CA / US / UK):
-
-| Measure | rho | After controlling for |
-|---|---|---|
-| Political stability (WGI) | -0.74 / -0.70 / -0.71 | income: -0.64 / -0.58 / -0.59 |
-| Income group | -0.51 / -0.49 / -0.52 | |
-| Road deaths per 100k | 0.46 / 0.43 / 0.37 | income: 0.18 / 0.15 / 0.03 |
-| Numbeo crime | 0.41 / 0.34 / 0.32 | income: 0.21 / 0.13 / 0.00 |
-| Gallup Law and Order (higher = safer) | -0.36 / -0.35 / -0.26 | |
-| Homicide per 100k | 0.17 / 0.21 / 0.22 | political stability: 0.07 / 0.14 / 0.16 |
-| US deaths: terrorism/conflict share | 0.53 / 0.54 / 0.48 | |
-| US deaths: homicide share | 0.30 / 0.39 / 0.39 | |
-| US deaths: road share | 0.10 / 0.07 / 0.20 | |
-
-- Political stability dominates and survives controlling for income. Road deaths and
-  Numbeo crime mostly ride on income.
-- **Homicide barely registers.** Once stability is held fixed, little is left. By region:
-  Latin America and the Caribbean has median homicide 15.7 per 100k (10x East Asia or
-  Europe) but median ratings 1/1/0. The Middle East and North Africa has median homicide
-  1.2 but median ratings 2/2/1.
-- In the US deaths data, the ratings follow the terrorism/conflict share of deaths, not
-  the road share. This is the first sign of the roads-vs-terrorism headline (Phase 10).
-- These are bivariate associations on ~150-200 countries, not causal effects.
 
 ## 3. The perceived tier is coherent and tracks crime more than the ratings do
 

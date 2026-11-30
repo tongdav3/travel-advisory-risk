@@ -9,20 +9,23 @@ unmatched names in `unmatched_names.csv`.
 | Source | Records | ISO3 matched | In universe | Share | Status |
 |---|---|---|---|---|---|
 | Canada advisories (JSON) | 230 | 228 | 212 | 97.7% | OK (generated 2026-11-27) |
-| US advisories (RSS) | 218 | 214 | 205 | 94.5% | OK (feed 2026-11-30) |
+| US advisories (RSS) | 217 (Tonga duplicate removed) | 214 | 205 | 94.5% | OK (feed 2026-11-30) |
 | UK advisories (gov.uk API) | 226 | 224 | 206 | 94.9% | OK (226/226 pages) |
 | US deaths abroad (manual xlsx; web 403) | 16,081 deaths | 190 | 185 | 85.3% | MANUAL (2002-10 to 2023-06) |
-| UK consular, 2019-2024 annual | 1042 rows | 178 | 175 | 80.6% | OK |
-| Homicide per 100k (VC.IHR.PSRC.P5) | 2132 obs | 186 | 186 | 85.7% | OK (WB updated 2026-11-11) |
-| Road deaths per 100k (SH.STA.TRAF.P5) | 2319 obs | 190 | 190 | 87.6% | OK (WB updated 2026-11-11) |
-| Political stability (WGI) | 3423 obs | 215 | 207 | 95.4% | OK (WB updated 2026-09-25) |
-| Numbeo crime/safety | 148 | 148 | 147 | 67.7% | OK (2026 mid-year) |
-| Gallup Law and Order (manual csv) | 148 | 147 | 146 | 67.3% | MANUAL (surveys 2023-2025) |
+| UK consular, 2019-2024 annual | 60,847 long rows (year x place x category) | 178 | 175 | 80.6% | OK |
+| Homicide per 100k (VC.IHR.PSRC.P5) | 1,790 obs | 186 | 186 | 85.7% | OK (WB updated 2026-11-11) |
+| Road deaths per 100k (SH.STA.TRAF.P5) | 1,839 obs | 190 | 190 | 87.6% | OK (WB updated 2026-11-11) |
+| Political stability (WGI) | 3,423 obs | 215 | 207 | 95.4% | OK (WB updated 2026-09-25) |
+| Numbeo crime index | 148 | 148 | 147 | 67.7% | OK (2026 mid-year) |
+| Gallup Law and Order (manual csv) | 424 country-years (148 places) | 147 | 146 | 67.3% | MANUAL (surveys 2023-2025) |
+
+Counts are after the audit below (aggregates removed, duplicates dropped, UK consular in
+long form) and match `coverage_table.csv`.
 
 Joint coverage: all 3 advisories 200; all 3 indicators 167; both 163; plus UK consular 151;
 plus Numbeo 130; plus US deaths 151; plus Gallup 125; plus US deaths and Gallup 124;
-everything together 115. The modeling core (advisories + indicators) is ~163, inside the brief's
-150-190 range.
+everything together 115. The modeling core (advisories + indicators) is ~163 here, and 150 after Phase 2's homicide
+recency cutoff, inside the brief's 150-190 range.
 
 ## Notes and decisions
 
@@ -76,7 +79,7 @@ Both blocked sources were supplied by hand and are now ingested.
 - **Unresolved deaths cluster in recent years** (2022: 158 of 616, 26%), because 2022
   entries are street addresses. A recent-only window is therefore both thinner and less
   complete.
-- **Window choice for Phase 11 (cause mix, share-based):**
+- **Window choice for Phase 10 (cause mix, share-based):**
 
   | Window | Deaths | Countries | >=10 deaths | >=30 deaths | Unresolved |
   |---|---|---|---|---|---|

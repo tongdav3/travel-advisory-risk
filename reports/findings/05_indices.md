@@ -52,7 +52,7 @@ No single component or construction choice drives either axis.
   conflict deaths, which people perceive less.
 - Correlation with the ratings (CA / US / UK):
   - serious index: 0.53 / 0.52 / 0.48
-  - perceived index: 0.43 / 0.37 / 0.30
+  - perceived index: 0.43 / 0.37 / 0.29
   - WGI political stability alone: -0.75 / -0.70 / -0.71 (Phase 3)
 
   **The ratings track an expert stability judgment more closely than they track either

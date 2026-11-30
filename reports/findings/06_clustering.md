@@ -16,7 +16,12 @@ Outputs: `data/processed/archetypes.csv`; tables `06_choose_k.csv`,
   Niger (no recent homicide value) being labelled "Violent crime" and Papua New Guinea
   (below-average road deaths) "Road danger". Six assignments with a small margin are
   flagged `uncertain` (Antigua, Cayman Islands, Comoros, Niger, Palau, Turkmenistan).
-  181 of 209 rated places get an archetype.
+  181 of 209 rated places get an archetype; the other 28 miss two or more dimensions.
+- **The assignments matter for two archetypes.** Clustered vs assigned: Low risk 60 + 8,
+  Middling 35 + 13, Road danger **13 + 17**, Violent crime 15 + 5, Armed conflict 8 + 7.
+  Most of Road danger is assigned (13 of the 17 lack a recent homicide value: Chad, DR
+  Congo, Liberia, Malawi, Mozambique, ...), so its profile leans on places that were never
+  part of the fit. The rating comparison below is therefore reported on both samples.
 
 ## Choosing k
 
@@ -58,9 +63,11 @@ Mexico sits with the conflict archetype because of its cartel (non-state) confli
 
 Each archetype's defining danger shows up in how Americans and Britons actually come to
 harm there, and in the advisory text. **The kinds are real, not an artifact of k-means.**
-Caveat: the US cause mix exists for only 11-44 places per archetype.
+Caveat: the US cause mix exists for only 10-44 places per archetype.
 
 ## Do the ratings distinguish the kinds? (mean level difference vs "Middling", 95% CI)
+
+All 181 places with an archetype:
 
 | Archetype | Canada | US | UK |
 |---|---|---|---|
@@ -69,12 +76,28 @@ Caveat: the US cause mix exists for only 11-44 places per archetype.
 | Violent crime | -0.04 [-0.43, 0.35] | +0.25 [-0.19, 0.69] | -0.20 [-0.57, 0.21] |
 | Low risk | -0.45 [-0.77, -0.16] | -0.43 [-0.77, -0.13] | -0.51 [-0.77, -0.29] |
 
+Robustness: only the 131 places clustered on all four dimensions (no assignments):
+
+| Archetype | Canada | US | UK |
+|---|---|---|---|
+| Armed conflict | **+1.71** [1.09, 2.20] | **+1.72** [1.11, 2.20] | **+1.09** [0.37, 1.81] |
+| Road danger | +0.39 [-0.04, 0.84] | +0.36 [-0.10, 0.82] | -0.20 [-0.58, 0.20] |
+| Violent crime | +0.29 [-0.11, 0.70] | **+0.50** [0.08, 0.94] | -0.06 [-0.53, 0.46] |
+| Low risk | -0.41 [-0.75, -0.09] | -0.45 [-0.80, -0.10] | -0.51 [-0.81, -0.21] |
+
 **Headline for objective 5:** all three issuers strongly separate armed conflict from
-everything else. None of them reliably separates **violent-crime** or **road-danger**
-places from middling ones: every interval spans zero, or nearly does. Canada's road
-difference is borderline (Mann-Whitney p = 0.02, but the CI touches 0). Places where
-homicide or road deaths run 1.4-1.8 SD above typical get roughly the same rating as places
-of average risk. One label hides these kinds of danger, as the project set out to test.
+everything else (+1.1 to +1.8 levels, robust to the sample). For violent-crime and
+road-danger places the gaps are **small (at most half a level) and mostly within noise**:
+places where homicide or road deaths run 1.4-1.8 SD above typical get roughly the same
+rating as places of average risk. One result depends on the sample: on the
+131 clustered places **the US rates violent-crime places half a level higher than
+middling ones** (+0.50, CI [0.08, 0.94]); with the assigned places included the gap
+shrinks to +0.25 and spans zero. This fits Phase 4 (US-Canada differences concentrate in
+crime-tagged Latin American advisories). Canada's road difference is borderline in both
+samples (Mann-Whitney p 0.02-0.05, CI touching 0). The UK separates neither. So: one label
+hides these kinds of danger, almost completely for the UK and Canada, partly for the US
+on crime. With 12 comparisons per sample, a single CI excluding zero at p = 0.03 is weak
+evidence on its own.
 
 Two more observations:
 

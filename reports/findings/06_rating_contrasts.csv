@@ -1,13 +1,25 @@
-archetype,issuer,n,n_baseline,diff_vs_baseline,ci,mannwhitney_p
-Armed conflict + high perceived,Canada,15,48,1.8,"(np.float64(1.36), np.float64(2.16))",0.0
-Armed conflict + high perceived,UK,15,48,1.15,"(np.float64(0.6), np.float64(1.72))",0.0001
-Armed conflict + high perceived,US,15,48,1.8,"(np.float64(1.37), np.float64(2.17))",0.0
-Low risk,Canada,68,48,-0.45,"(np.float64(-0.77), np.float64(-0.16))",0.0076
-Low risk,UK,68,48,-0.51,"(np.float64(-0.77), np.float64(-0.29))",0.0
-Low risk,US,68,48,-0.43,"(np.float64(-0.77), np.float64(-0.13))",0.0187
-Road danger + high perceived,Canada,30,48,0.3,"(np.float64(-0.05), np.float64(0.65))",0.0217
-Road danger + high perceived,UK,30,48,-0.25,"(np.float64(-0.54), np.float64(0.05))",0.2652
-Road danger + high perceived,US,30,48,0.3,"(np.float64(-0.07), np.float64(0.68))",0.0593
-Violent crime + high perceived,Canada,20,48,-0.04,"(np.float64(-0.43), np.float64(0.35))",0.7829
-Violent crime + high perceived,UK,20,48,-0.2,"(np.float64(-0.57), np.float64(0.21))",0.2668
-Violent crime + high perceived,US,20,48,0.25,"(np.float64(-0.19), np.float64(0.69))",0.1648
+sample,archetype,issuer,n,n_baseline,diff_vs_baseline,ci_low,ci_high,mannwhitney_p
+all,Armed conflict + high perceived,Canada,15,48,1.8,1.36,2.16,0.0
+all,Armed conflict + high perceived,UK,15,48,1.15,0.6,1.72,0.0001
+all,Armed conflict + high perceived,US,15,48,1.8,1.37,2.17,0.0
+all,Low risk,Canada,68,48,-0.45,-0.77,-0.16,0.0076
+all,Low risk,UK,68,48,-0.51,-0.77,-0.29,0.0
+all,Low risk,US,68,48,-0.43,-0.77,-0.13,0.0187
+all,Road danger + high perceived,Canada,30,48,0.3,-0.05,0.65,0.0217
+all,Road danger + high perceived,UK,30,48,-0.25,-0.54,0.05,0.2652
+all,Road danger + high perceived,US,30,48,0.3,-0.07,0.68,0.0593
+all,Violent crime + high perceived,Canada,20,48,-0.04,-0.43,0.35,0.7829
+all,Violent crime + high perceived,UK,20,48,-0.2,-0.57,0.21,0.2668
+all,Violent crime + high perceived,US,20,48,0.25,-0.19,0.69,0.1648
+core,Armed conflict + high perceived,Canada,8,35,1.71,1.09,2.2,0.0003
+core,Armed conflict + high perceived,UK,8,35,1.09,0.37,1.81,0.0038
+core,Armed conflict + high perceived,US,8,35,1.72,1.11,2.2,0.0003
+core,Low risk,Canada,60,35,-0.41,-0.75,-0.09,0.0225
+core,Low risk,UK,60,35,-0.51,-0.81,-0.21,0.0002
+core,Low risk,US,60,35,-0.45,-0.8,-0.1,0.0213
+core,Road danger + high perceived,Canada,13,35,0.39,-0.04,0.84,0.0466
+core,Road danger + high perceived,UK,13,35,-0.2,-0.58,0.2,0.7142
+core,Road danger + high perceived,US,13,35,0.36,-0.1,0.82,0.1114
+core,Violent crime + high perceived,Canada,15,35,0.29,-0.11,0.7,0.0718
+core,Violent crime + high perceived,UK,15,35,-0.06,-0.53,0.46,0.8774
+core,Violent crime + high perceived,US,15,35,0.5,0.08,0.94,0.0293

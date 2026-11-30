@@ -34,9 +34,10 @@ Advisory labels (comparison target):
 - UK: FCDO per-country advice, textual levels mapped to a common 0 to 3 scale.
 
 Serious-harm counted outcomes:
-- US deaths of citizens abroad by non-natural cause (rolling 3-year window, scrape).
+- US deaths of citizens abroad by non-natural cause (the web page shows a rolling 3-year
+  window and blocks scripts; the full Oct 2002 - Jun 2023 archive is a manual drop).
 - UK consular data by country (deaths, hospitalisations, detentions). Note: categories
-  were re-based in Oct 2023 and counts of 5 or fewer are suppressed.
+  were re-based in Oct 2023 and counts of 1-4 are suppressed as `<5` (treated as censored).
 
 Objective predictors (already rate-normalized):
 - Homicide per 100k (World Bank VC.IHR.PSRC.P5, UNODC).
@@ -48,7 +49,8 @@ Objective predictors (already rate-normalized):
 
 Perceived-safety tier (survey / crowd-sourced, kept epistemically separate):
 - Gallup Law and Order Index (composite of safe-walking, police confidence, theft, assault).
-- Numbeo Crime/Safety Index (crowd-sourced perception, treated as a soft proxy).
+- Numbeo Crime Index (crowd-sourced perception, treated as a soft proxy; its Safety Index
+  is exactly 100 minus the Crime Index, so only one is used).
 
 Exact source URLs and indicator codes live in `config/config.yaml`.
 
@@ -116,9 +118,11 @@ dashboard is the deliverable).
 
 Counted outcomes and perceived measures are different kinds of evidence and are
 standardized within their own tier, never averaged together. There is no per-visit
-normalization, so raw consular counts conflate travel volume and residents and are used
-rank-based only. Perceived-safety data carries known bias, since feeling safe correlates
-partly with social order rather than a traveler's actual risk.
+normalization. Raw consular and death counts mostly measure how many travelers go
+somewhere (Phase 3), so they are never used as risk; only within-country composition
+(cause-of-death and case-type shares) is used. Perceived-safety data carries known
+bias, since feeling safe correlates partly with social order rather than a traveler's
+actual risk.
 
 ## License
 
