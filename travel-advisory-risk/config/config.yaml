@@ -22,24 +22,39 @@ sources:
       levels: 4   # 1 normal ... 4 do not travel
     uk:
       base: https://www.gov.uk/foreign-travel-advice
-      # textual; mapped to a common 0-3 ordinal in features/build.py
+      api: https://www.gov.uk/api/content/foreign-travel-advice   # index + per-country JSON
+      # textual; details.alert_status mapped to a common 0-3 ordinal in features/build.py
   outcomes:
     us_deaths:
       url: https://travel.state.gov/content/travel/en/international-travel/while-abroad/death-abroad1/death-statistics.html
       note: rolling 3-year window, refreshed ~semiannually; scrape and stitch
+      manual_glob: outcomes_us_deaths*   # manual drop in data/raw if the domain blocks scripts
     uk_consular:
       collection: https://www.gov.uk/government/collections/consular-data
+      api: https://www.gov.uk/api/content/government/collections/consular-data
+      years: [2019, 2020, 2021, 2022, 2023, 2024]   # annual whole-year CSVs only
       note: country-level from 2019; Oct-2023 category rebase; counts <=5 suppressed
   indicators:
     worldbank:
+      api: https://api.worldbank.org/v2
       homicide: VC.IHR.PSRC.P5       # UNODC intentional homicide per 100k
       road_deaths: SH.STA.TRAF.P5    # WHO road-traffic deaths per 100k
-      political_stability: PV.EST    # WGI political stability and absence of violence
+      political_stability: GOV_WGI_PV.EST   # WGI political stability (plain PV.EST is rejected by the API)
+      sources:                       # World Bank API source id per indicator (default WDI = 2)
+        political_stability: 3
+      date_range: "2010:2025"        # pull a window; latest non-null per country picked in Phase 2
   perception:
     gallup:
       note: Law & Order / Global Safety reports; extract from PDFs; gender gap = male/female
+      manual_glob: perception_gallup*    # PDFs are not scriptable; expect a manual CSV drop
     numbeo:
+      url: https://www.numbeo.com/crime/rankings_by_country.jsp
       note: crowd-sourced crime/safety index; perception proxy, flag as soft
+
+http:
+  user_agent: "travel-advisory-risk research script (python-requests)"
+  timeout: 60
+  pause_seconds: 0.3   # politeness delay between per-country requests
 
 model:
   target: advisory_level            # harmonized ordinal 0-3 (single target, no binary reframe)

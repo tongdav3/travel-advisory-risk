@@ -1,0 +1,11 @@
+source,records,unique_names,matched_iso3,unmatched,in_universe,universe_share,status
+advisory_canada,230,230,228,2,212,0.977,CACHED
+advisory_us,218,217,214,2,205,0.945,CACHED
+advisory_uk,226,226,224,2,206,0.949,"CACHED, OK"
+outcome_us_deaths,0,0,0,0,0,0.0,BLOCKED (HTTP 403)
+outcome_uk_consular,1042,194,178,1,175,0.806,CACHED
+indicator_homicide,4256,186,186,0,186,0.857,OK
+indicator_road_deaths,4256,190,190,0,190,0.876,OK
+indicator_political_stability,3456,216,215,1,207,0.954,OK
+perception_numbeo,148,148,148,0,147,0.677,OK
+perception_gallup,0,0,0,0,0,0.0,MANUAL NEEDED
