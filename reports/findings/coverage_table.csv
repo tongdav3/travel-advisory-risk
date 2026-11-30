@@ -7,5 +7,7 @@ outcome_uk_consular,60847,188,178,1,175,0.806,CACHED
 indicator_homicide,1790,186,186,0,186,0.857,OK
 indicator_road_deaths,1839,190,190,0,190,0.876,OK
 indicator_political_stability,3423,216,215,1,207,0.954,OK
+indicator_population,3472,217,217,0,217,1.0,OK
+indicator_conflict,4055,127,127,0,127,0.585,OK
 perception_numbeo,148,148,148,0,147,0.677,OK
 perception_gallup,424,148,147,1,146,0.673,MANUAL

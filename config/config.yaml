@@ -46,9 +46,19 @@ sources:
       homicide: VC.IHR.PSRC.P5       # UNODC intentional homicide per 100k
       road_deaths: SH.STA.TRAF.P5    # WHO road-traffic deaths per 100k
       political_stability: GOV_WGI_PV.EST   # WGI political stability (plain PV.EST is rejected by the API)
+      population: SP.POP.TOTL        # denominator for the UCDP conflict-death rates
       sources:                       # World Bank API source id per indicator (default WDI = 2)
         political_stability: 3
       date_range: "2010:2025"        # pull a window; latest non-null per country picked in Phase 2
+    ucdp_ged:
+      # UCDP Georeferenced Event Dataset: every organized-violence event worldwide with the
+      # country where it happened. Objective counted complement to the WGI index, which is
+      # itself a composite of expert risk ratings. type_of_violence: 1 state-based conflict,
+      # 2 non-state conflict (e.g. cartels, militias), 3 one-sided violence against civilians.
+      url: https://ucdp.uu.se/downloads/ged/ged261-csv.zip
+      version: "26.1"
+      window: [2021, 2025]           # mean annual deaths; conflict deaths are spiky
+      # global coverage: a country with no events had zero recorded deaths, not missing data
   perception:
     gallup:
       note: Law & Order / Global Safety reports; composite Law and Order Index (manual CSV drop)
@@ -68,8 +78,11 @@ features:
   # latest value per country, no older than this many years before the indicator's
   # newest data year (homicide newest = 2023 -> 2013 or later)
   indicator_max_age_years: 10
-  log1p: [homicide]                     # skew 2.9 -> 0.9; road deaths (0.75) would go to -0.95
+  # homicide skew 2.9 -> 0.9; road deaths (0.75) would over-correct to -0.95, so left raw;
+  # conflict rates are zero-inflated (54% zero) and extreme (skew ~9), log1p tames the tail
+  log1p: [homicide, conflict_total, conflict_state, conflict_nonstate, conflict_onesided]
   uk_censored_bounds: [1, 4]            # '<5' cell = 1..4 (zeros are published as 0)
+  uk_min_cases: 20                      # pooled harm cases needed for a UK composition share
   income_order: [Low income, Lower middle income, Upper middle income, High income]
   # combined or split advisories (decided 2026-11-30)
   advisory_copy: {canada: {ISR: [PSE]}}  # Canada's "Israel and Palestine" applies to both

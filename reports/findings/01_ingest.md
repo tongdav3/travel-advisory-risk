@@ -153,3 +153,22 @@ written; the coverage table reads those columns. Read tidy files with
   estimates). WGI: 2025. Phase 2 must choose a staleness cutoff for "latest value".
 - **Source-code hygiene.** A stray backspace and literal Unicode characters in
   `ingest.py` were replaced with explicit escapes (they had silently disabled one regex).
+
+## Addendum (2026-11-30): UCDP conflict events and population
+
+Added after Phase 3 showed the ratings track the WGI political stability index, which is
+itself a composite of expert risk ratings. An objective counted measure was needed.
+
+| Source | Records | ISO3 matched | In universe | Share | Status |
+|---|---|---|---|---|---|
+| UCDP GED 26.1 (events 1989-2025) | 417,968 events -> 4,055 country-year-type rows | 127 | 127 | 58.5% (others = true zero) | OK |
+| World Bank population (SP.POP.TOTL) | 3,472 obs | 217 | 217 | 100% | OK |
+
+- GED is downloaded as one 39 MB zip (cached in data/raw) and summed to country x year x
+  violence type (state-based, non-state, one-sided). It replaces the World Bank
+  battle-deaths series (VC.BTL.DETH), which is the same UCDP source but covers only
+  state-based battles and has no location detail.
+- UCDP's historical names ("Yemen (North Yemen)", "Russia (Soviet Union)", "DR Congo
+  (Zaire)") all map correctly; checked by hand.
+- GED files Gaza and West Bank events under Israel; they are reassigned to Palestine using
+  the event's first-level region (adm_1).

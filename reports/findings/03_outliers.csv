@@ -1,10 +1,185 @@
 iso3,name,variable,value,side,iqr,z,z_score
+MEX,Mexico,ind_conflict_nonstate,8.66,high,True,True,8.34
+SSD,South Sudan,ind_conflict_nonstate,4.036,high,True,True,5.86
+SYR,Syrian Arab Republic,ind_conflict_nonstate,2.222,high,True,True,4.17
+ECU,Ecuador,ind_conflict_nonstate,1.886,high,True,True,3.75
+MLI,Mali,ind_conflict_nonstate,1.521,high,True,True,3.23
+SOM,"Somalia, Fed. Rep.",ind_conflict_nonstate,1.277,high,True,False,2.85
+SDN,Sudan,ind_conflict_nonstate,1.136,high,True,False,2.6
+CRI,Costa Rica,ind_conflict_nonstate,0.823,high,True,False,2.0
+BRA,Brazil,ind_conflict_nonstate,0.803,high,True,False,1.96
+CAF,Central African Republic,ind_conflict_nonstate,0.747,high,True,False,1.84
+HTI,Haiti,ind_conflict_nonstate,0.709,high,True,False,1.75
+PNG,Papua New Guinea,ind_conflict_nonstate,0.671,high,True,False,1.67
+COD,"Congo, Dem. Rep.",ind_conflict_nonstate,0.566,high,True,False,1.42
+NGA,Nigeria,ind_conflict_nonstate,0.552,high,True,False,1.39
+TCD,Chad,ind_conflict_nonstate,0.479,high,True,False,1.21
+BFA,Burkina Faso,ind_conflict_nonstate,0.387,high,True,False,0.96
+JAM,Jamaica,ind_conflict_nonstate,0.36,high,True,False,0.89
+YEM,"Yemen, Rep.",ind_conflict_nonstate,0.362,high,True,False,0.89
+COL,Colombia,ind_conflict_nonstate,0.302,high,True,False,0.72
+HND,Honduras,ind_conflict_nonstate,0.214,high,True,False,0.46
+NER,Niger,ind_conflict_nonstate,0.156,high,True,False,0.27
+ETH,Ethiopia,ind_conflict_nonstate,0.13,high,True,False,0.18
+GHA,Ghana,ind_conflict_nonstate,0.091,high,True,False,0.05
+MOZ,Mozambique,ind_conflict_nonstate,0.076,high,True,False,-0.0
+GTM,Guatemala,ind_conflict_nonstate,0.064,high,True,False,-0.05
+CMR,Cameroon,ind_conflict_nonstate,0.052,high,True,False,-0.09
+DJI,Djibouti,ind_conflict_nonstate,0.051,high,True,False,-0.09
+ZAF,South Africa,ind_conflict_nonstate,0.045,high,True,False,-0.11
+BGD,Bangladesh,ind_conflict_nonstate,0.044,high,True,False,-0.12
+KEN,Kenya,ind_conflict_nonstate,0.04,high,True,False,-0.13
+LBY,Libya,ind_conflict_nonstate,0.035,high,True,False,-0.15
+PAK,Pakistan,ind_conflict_nonstate,0.021,high,True,False,-0.2
+FRA,France,ind_conflict_nonstate,0.015,high,True,False,-0.23
+VEN,"Venezuela, RB",ind_conflict_nonstate,0.011,high,True,False,-0.24
+AFG,Afghanistan,ind_conflict_nonstate,0.005,high,True,False,-0.26
+SLV,El Salvador,ind_conflict_nonstate,0.006,high,True,False,-0.26
+BOL,Bolivia,ind_conflict_nonstate,0.003,high,True,False,-0.27
+IND,India,ind_conflict_nonstate,0.002,high,True,False,-0.27
+ESP,Spain,ind_conflict_nonstate,0.001,high,True,False,-0.28
+GIN,Guinea,ind_conflict_nonstate,0.001,high,True,False,-0.28
+MMR,Myanmar,ind_conflict_nonstate,0.002,high,True,False,-0.28
+TUR,Turkiye,ind_conflict_nonstate,0.001,high,True,False,-0.28
+SDN,Sudan,ind_conflict_onesided,26.165,high,True,True,8.86
+BFA,Burkina Faso,ind_conflict_onesided,4.664,high,True,True,4.51
+HTI,Haiti,ind_conflict_onesided,4.641,high,True,True,4.5
+COD,"Congo, Dem. Rep.",ind_conflict_onesided,2.874,high,True,True,3.46
+MLI,Mali,ind_conflict_onesided,2.725,high,True,True,3.35
+CAF,Central African Republic,ind_conflict_onesided,2.441,high,True,True,3.13
+SYR,Syrian Arab Republic,ind_conflict_onesided,1.868,high,True,False,2.62
+ISR,Israel,ind_conflict_onesided,1.328,high,True,False,2.05
+ETH,Ethiopia,ind_conflict_onesided,1.322,high,True,False,2.04
+MOZ,Mozambique,ind_conflict_onesided,1.149,high,True,False,1.82
+NER,Niger,ind_conflict_onesided,1.041,high,True,False,1.68
+MMR,Myanmar,ind_conflict_onesided,1.01,high,True,False,1.64
+SWZ,Eswatini,ind_conflict_onesided,0.86,high,True,False,1.42
+UKR,Ukraine,ind_conflict_onesided,0.761,high,True,False,1.27
+PSE,West Bank and Gaza,ind_conflict_onesided,0.739,high,True,False,1.24
+AFG,Afghanistan,ind_conflict_onesided,0.666,high,True,False,1.12
+CMR,Cameroon,ind_conflict_onesided,0.657,high,True,False,1.1
+COL,Colombia,ind_conflict_onesided,0.478,high,True,False,0.79
+SSD,South Sudan,ind_conflict_onesided,0.384,high,True,False,0.6
+BDI,Burundi,ind_conflict_onesided,0.343,high,True,False,0.52
+SLV,El Salvador,ind_conflict_onesided,0.314,high,True,False,0.46
+SOM,"Somalia, Fed. Rep.",ind_conflict_onesided,0.301,high,True,False,0.43
+TZA,Tanzania,ind_conflict_onesided,0.292,high,True,False,0.41
+TGO,Togo,ind_conflict_onesided,0.226,high,True,False,0.27
+NGA,Nigeria,ind_conflict_onesided,0.184,high,True,False,0.17
+HND,Honduras,ind_conflict_onesided,0.111,high,True,False,-0.01
+ARG,Argentina,ind_conflict_onesided,0.091,high,True,False,-0.06
+IRQ,Iraq,ind_conflict_onesided,0.089,high,True,False,-0.06
+IRN,"Iran, Islamic Rep.",ind_conflict_onesided,0.077,high,True,False,-0.09
+TCD,Chad,ind_conflict_onesided,0.078,high,True,False,-0.09
+PNG,Papua New Guinea,ind_conflict_onesided,0.069,high,True,False,-0.11
+YEM,"Yemen, Rep.",ind_conflict_onesided,0.07,high,True,False,-0.11
+GTM,Guatemala,ind_conflict_onesided,0.067,high,True,False,-0.12
+MEX,Mexico,ind_conflict_onesided,0.058,high,True,False,-0.14
+BRA,Brazil,ind_conflict_onesided,0.057,high,True,False,-0.15
+BEN,Benin,ind_conflict_onesided,0.05,high,True,False,-0.16
+VEN,"Venezuela, RB",ind_conflict_onesided,0.05,high,True,False,-0.16
+PAK,Pakistan,ind_conflict_onesided,0.048,high,True,False,-0.17
+KEN,Kenya,ind_conflict_onesided,0.027,high,True,False,-0.22
+UGA,Uganda,ind_conflict_onesided,0.023,high,True,False,-0.23
+RUS,Russian Federation,ind_conflict_onesided,0.021,high,True,False,-0.24
+PHL,Philippines,ind_conflict_onesided,0.016,high,True,False,-0.25
+KGZ,Kyrgyz Republic,ind_conflict_onesided,0.014,high,True,False,-0.26
+PSE,West Bank and Gaza,ind_conflict_state,230.789,high,True,True,6.53
+UKR,Ukraine,ind_conflict_state,183.641,high,True,True,6.24
+ETH,Ethiopia,ind_conflict_state,43.803,high,True,True,4.46
+AFG,Afghanistan,ind_conflict_state,17.169,high,True,True,3.32
+LBN,Lebanon,ind_conflict_state,16.443,high,True,True,3.27
+SOM,"Somalia, Fed. Rep.",ind_conflict_state,14.61,high,True,True,3.13
+YEM,"Yemen, Rep.",ind_conflict_state,14.11,high,True,True,3.09
+SDN,Sudan,ind_conflict_state,11.147,high,True,False,2.81
+BFA,Burkina Faso,ind_conflict_state,10.909,high,True,False,2.79
+CAF,Central African Republic,ind_conflict_state,8.198,high,True,False,2.46
+SYR,Syrian Arab Republic,ind_conflict_state,5.984,high,True,False,2.12
+MLI,Mali,ind_conflict_state,4.579,high,True,False,1.83
+MMR,Myanmar,ind_conflict_state,3.665,high,True,False,1.61
+HTI,Haiti,ind_conflict_state,2.399,high,True,False,1.21
+NER,Niger,ind_conflict_state,2.141,high,True,False,1.11
+RUS,Russian Federation,ind_conflict_state,2.111,high,True,False,1.1
+COD,"Congo, Dem. Rep.",ind_conflict_state,1.64,high,True,False,0.89
+ISR,Israel,ind_conflict_state,1.5,high,True,False,0.82
+CMR,Cameroon,ind_conflict_state,1.252,high,True,False,0.69
+IRQ,Iraq,ind_conflict_state,1.253,high,True,False,0.69
+AZE,Azerbaijan,ind_conflict_state,1.222,high,True,False,0.68
+ARM,Armenia,ind_conflict_state,1.192,high,True,False,0.66
+MOZ,Mozambique,ind_conflict_state,1.049,high,True,False,0.57
+SSD,South Sudan,ind_conflict_state,0.853,high,True,False,0.45
+NGA,Nigeria,ind_conflict_state,0.755,high,True,False,0.38
+TCD,Chad,ind_conflict_state,0.648,high,True,False,0.3
+PAK,Pakistan,ind_conflict_state,0.532,high,True,False,0.21
+TGO,Togo,ind_conflict_state,0.414,high,True,False,0.11
+BEN,Benin,ind_conflict_state,0.398,high,True,False,0.09
+COL,Colombia,ind_conflict_state,0.336,high,True,False,0.04
+IRN,"Iran, Islamic Rep.",ind_conflict_state,0.327,high,True,False,0.03
+KGZ,Kyrgyz Republic,ind_conflict_state,0.281,high,True,False,-0.02
+KHM,Cambodia,ind_conflict_state,0.196,high,True,False,-0.1
+PHL,Philippines,ind_conflict_state,0.195,high,True,False,-0.1
+BDI,Burundi,ind_conflict_state,0.193,high,True,False,-0.11
+TJK,Tajikistan,ind_conflict_state,0.191,high,True,False,-0.11
+KEN,Kenya,ind_conflict_state,0.16,high,True,False,-0.14
+TUR,Turkiye,ind_conflict_state,0.089,high,True,False,-0.22
+THA,Thailand,ind_conflict_state,0.068,high,True,False,-0.25
+EGY,"Egypt, Arab Rep.",ind_conflict_state,0.059,high,True,False,-0.26
+PSE,West Bank and Gaza,ind_conflict_total,231.528,high,True,True,5.81
+UKR,Ukraine,ind_conflict_total,184.402,high,True,True,5.55
+ETH,Ethiopia,ind_conflict_total,45.255,high,True,True,3.97
+SDN,Sudan,ind_conflict_total,38.448,high,True,True,3.79
+AFG,Afghanistan,ind_conflict_total,17.839,high,True,False,2.95
+LBN,Lebanon,ind_conflict_total,16.443,high,True,False,2.86
+SOM,"Somalia, Fed. Rep.",ind_conflict_total,16.188,high,True,False,2.84
+BFA,Burkina Faso,ind_conflict_total,15.96,high,True,False,2.83
+YEM,"Yemen, Rep.",ind_conflict_total,14.542,high,True,False,2.73
+CAF,Central African Republic,ind_conflict_total,11.387,high,True,False,2.47
+SYR,Syrian Arab Republic,ind_conflict_total,10.073,high,True,False,2.34
+MLI,Mali,ind_conflict_total,8.825,high,True,False,2.21
+MEX,Mexico,ind_conflict_total,8.718,high,True,False,2.2
+HTI,Haiti,ind_conflict_total,7.749,high,True,False,2.08
+SSD,South Sudan,ind_conflict_total,5.274,high,True,False,1.7
+COD,"Congo, Dem. Rep.",ind_conflict_total,5.081,high,True,False,1.66
+MMR,Myanmar,ind_conflict_total,4.677,high,True,False,1.58
+NER,Niger,ind_conflict_total,3.338,high,True,False,1.28
+ISR,Israel,ind_conflict_total,2.827,high,True,False,1.13
+MOZ,Mozambique,ind_conflict_total,2.274,high,True,False,0.96
+RUS,Russian Federation,ind_conflict_total,2.132,high,True,False,0.91
+CMR,Cameroon,ind_conflict_total,1.96,high,True,False,0.84
+ECU,Ecuador,ind_conflict_total,1.891,high,True,False,0.81
+NGA,Nigeria,ind_conflict_total,1.491,high,True,False,0.65
+IRQ,Iraq,ind_conflict_total,1.342,high,True,False,0.58
+AZE,Azerbaijan,ind_conflict_total,1.222,high,True,False,0.52
+TCD,Chad,ind_conflict_total,1.206,high,True,False,0.51
+ARM,Armenia,ind_conflict_total,1.192,high,True,False,0.5
+COL,Colombia,ind_conflict_total,1.117,high,True,False,0.46
+BRA,Brazil,ind_conflict_total,0.86,high,True,False,0.31
+SWZ,Eswatini,ind_conflict_total,0.86,high,True,False,0.31
+CRI,Costa Rica,ind_conflict_total,0.823,high,True,False,0.29
+PNG,Papua New Guinea,ind_conflict_total,0.74,high,True,False,0.24
+TGO,Togo,ind_conflict_total,0.64,high,True,False,0.17
+PAK,Pakistan,ind_conflict_total,0.601,high,True,False,0.14
+BDI,Burundi,ind_conflict_total,0.536,high,True,False,0.1
+BEN,Benin,ind_conflict_total,0.448,high,True,False,0.03
+IRN,"Iran, Islamic Rep.",ind_conflict_total,0.404,high,True,False,-0.01
+JAM,Jamaica,ind_conflict_total,0.36,high,True,False,-0.04
+HND,Honduras,ind_conflict_total,0.325,high,True,False,-0.07
+SLV,El Salvador,ind_conflict_total,0.32,high,True,False,-0.08
+KGZ,Kyrgyz Republic,ind_conflict_total,0.294,high,True,False,-0.1
+TZA,Tanzania,ind_conflict_total,0.296,high,True,False,-0.1
 TCA,Turks and Caicos Islands,ind_homicide_log,4.348,high,True,False,2.78
 KNA,St. Kitts and Nevis,ind_homicide_log,4.177,high,True,False,2.61
 DOM,Dominican Republic,ind_road_deaths,64.6,high,True,True,4.41
+PAK,Pakistan,ukc_crime_victims_share,0.427,high,True,True,3.66
+CRI,Costa Rica,ukc_crime_victims_share,0.379,high,True,True,3.06
+DZA,Algeria,ukc_crime_victims_share,0.357,high,True,False,2.78
+COL,Colombia,ukc_crime_victims_share,0.337,high,True,False,2.53
 ESP,Spain,ukc_deaths_mid,5920.5,high,True,False,2.69
 ESP,Spain,ukc_detentions_mid,5333.0,high,True,False,2.82
 ESP,Spain,ukc_hospitalisations_mid,4028.0,high,True,False,2.83
+URY,Uruguay,ukc_hospitalisations_share,0.731,high,True,True,4.63
+CUB,Cuba,ukc_hospitalisations_share,0.659,high,True,True,3.96
+AZE,Azerbaijan,ukc_hospitalisations_share,0.624,high,True,True,3.63
 MEX,Mexico,usd_n,4658.0,high,True,True,3.45
 GUY,Guyana,usd_share_homicide,0.472,high,True,False,2.71
 YEM,"Yemen, Rep.",usd_share_homicide,0.467,high,True,False,2.67

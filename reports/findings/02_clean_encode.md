@@ -100,3 +100,16 @@ US cause mapping is in `02_us_cause_map.csv`.
 | Core + Numbeo | 124 |
 | Core + Gallup | 118 |
 | Core + US cause mix (>= 10 deaths) | 98 |
+
+## Addendum (2026-11-30): conflict deaths and UK composition shares
+
+- **Conflict rates** (`ind_conflict_total`, `_state`, `_nonstate`, `_onesided`): UCDP GED
+  26.1 events summed by the country where they happened, mean annual deaths over 2021-2025,
+  divided by the latest World Bank population (`SP.POP.TOTL`), per 100k. GED is global, so
+  a country with a population and no events is a true 0, not missing. Coverage: all 150
+  core countries. Gaza and West Bank events (filed under Israel in GED) are reassigned to
+  PSE. log1p versions (`*_log`) are added because 54% are zero and the tail is extreme.
+- **UK composition shares** (`ukc_{deaths,detentions,hospitalisations,crime_victims}_share`,
+  plus `ukc_total_mid`): each measure's share of the four pooled harm counts, only where
+  pooled cases >= 20 (`features.uk_min_cases`). These replace raw counts as usable UK
+  evidence (raw counts measure traveler volume; see Phase 3).

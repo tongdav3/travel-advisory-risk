@@ -52,6 +52,8 @@ TIDY = {
     "indicator_homicide": RAW / "indicators_wb_homicide.csv",
     "indicator_road_deaths": RAW / "indicators_wb_road_deaths.csv",
     "indicator_political_stability": RAW / "indicators_wb_political_stability.csv",
+    "indicator_population": RAW / "indicators_wb_population.csv",
+    "indicator_conflict": RAW / "indicators_ucdp_ged.csv",
     "perception_numbeo": RAW / "perception_numbeo.csv",
     "perception_gallup": RAW / "perception_gallup_tidy.csv",
 }
@@ -524,7 +526,7 @@ def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
     agg_iso = set(meta.loc[meta["is_aggregate"], "iso3"])
     agg_names = set(meta.loc[meta["is_aggregate"], "name"])
 
-    for key in ("homicide", "road_deaths", "political_stability"):
+    for key in ("homicide", "road_deaths", "political_stability", "population"):
         code = wb[key]
         source = wb.get("sources", {}).get(key, 2)
         dest = RAW / f"indicators_wb_{key}.json"
@@ -549,6 +551,39 @@ def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
                      note=f"window {wb['date_range']}; {n_agg} aggregate rows dropped")
         out[f"indicator_{key}"] = df
     return out
+
+
+UCDP_TYPES = {1: "state", 2: "nonstate", 3: "onesided"}
+
+
+def fetch_conflict(refresh: bool = False) -> dict[str, pd.DataFrame]:
+    """UCDP GED events -> deaths per country, year and violence type (data/raw/).
+
+    Events are attributed to the country where they happened (GED `country`), so
+    cross-border conflicts are split by actual location rather than guessed. Only the
+    country-year-type sums are kept in the tidy file; the zip is cached as downloaded.
+    """
+    g = CFG["sources"]["indicators"]["ucdp_ged"]
+    dest = RAW / f"indicators_ucdp_ged{g['version'].replace('.', '')}.zip"
+    content, st = _download(g["url"], dest, refresh)
+    if content is None:
+        _log_vintage("indicator_conflict", dest.name, g["url"], st)
+        return {"indicator_conflict": pd.DataFrame()}
+    ev = pd.read_csv(dest, usecols=["year", "type_of_violence", "country", "adm_1", "best"],
+                     low_memory=False)
+    # GED files Gaza and West Bank events under Israel; the advisories rate them
+    # separately (PSE), so attribute them by first-level region
+    pal = (ev["country"] == "Israel") & ev["adm_1"].isin(["Gaza Strip", "West Bank"])
+    ev.loc[pal, "country"] = "Palestine"
+    agg = (ev.groupby(["country", "year", "type_of_violence"], as_index=False)["best"].sum()
+           .rename(columns={"country": "name", "best": "deaths"}))
+    agg["type"] = agg["type_of_violence"].map(UCDP_TYPES)
+    agg = _with_iso3(agg.drop(columns="type_of_violence"), "indicator_conflict")
+    agg.to_csv(TIDY["indicator_conflict"], index=False)
+    _log_vintage("indicator_conflict", dest.name, g["url"], st, len(ev),
+                 f"GED {g['version']}, {int(ev['year'].min())}-{int(ev['year'].max())}",
+                 note="events summed to country-year-type; absent country = 0 deaths")
+    return {"indicator_conflict": agg}
 
 
 # --------------------------------------------------------------------------- perception
@@ -673,7 +708,8 @@ def build_coverage(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
 def run_all(refresh: bool = False) -> pd.DataFrame:
     RAW.mkdir(parents=True, exist_ok=True)
     tables: dict[str, pd.DataFrame] = {}
-    for fn in (fetch_advisories, fetch_outcomes, fetch_indicators, fetch_perception):
+    for fn in (fetch_advisories, fetch_outcomes, fetch_indicators, fetch_conflict,
+               fetch_perception):
         tables.update(fn(refresh=refresh))
     return build_coverage(tables)
 

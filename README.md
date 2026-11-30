@@ -42,6 +42,9 @@ Objective predictors (already rate-normalized):
 - Homicide per 100k (World Bank VC.IHR.PSRC.P5, UNODC).
 - Road-traffic death rate per 100k (World Bank SH.STA.TRAF.P5, WHO).
 - Political Stability and Absence of Violence/Terrorism (World Bank WGI, GOV_WGI_PV.EST).
+  An expert-rating composite, not a count; checked against the next item.
+- Organized-violence deaths per 100k (UCDP GED: state-based, non-state, and one-sided
+  violence against civilians; World Bank population as the denominator).
 
 Perceived-safety tier (survey / crowd-sourced, kept epistemically separate):
 - Gallup Law and Order Index (composite of safe-walking, police confidence, theft, assault).

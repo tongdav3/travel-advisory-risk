@@ -28,19 +28,25 @@ FIGURES = resolve("figures", CFG)
 
 ADVISORY = ["ca_level", "us_level", "uk_level"]
 INDICATORS = ["ind_homicide", "ind_homicide_log", "ind_road_deaths",
-              "ind_political_stability"]
-COUNTED = ["usd_n", "usd_share_road", "usd_share_homicide", "usd_share_terrorism_conflict",
-           "ukc_deaths_mid", "ukc_detentions_mid", "ukc_hospitalisations_mid",
-           "ukc_crime_victims_mid"]
+              "ind_political_stability", "ind_conflict_total", "ind_conflict_state",
+              "ind_conflict_nonstate", "ind_conflict_onesided"]
+# Raw counts (usd_n, ukc_*_mid) are kept only to show the exposure problem; composition
+# shares are the usable counted evidence.
+RAW_COUNTS = ["usd_n", "ukc_deaths_mid", "ukc_detentions_mid", "ukc_hospitalisations_mid",
+              "ukc_crime_victims_mid"]
+COUNTED = ["usd_share_road", "usd_share_homicide", "usd_share_terrorism_conflict",
+           "ukc_deaths_share", "ukc_detentions_share", "ukc_hospitalisations_share",
+           "ukc_crime_victims_share"] + RAW_COUNTS
 PERCEIVED = ["per_gallup_loi", "per_numbeo_crime"]
 TIERS = {"advisory": ADVISORY, "indicator": INDICATORS, "counted": COUNTED,
          "perceived": PERCEIVED}
-# predictor sets for VIF: the objective spine (+ income), and the spine plus perception
+# predictor sets for VIF: the objective spine (+ income), adding conflict, then perception
+_SPINE = ["ind_homicide_log", "ind_road_deaths", "ind_political_stability", "income_ord"]
 VIF_SETS = {
-    "spine": ["ind_homicide_log", "ind_road_deaths", "ind_political_stability",
-              "income_ord"],
-    "spine+perceived": ["ind_homicide_log", "ind_road_deaths", "ind_political_stability",
-                        "income_ord", "per_gallup_loi", "per_numbeo_crime"],
+    "spine": _SPINE,
+    "spine+conflict": _SPINE + ["ind_conflict_total_log"],
+    "spine+conflict+perceived": _SPINE + ["ind_conflict_total_log", "per_gallup_loi",
+                                          "per_numbeo_crime"],
 }
 
 
@@ -82,8 +88,9 @@ def profile(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
     level = a[ADVISORY].mean(axis=1)
     mn = []
-    for c in ["ind_homicide", "ind_road_deaths", "ind_political_stability", "usd_share_road",
-              "ukc_deaths_mid", "per_gallup_loi", "per_numbeo_crime"]:
+    for c in ["ind_homicide", "ind_road_deaths", "ind_political_stability",
+              "ind_conflict_total", "usd_share_road", "ukc_deaths_share", "per_gallup_loi",
+              "per_numbeo_crime"]:
         has = a[c].notna()
         p = stats.mannwhitneyu(level[has], level[~has]).pvalue if (~has).sum() >= 3 else np.nan
         mn.append({"variable": c, "n_have": int(has.sum()), "n_missing": int((~has).sum()),
@@ -147,7 +154,7 @@ def outliers(df: pd.DataFrame, k: float = 1.5, z: float = 3.0) -> pd.DataFrame:
         if c == "ind_homicide":
             continue
         s = a[c].dropna()
-        x = np.log1p(s) if (c == "usd_n" or c.startswith("ukc_")) else s
+        x = np.log1p(s) if (c in RAW_COUNTS or c.startswith("ind_conflict")) else s
         q1, q3 = x.quantile([0.25, 0.75])
         lo, hi = q1 - k * (q3 - q1), q3 + k * (q3 - q1)
         zs = (x - x.mean()) / x.std()
@@ -230,7 +237,10 @@ def partials(df: pd.DataFrame) -> pd.DataFrame:
     a = analysis_set(df)
     rows = []
     for x, z in [("ind_homicide", "ind_political_stability"), ("ind_road_deaths", "income_ord"),
-                 ("ind_political_stability", "income_ord"), ("per_numbeo_crime", "income_ord")]:
+                 ("ind_political_stability", "income_ord"), ("per_numbeo_crime", "income_ord"),
+                 # is the WGI index more than realized violence, and vice versa?
+                 ("ind_political_stability", "ind_conflict_total"),
+                 ("ind_conflict_total", "ind_political_stability")]:
         for lvl in ADVISORY:
             raw = a[[x, lvl]].dropna()
             rows.append({"x": x, "controlling_for": z, "issuer": lvl,

@@ -21,6 +21,42 @@ serious-harm axis a tourism-volume axis.** The brief forbids per-visit normaliza
 the normalization-free option is **composition** (shares within a country), the same idea
 as the US cause mix. Recommendation for Phase 5 below.
 
+## 2a. Addendum: objective conflict deaths (UCDP GED, added after the first EDA pass)
+
+The WGI political stability index is a composite of expert and commercial risk ratings,
+the same kind of judgment an advisory is, so its strong link to the ratings could be
+partly circular. UCDP GED 26.1 (every organized-violence event worldwide with its
+location, 2021-2025 mean deaths per 100k) gives an objective counted check:
+
+| Measure (per 100k) | rho with CA / US / UK level |
+|---|---|
+| All organized violence | 0.67 / 0.63 / 0.74 |
+| State-based conflict | 0.61 / 0.62 / 0.74 |
+| One-sided violence against civilians | 0.57 / 0.52 / 0.62 |
+| Non-state conflict (cartels, militias) | 0.48 / 0.46 / 0.53 |
+
+Holding one fixed and asking what the other adds:
+
+| | CA | US | UK |
+|---|---|---|---|
+| Political stability, holding conflict deaths fixed | -0.49 | -0.44 | -0.35 |
+| Conflict deaths, holding political stability fixed | 0.23 | 0.21 | 0.41 |
+
+- **Ratings do track real violence**, not just other people's risk ratings: conflict
+  deaths alone correlate 0.63-0.74.
+- **Canada and the US also price in instability that has not (yet) produced deaths**:
+  the WGI index keeps most of its weight after controlling for conflict. The UK leans more
+  on realized conflict, consistent with its region-by-region warnings.
+- Conflict rates are zero for 54% of rated countries and extreme at the top (Palestine
+  232, Ukraine 184, Ethiopia 45 per 100k), so they are log1p-transformed and
+  zero-inflated. VIF with conflict added stays <= 2.2.
+- **Mexico is the standout**: 8.7 non-state (cartel) conflict deaths per 100k, the
+  highest non-state rate in the world (z = 8.3), rated 1/1/1. A Phase 9 candidate for
+  under-warning.
+- GED files Gaza and West Bank events under Israel; they are reassigned to Palestine by
+  first-level region (61,633 + 1,037 deaths, 2021-2025), matching how the advisories split
+  them.
+
 ## 2. What the ratings track: political stability, not violent crime
 
 Spearman correlation with each issuer's 0-3 level (CA / US / UK):
@@ -97,10 +133,17 @@ logit can use these predictors together.
 Canada and the US rank countries almost identically (rho 0.86); the UK is the odd one out
 (0.62-0.64), consistent with its compressed scale from Phase 2.
 
-## Recommendation for Phase 5 (decision needed)
+## Decision for Phase 5 (made 2026-11-30)
 
-Replace raw UK consular counts on the serious axis with **composition shares**: e.g.
-detentions and deaths as a share of the four harm counts. These need no denominator and so
-respect the no-per-visit rule, like the US cause mix. They are only weakly related to the
-ratings (rho -0.13 to 0.21, n=133 with >= 20 cases), so they would be a genuinely
-independent measure. Keep raw counts only as context, never as risk.
+- **Raw counts are never used as risk**, ranked or not. They stay in the table only to
+  document the exposure problem.
+- **UK composition shares** (each of deaths, detentions, hospitalisations and crime victims
+  as a share of the four, for countries with >= 20 pooled cases; n=133 rated, 117 in the
+  core) are added. They barely relate to the ratings (|rho| <= 0.24), because they describe
+  *what kind* of trouble Britons get into, not *how much*. They therefore belong with the
+  US cause mix as "kind of danger" features (Phase 6 clustering, Phase 10), **not on the
+  level axis**.
+- **The serious counted axis is the per-100k spine**, as the brief intends: homicide, road
+  deaths, and UCDP organized-violence deaths, all counted deaths over resident population.
+  WGI political stability is an expert rating, not a count; it stays a model predictor but
+  is not a component of the counted axis.

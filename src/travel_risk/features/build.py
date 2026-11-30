@@ -137,7 +137,29 @@ def _indicators() -> pd.DataFrame:
         latest = latest[latest["year"] >= cutoff]
         out.append(latest.set_index("iso3")[["value", "year"]]
                    .rename(columns={"value": f"ind_{key}", "year": f"ind_{key}_year"}))
+    out.append(_conflict_rates())
     return pd.concat(out, axis=1)
+
+
+def _conflict_rates() -> pd.DataFrame:
+    """UCDP organized-violence deaths per 100k: mean annual deaths over the configured
+    window / latest population. GED is global, so a country with a population and no
+    events gets 0 (a real zero), not missing."""
+    g = CFG["sources"]["indicators"]["ucdp_ged"]
+    y0, y1 = g["window"]
+    pop = (read_tidy("indicator_population").dropna(subset=["iso3", "value"])
+           .sort_values("year").groupby("iso3")["value"].last())
+    ev = read_tidy("indicator_conflict").dropna(subset=["iso3"])
+    ev = ev[ev["year"].between(y0, y1)]
+    deaths = (ev.pivot_table(index="iso3", columns="type", values="deaths", aggfunc="sum")
+              .reindex(index=pop.index, columns=["state", "nonstate", "onesided"])
+              .fillna(0) / (y1 - y0 + 1))
+    deaths["total"] = deaths.sum(axis=1)
+    for iso in ev["iso3"].unique():
+        if iso not in pop.index:
+            _note("conflict_no_population", iso, "UCDP events but no population; no rate")
+    rates = deaths.div(pop, axis=0) * 1e5
+    return rates.add_prefix("ind_conflict_")
 
 
 # --------------------------------------------------------------------------- US deaths
@@ -232,6 +254,14 @@ def _uk_consular() -> pd.DataFrame:
     wide = pooled[["low", "high", "mid", "censored_cells"]].unstack("measure")
     wide.columns = [f"ukc_{m}_{stat}" for stat, m in wide.columns]
     wide["ukc_years"] = pooled["years"].groupby("iso3").max()
+    # Raw counts track traveler volume (Phase 3: rho ~0.9 with emergency travel docs).
+    # Composition needs no denominator: each measure's share of the four harm counts.
+    mids = wide[[f"ukc_{m}_mid" for m in UK_MEASURES]]
+    total = mids.sum(axis=1)
+    wide["ukc_total_mid"] = total
+    enough = total >= FCFG["uk_min_cases"]
+    for m in UK_MEASURES:
+        wide[f"ukc_{m}_share"] = (wide[f"ukc_{m}_mid"] / total).where(enough)
     return wide
 
 
