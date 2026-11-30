@@ -17,10 +17,15 @@ _cc = coco.CountryConverter()
 
 # Source spellings that country_converter misses or gets wrong. Keep this list short and
 # explicit; every entry here is a manual decision. Strings are compared after .strip().
-OVERRIDES: dict[str, str] = {
+OVERRIDES: dict[str, str | None] = {
     "Kosovo": "XKX",
     "Naoero": "NRU",          # US RSS uses the Nauruan name
+    "Northern Ireland": "GBR",  # US deaths 2023 sheet
+    # Deliberate non-matches (None): coco would fold these into another country.
+    "Northern Cyprus": None,  # Gallup reports it separately; coco maps it to CYP
 }
+
+_VALID_ISO3 = set(_cc.data["ISO3"].dropna()) | {"XKX"}
 
 # Rows that are not countries at all (totals, footers). Excluded and not logged as unmatched.
 NON_COUNTRY = {"Total", "Grand Total", "Totals"}
@@ -34,10 +39,12 @@ def to_iso3(names: pd.Series) -> pd.Series:
         index=s.index,
         dtype="object",
     )
-    # coco returns a list when a name matches several countries; treat as unmatched.
-    out = out.where(out.map(lambda v: isinstance(v, str) and len(v) == 3))
-    over = s.map(OVERRIDES)
-    return over.fillna(out).where(s.notna() & (s != ""))
+    # coco returns a list for ambiguous names and can echo unknown 3-letter inputs
+    # (e.g. the city "Ibb"); keep only genuine ISO3 codes.
+    out = out.where(out.map(lambda v: isinstance(v, str) and v in _VALID_ISO3))
+    has_override = s.isin(list(OVERRIDES))
+    out = out.where(~has_override, s.map(OVERRIDES))
+    return out.where(s.notna() & (s != ""))
 
 
 def log_unmatched(source: str, names: pd.Series, iso3: pd.Series, path: Path) -> pd.DataFrame:

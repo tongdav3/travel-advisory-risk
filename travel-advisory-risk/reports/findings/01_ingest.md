@@ -11,16 +11,17 @@ unmatched names in `unmatched_names.csv`.
 | Canada advisories (JSON) | 230 | 228 | 212 | 97.7% | OK (generated 2026-11-27) |
 | US advisories (RSS) | 218 | 214 | 205 | 94.5% | OK (feed 2026-11-30) |
 | UK advisories (gov.uk API) | 226 | 224 | 206 | 94.9% | OK (226/226 pages) |
-| US deaths abroad (HTML) | 0 | 0 | 0 | 0% | **BLOCKED (HTTP 403)** |
+| US deaths abroad (manual xlsx; web 403) | 16,081 deaths | 190 | 185 | 85.3% | MANUAL (2002-10 to 2023-06) |
 | UK consular, 2019-2024 annual | 1042 rows | 178 | 175 | 80.6% | OK |
 | Homicide per 100k (VC.IHR.PSRC.P5) | 2132 obs | 186 | 186 | 85.7% | OK (WB updated 2026-11-11) |
 | Road deaths per 100k (SH.STA.TRAF.P5) | 2319 obs | 190 | 190 | 87.6% | OK (WB updated 2026-11-11) |
 | Political stability (WGI) | 3423 obs | 215 | 207 | 95.4% | OK (WB updated 2026-09-25) |
 | Numbeo crime/safety | 148 | 148 | 147 | 67.7% | OK (2026 mid-year) |
-| Gallup Law and Order | 0 | 0 | 0 | 0% | **MANUAL DROP NEEDED** |
+| Gallup Law and Order (manual csv) | 148 | 147 | 146 | 67.3% | MANUAL (surveys 2023-2025) |
 
 Joint coverage: all 3 advisories 200; all 3 indicators 167; both 163; plus UK consular 151;
-plus Numbeo 130. The modeling core (advisories + indicators) is ~163, inside the brief's
+plus Numbeo 130; plus US deaths 151; plus Gallup 125; plus US deaths and Gallup 124;
+everything together 115. The modeling core (advisories + indicators) is ~163, inside the brief's
 150-190 range.
 
 ## Notes and decisions
@@ -47,9 +48,69 @@ plus Numbeo 130. The modeling core (advisories + indicators) is ~163, inside the
 - **Environment.** lxml has no Python 3.14 wheel on Windows; parsing uses the stdlib XML
   parser and BeautifulSoup's `html.parser`. No functional loss so far.
 
-## Blocked: needs a manual drop
+## Manual drops (received 2026-11-30)
 
-1. **US deaths of citizens abroad.** travel.state.gov returns 403 to scripts. Save the page
-   (or its tables as CSV) into `data/raw/outcomes_us_deaths*.html|csv`; the fetcher picks it up.
-2. **Gallup Law and Order.** PDF only. Drop a country-level CSV into
-   `data/raw/perception_gallup*.csv`, one row per country with a first column of names.
+Both blocked sources were supplied by hand and are now ingested.
+
+| Source | Records | ISO3 matched | In universe | Share |
+|---|---|---|---|---|
+| US deaths abroad (`outcomes_us_deaths.xlsx`) | 16,081 deaths | 190 | 185 | 85.3% |
+| Gallup Law and Order (`perception_gallup.csv`) | 148 countries | 147 | 146 | 67.3% |
+
+### US deaths of US citizens abroad
+
+- **What it is.** One row per death (identical rows = several deaths in one incident; kept).
+  Two sheets: an archive of 15,549 deaths, Oct 2002 to Dec 2022 (Date, Location, Cause),
+  and a "2023 Jan-June" release of 532 (adds an explicit COUNTRY column). No overlap.
+  So it is the stitched long archive, not just the web page's rolling 3-year window, and it
+  **ends June 2023**, about 3.5 years before the advisory snapshot (Nov 2026).
+- **Country resolution.** The archive is grouped by reporting embassy, not country, so
+  neighbours interleave (Barbados with the Eastern Caribbean, Israel with Gaza and the West
+  Bank). About a third of rows name only a city or an address. Resolution, in order: country
+  parsed from the string (10,706); city learned from other rows (2,412); nearest resolved rows
+  above and below agree (1,882); ISO 3166-2 province name that agrees with a neighbour (178);
+  explicit country column (528). **Unresolved: 375 (2.3%)**, logged in `unmatched_names.csv`.
+- **Validation.** Hiding the country on 20% of known rows (5 seeds) and re-resolving:
+  block 99.2%, city 98.5%, subdivision 97.5% correct. An unguarded gazetteer step was
+  rejected (it sent "Murcia - Negros Occ." to Spain and Iceland's "Northern Region" to Malawi).
+- **Unresolved deaths cluster in recent years** (2022: 158 of 616, 26%), because 2022
+  entries are street addresses. A recent-only window is therefore both thinner and less
+  complete.
+- **Window choice for Phase 11 (cause mix, share-based):**
+
+  | Window | Deaths | Countries | >=10 deaths | >=30 deaths | Unresolved |
+  |---|---|---|---|---|---|
+  | 2002-2023 | 16,081 | 190 | 119 | 76 | 2.3% |
+  | 2018-2023 | 3,406 | 141 | 54 | 23 | 5.6% |
+  | 2020-2023 | 2,032 | 127 | 35 | 10 | 8.0% |
+
+  A 3-year window supports a cause mix for only ~35 countries. Proposal: full archive as the
+  primary mix, 2018-2023 as a recency sensitivity check, and a minimum death count per
+  country (to be fixed in Phase 2).
+- **Cause labels are messy:** ~120 spellings ("Veh. Accid-Auto", "Vehicle Accident - Auto",
+  "Drowning-OCEAN", "Homocide"). They collapse into ~12 classes (road, homicide, terrorism and
+  conflict, suicide, drowning, drug-related, air, maritime, disaster, other accident, unknown).
+  Harmonizing is Phase 2.
+
+### Gallup Law and Order Index
+
+- **What it is.** Composite 0-100 from four World Poll items (safe walking alone at night,
+  confidence in local police, theft in past 12 months, assault/mugging in past 12 months);
+  higher = more secure, so the sign is opposite to risk. Adults 15+, ~1,000 per country.
+- **Years.** Columns are report editions; `LOI_2024/2025/2026` hold survey years
+  2023/2024/2025 (140/144/140 countries, matching Gallup's stated counts). Stored long with
+  both `report_year` and `survey_year`.
+- **Stable within country:** median year-to-year change 1 point; the one large move is China
+  (93 -> 76 between the 2024 and 2025 surveys).
+- **Northern Cyprus** is reported separately; the crosswalk had silently folded it into Cyprus
+  (CYP), creating a duplicate. It is now a deliberate non-match and is logged.
+- **Gap: no male/female split and no item-level scores.** The file holds only the composite,
+  so objective 7 (gender gap) and the "safe walking" and "police confidence" items cannot
+  come from it.
+
+### Crosswalk fixes found while checking these files
+
+- Unknown 3-letter strings were echoed back as codes (the Yemeni city "Ibb" became an
+  "ISO3"). Output is now validated against the real ISO3 list.
+- "Northern Cyprus" no longer collapses onto CYP; "Northern Ireland" maps to GBR.
+  Both are covered by tests in `tests/test_crosswalk.py`.

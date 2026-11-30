@@ -29,6 +29,8 @@ sources:
       url: https://travel.state.gov/content/travel/en/international-travel/while-abroad/death-abroad1/death-statistics.html
       note: rolling 3-year window, refreshed ~semiannually; scrape and stitch
       manual_glob: outcomes_us_deaths*   # manual drop in data/raw if the domain blocks scripts
+      # manual drop = outcomes_us_deaths.xlsx: archive sheet 2002-10..2022-12 (country in
+      # 'City' string) + '2023 Jan-June' sheet (explicit COUNTRY). One row per death.
     uk_consular:
       collection: https://www.gov.uk/government/collections/consular-data
       api: https://www.gov.uk/api/content/government/collections/consular-data
@@ -47,6 +49,8 @@ sources:
     gallup:
       note: Law & Order / Global Safety reports; extract from PDFs; gender gap = male/female
       manual_glob: perception_gallup*    # PDFs are not scriptable; expect a manual CSV drop
+      # manual drop = Law and Order Index (0-100, higher = safer), columns LOI_<report year>;
+      # report year Y = survey year Y-1. Composite only: no items, no male/female split.
     numbeo:
       url: https://www.numbeo.com/crime/rankings_by_country.jsp
       note: crowd-sourced crime/safety index; perception proxy, flag as soft
