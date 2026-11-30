@@ -1,0 +1,26 @@
+iso3,name,region,ca_regional,uk_regional,ind_conflict_total,ind_homicide,ind_political_stability,ca_level,us_level,uk_level,spread,low_issuer,high_issuer
+UGA,Uganda,Sub-Saharan Africa,True,False,0.0517661863815462,8.97308867739149,-0.8669445,2,3,0,3,UK,US
+PSE,West Bank and Gaza,"Middle East, North Africa, Afghanistan & Pakistan",True,True,231.52817461812813,0.622023007311598,-1.910581,2,3,1,2,UK,US
+UKR,Ukraine,Europe & Central Asia,False,True,184.4020180821242,3.77663964401616,-0.3337994,3,3,1,2,UK,Canada
+SDN,Sudan,Sub-Saharan Africa,False,True,38.44826658094562,,-2.0692829,3,3,1,2,UK,Canada
+LBN,Lebanon,"Middle East, North Africa, Afghanistan & Pakistan",False,True,16.442653042070315,2.24466989542556,-1.2676402,3,3,1,2,UK,Canada
+SOM,"Somalia, Fed. Rep.",Sub-Saharan Africa,False,True,16.188462232950535,,-2.1678755,3,3,1,2,UK,Canada
+CAF,Central African Republic,Sub-Saharan Africa,False,True,11.387046771777682,20.120400654,-1.6942633,3,3,1,2,UK,Canada
+COD,"Congo, Dem. Rep.",Sub-Saharan Africa,False,True,5.080629580812254,,-2.1318127,3,3,1,2,UK,Canada
+MMR,Myanmar,East Asia & Pacific,False,True,4.677428788079222,2.57510107248619,-2.1160762,3,3,1,2,UK,Canada
+IRQ,Iraq,"Middle East, North Africa, Afghanistan & Pakistan",False,True,1.3419600451494056,9.46375217111484,-1.8662146,3,3,1,2,UK,Canada
+TCD,Chad,Sub-Saharan Africa,True,True,1.2055016007890036,,-1.5739859,2,3,1,2,UK,US
+HND,Honduras,Latin America & Caribbean,True,False,0.3252815548094876,31.4424316507577,-0.4366449,1,2,0,2,UK,US
+LBY,Libya,"Middle East, North Africa, Afghanistan & Pakistan",False,True,0.0777630519584557,,-1.8366377,3,3,1,2,UK,Canada
+VEN,"Venezuela, RB",Latin America & Caribbean,False,True,0.0624191356590843,12.6466448562847,-1.5083622,3,2,1,2,UK,Canada
+QAT,Qatar,"Middle East, North Africa, Afghanistan & Pakistan",False,False,0.0403739298805772,0.0691454145354033,1.0413601,1,2,0,2,UK,US
+RWA,Rwanda,Sub-Saharan Africa,True,True,0.0302004050835243,3.61247427164444,0.1219671,0,2,1,2,Canada,US
+ARE,United Arab Emirates,"Middle East, North Africa, Afghanistan & Pakistan",True,False,0.0052114325976324,0.693218125037315,0.825539,1,2,0,2,UK,US
+BHR,Bahrain,"Middle East, North Africa, Afghanistan & Pakistan",False,False,0.0,0.195636140255462,-0.3332468,2,2,0,2,UK,Canada
+GNB,Guinea-Bissau,Sub-Saharan Africa,True,False,0.0,1.11876398954435,-0.5307771,1,2,0,2,UK,US
+GUY,Guyana,Latin America & Caribbean,False,False,0.0,19.1201580922439,0.2040895,1,2,0,2,UK,US
+KWT,Kuwait,"Middle East, North Africa, Afghanistan & Pakistan",True,False,0.0,0.249991818449578,0.422698,2,2,0,2,UK,Canada
+MAC,"Macao SAR, China",East Asia & Pacific,False,False,0.0,0.560293537784445,1.0649844,1,2,0,2,UK,US
+NIC,Nicaragua,Latin America & Caribbean,False,False,0.0,11.3473196321723,-0.0102161,1,2,0,2,UK,US
+OMN,Oman,"Middle East, North Africa, Afghanistan & Pakistan",False,False,0.0,0.138633928990513,0.5951274,2,2,0,2,UK,Canada
+TTO,Trinidad and Tobago,Latin America & Caribbean,True,False,0.0,40.4432986623964,0.4676131,1,2,0,2,UK,US
