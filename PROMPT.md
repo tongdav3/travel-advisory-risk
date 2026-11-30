@@ -20,8 +20,9 @@ other, and shows that "dangerous" is several different things one label hides.
 4. Identify countries where a rating is higher or lower than the data supports.
 5. Group countries by the KIND of danger they pose, not just the amount.
 6. Compare what each advisory emphasizes (its text) against what actually harms travelers.
-7. Compare how safe men and women report feeling in the same place.
-8. Deliver an interactive dashboard showing a country's risk profile against the three ratings.
+7. Deliver an interactive dashboard showing a country's risk profile against the three ratings.
+
+Dropped 2026-11-30: comparing how safe men and women feel (no sex-disaggregated data available).
 
 ## The scaffold (already on disk; use it as-is)
 
@@ -58,7 +59,7 @@ Objective predictors (already rate-normalized): homicide per 100k (World Bank
 VC.IHR.PSRC.P5), road-traffic deaths per 100k (SH.STA.TRAF.P5), political stability
 (WGI PV.EST).
 Perceived-safety tier (survey/crowd-sourced, keep separate): Gallup Law and Order
-(safe-walking, police confidence, theft/assault, and the men-vs-women gap), Numbeo
+Index (composite of safe-walking, police confidence, theft, assault), Numbeo
 crime/safety (soft proxy).
 
 ## Constraints
@@ -74,7 +75,7 @@ crime/safety (soft proxy).
 - Reproducible: cache raw files, record source vintage. If a domain is blocked (US death
   table, Gallup PDFs, UK files are likely), stop and tell me; expect a manual drop in data/raw.
 
-## Roadmap (12 phases; each produces a notebook plus a short findings note)
+## Roadmap (11 phases; each produces a notebook plus a short findings note)
 
 1. Ingest and harmonize: fetch all sources into data/raw; map to ISO3; coverage table.
 2. Clean and encode: map the three advisory scales to a common 0-3; build one country-level
@@ -98,12 +99,10 @@ crime/safety (soft proxy).
 9. Divergence: rank over-warned and under-warned countries from model residuals, with an
    Isolation Forest outlier cross-check and SHAP for drivers; short case studies. Purpose:
    objective 4.
-10. Male/female gap: compare men vs women perceived safety (paired difference, Wilcoxon if
-    non-normal); map the gap; relate it to ratings. Purpose: objective 7.
-11. Advisory vs actual harm: for each country compare the cause-of-death MIX (road vs crime
+10. Advisory vs actual harm: for each country compare the cause-of-death MIX (road vs crime
     vs terrorism share, which needs no denominator) against what the advisory emphasizes.
     Purpose: the roads-vs-terrorism headline, done normalization-free.
-12. Synthesis and dashboard: Streamlit app where a user picks a country and sees its two-axis
+11. Synthesis and dashboard: Streamlit app where a user picks a country and sees its two-axis
     risk profile against the three ratings, plus the divergence list and archetype map; write
     the findings summary.
 
@@ -113,8 +112,8 @@ Encoding/scaling, Spearman correlation, VIF; Cohen's and Fleiss kappa; standardi
 indices with PCA as a coherence check only; k-means with silhouette/elbow; zero-shot text
 classification; ordinal logistic regression and XGBoost with stratified k-fold, class
 weights, Optuna tuning, and early stopping; quadratic weighted kappa, macro-F1, ordinal MAE,
-confusion matrix; Isolation Forest; SHAP and partial dependence; bias analysis by region,
-income group, and the gender gap.
+confusion matrix; Isolation Forest; SHAP and partial dependence; bias analysis by region
+and income group.
 
 ## Out of scope (considered and cut as bloat for this problem; do not add)
 
@@ -131,7 +130,7 @@ income group, and the gender gap.
 
 A cleaned country-level dataset, per-phase notebooks with findings notes, the two risk
 indices, the archetype clustering, the issuer-agreement result, the divergence list of
-over- and under-warned countries, the text-emphasis-vs-data comparison, the male/female
-gap, and the interactive dashboard.
+over- and under-warned countries, the text-emphasis-vs-data comparison, and the interactive
+dashboard.
 
 Begin with Phase 1, and show me the coverage table before going further.

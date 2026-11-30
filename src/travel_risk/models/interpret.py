@@ -1,13 +1,12 @@
-"""Phase 11: interpretation, divergence, error and bias analysis.
+"""Phase 9: interpretation, divergence, error and bias analysis.
 
 SHAP and partial dependence for feature importance; model residuals to flag over-warned
 (rated high, low measured risk) and under-warned (rated low, high measured risk)
-countries; error analysis by region and income group; and a bias check on how the
-male/female perceived-safety gap interacts with the ratings.
+countries; error analysis by region and income group.
 """
 from __future__ import annotations
 
-# TODO (Phase 11)
+# TODO (Phase 9)
 
 
 def shap_importance(model, X):
@@ -21,5 +20,5 @@ def divergence(y_true, y_pred, meta):
 
 
 def bias_report(df):
-    """Systematic error and bias by region, income group, and the gender-gap interaction."""
+    """Systematic error and bias by region and income group."""
     raise NotImplementedError

@@ -105,8 +105,8 @@ Both blocked sources were supplied by hand and are now ingested.
 - **Northern Cyprus** is reported separately; the crosswalk had silently folded it into Cyprus
   (CYP), creating a duplicate. It is now a deliberate non-match and is logged.
 - **Gap: no male/female split and no item-level scores.** The file holds only the composite,
-  so objective 7 (gender gap) and the "safe walking" and "police confidence" items cannot
-  come from it.
+  so the "safe walking" and "police confidence" items cannot come from it. The male/female
+  comparison (former objective 7) was dropped on 2026-11-30 for lack of sex-split data.
 
 ### Crosswalk fixes found while checking these files
 

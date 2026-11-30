@@ -22,8 +22,9 @@ hides.
 4. Identify countries where a rating is higher or lower than the data supports.
 5. Group countries by the kind of danger they pose, not just the amount.
 6. Compare what each advisory emphasizes against what actually harms travelers.
-7. Compare how safe men and women report feeling in the same place.
-8. Deliver an interactive tool that shows a country's risk profile against the three ratings.
+7. Deliver an interactive tool that shows a country's risk profile against the three ratings.
+
+Dropped 2026-11-30: comparing how safe men and women feel (no sex-disaggregated data available).
 
 ## Data sources
 
@@ -40,10 +41,10 @@ Serious-harm counted outcomes:
 Objective predictors (already rate-normalized):
 - Homicide per 100k (World Bank VC.IHR.PSRC.P5, UNODC).
 - Road-traffic death rate per 100k (World Bank SH.STA.TRAF.P5, WHO).
-- Political Stability and Absence of Violence/Terrorism (World Bank WGI, PV.EST).
+- Political Stability and Absence of Violence/Terrorism (World Bank WGI, GOV_WGI_PV.EST).
 
 Perceived-safety tier (survey / crowd-sourced, kept epistemically separate):
-- Gallup Law and Order (safe-walking, police confidence, theft/assault, male/female gap).
+- Gallup Law and Order Index (composite of safe-walking, police confidence, theft, assault).
 - Numbeo Crime/Safety Index (crowd-sourced perception, treated as a soft proxy).
 
 Exact source URLs and indicator codes live in `config/config.yaml`.
@@ -81,7 +82,7 @@ Run the pipeline phase by phase (see `notebooks/README.md`), for example:
 python -m travel_risk.data.ingest        # Phase 1
 python -m travel_risk.features.build      # Phases 2, 5
 python -m travel_risk.models.train        # Phase 8
-streamlit run src/travel_risk/viz/dashboard.py   # Phase 12
+streamlit run src/travel_risk/viz/dashboard.py   # Phase 11
 ```
 
 Some sources (US death table, Gallup PDFs, UK files) may need a manual download into

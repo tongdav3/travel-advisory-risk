@@ -47,10 +47,10 @@ sources:
       date_range: "2010:2025"        # pull a window; latest non-null per country picked in Phase 2
   perception:
     gallup:
-      note: Law & Order / Global Safety reports; extract from PDFs; gender gap = male/female
+      note: Law & Order / Global Safety reports; composite Law and Order Index (manual CSV drop)
       manual_glob: perception_gallup*    # PDFs are not scriptable; expect a manual CSV drop
       # manual drop = Law and Order Index (0-100, higher = safer), columns LOI_<report year>;
-      # report year Y = survey year Y-1. Composite only: no items, no male/female split.
+      # report year Y = survey year Y-1. Composite only (no item scores).
     numbeo:
       url: https://www.numbeo.com/crime/rankings_by_country.jsp
       note: crowd-sourced crime/safety index; perception proxy, flag as soft

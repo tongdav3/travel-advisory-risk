@@ -17,8 +17,9 @@ serious counted harm and perceived nuisance, never blended into one score.
 4. Find countries rated higher or lower than the data supports.
 5. Group countries by the kind of danger, not just the amount.
 6. Compare what each advisory emphasizes (text) vs what actually harms travelers.
-7. Compare how safe men and women report feeling.
-8. Deliver an interactive dashboard of each country's profile vs the three ratings.
+7. Deliver an interactive dashboard of each country's profile vs the three ratings.
+
+Dropped 2026-11-30: comparing how safe men and women feel (no sex-disaggregated data available).
 
 ## Hard rules
 

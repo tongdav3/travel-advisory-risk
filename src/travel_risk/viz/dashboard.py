@@ -1,4 +1,4 @@
-"""Phase 15: interactive dashboard (Streamlit).
+"""Phase 11: interactive dashboard (Streamlit).
 
 Pick a country and see its two-axis risk profile against the Canada/US/UK advisories,
 plus the divergence list and the archetype map.
@@ -7,7 +7,7 @@ Run: streamlit run src/travel_risk/viz/dashboard.py
 """
 from __future__ import annotations
 
-# TODO (Phase 15)
+# TODO (Phase 11)
 
 
 def main() -> None:

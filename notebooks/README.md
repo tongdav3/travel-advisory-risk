@@ -14,6 +14,5 @@ findings. Keep the logic in `src/travel_risk/`, not in the notebooks.
 | 07_text.ipynb | 7 | zero-shot risk-factor tagging |
 | 08_modeling.ipynb | 8 | ordinal logit + XGBoost, CV, tuning, SHAP |
 | 09_divergence.ipynb | 9 | residual over/under-warning + Isolation Forest check |
-| 10_gender_gap.ipynb | 10 | male vs female perceived safety |
-| 11_advisory_vs_harm.ipynb | 11 | advisory emphasis vs cause-of-death mix |
-| 12_synthesis.ipynb | 12 | findings + dashboard build |
+| 10_advisory_vs_harm.ipynb | 10 | advisory emphasis vs cause-of-death mix |
+| 11_synthesis.ipynb | 11 | findings + dashboard build |
