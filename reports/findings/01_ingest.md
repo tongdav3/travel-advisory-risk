@@ -84,9 +84,10 @@ Both blocked sources were supplied by hand and are now ingested.
   | 2018-2023 | 3,406 | 141 | 54 | 23 | 5.6% |
   | 2020-2023 | 2,032 | 127 | 35 | 10 | 8.0% |
 
-  A 3-year window supports a cause mix for only ~35 countries. Proposal: full archive as the
-  primary mix, 2018-2023 as a recency sensitivity check, and a minimum death count per
-  country (to be fixed in Phase 2).
+  A 3-year window supports a cause mix for only ~35 countries. **Decision (2026-11-30):**
+  the full archive is the primary mix, 2018-2023 is a recency sensitivity check, and
+  countries with fewer than 10 deaths in a window get no mix (config
+  `sources.outcomes.us_deaths.window`).
 - **Cause labels are messy:** ~120 spellings ("Veh. Accid-Auto", "Vehicle Accident - Auto",
   "Drowning-OCEAN", "Homocide"). They collapse into ~12 classes (road, homicide, terrorism and
   conflict, suicide, drowning, drug-related, air, maritime, disaster, other accident, unknown).
@@ -114,3 +115,41 @@ Both blocked sources were supplied by hand and are now ingested.
   "ISO3"). Output is now validated against the real ISO3 list.
 - "Northern Cyprus" no longer collapses onto CYP; "Northern Ireland" maps to GBR.
   Both are covered by tests in `tests/test_crosswalk.py`.
+
+## Audit of the scripted sources (2026-11-30)
+
+Every tidy file in `data/raw` now carries an `iso3` column, attached and logged when it is
+written; the coverage table reads those columns. Read tidy files with
+`ingest.read_tidy(source)`. Fixes made:
+
+- **Canada.** Namibia's code "NA" was read back by pandas as missing. `read_tidy` now
+  keeps it. The single "Israel and Palestine" advisory still maps to ISR here; copying it to
+  PSE is the Phase 2 decision already recorded above.
+- **US risk tags rebuilt.** Taking every bold word in the opening paragraph produced about
+  300 "tags", including country names, HTML entities, fragments ("rbitrary") and
+  comma-joined lists. Tags now come from a controlled vocabulary matched on the
+  "due to ..." clause (`US_RISK_TAGS`): crime 91, terrorism 70, unrest 62, health 48,
+  kidnapping 34, landmines/UXO 25, other 24, armed conflict 16, wrongful detention 8,
+  natural disaster 8. The clause text is kept as `risk_clause`. Untagged: 83 Level-1
+  countries (expected) and Mali (Level 4 "for any reason", no named risks). Inline tags
+  that split words ("a<b>rbitrary", "Mal<b>i") are now removed before matching.
+- **US Tonga duplicate removed** (same level and date, old and new URL): 217 rows.
+- **UK consular reshaped to long form** (`outcomes_uk_consular_long.csv`: year, name,
+  category_raw, value_raw, count, censored). The wide union of six years' categories had
+  turned counts into floats. Fixed along the way:
+  - 2022's real header sits under a row of column numbers; header detection now requires
+    text labels. The 2022 file had been read with numbers as category names.
+  - "(Country)" suffixes stripped (Anguilla, Bahrain, Jerusalem, ...).
+  - "Total" rows (2023, 2024) dropped.
+  - `<5` -> `censored=True`, count missing; `#N/A` (10 cells, 2019-2020) -> missing, not 0.
+  - Categories: 79-82 detailed ones in 2019-2022, 14 broad ones in 2023-2024 (the rebase).
+    Censored share roughly doubles after the rebase (12-14% -> 23-24%).
+- **World Bank aggregates removed from the tidy indicator files**, not just from coverage
+  (income groups arrive with a blank ISO3).
+- **Numbeo Safety Index dropped.** It is exactly 100 - Crime Index for every country, so it
+  is one measure. Keeping both would double-count it on the perception axis.
+- **Indicator recency varies (for Phase 2).** Latest homicide year: 2023 for 101
+  countries, 2015 for 35, and 2010-2014 for 23. Road deaths: 2019 for nearly all (WHO
+  estimates). WGI: 2025. Phase 2 must choose a staleness cutoff for "latest value".
+- **Source-code hygiene.** A stray backspace and literal Unicode characters in
+  `ingest.py` were replaced with explicit escapes (they had silently disabled one regex).

@@ -2,13 +2,15 @@
 
 Sources and access (see config.yaml):
   advisories: Canada JSON (numeric 0-3), US RSS/XML (+ risk tags), UK gov.uk pages (text)
-  outcomes:   US deaths-abroad HTML table (scrape + stitch), UK consular files (CSV)
+  outcomes:   US deaths-abroad table (site blocks scripts: manual xlsx), UK consular CSVs
   indicators: World Bank API (homicide, road deaths, political stability)
-  perception: Gallup reports (manual PDF extraction), Numbeo scrape
+  perception: Gallup Law and Order Index (manual CSV), Numbeo scrape
 
-Every fetcher writes the untouched download plus a tidy CSV (one row per source country,
-names as published) to data/raw, and records a row in data/raw/vintage.csv. Downloads are
-cached: an existing raw file is reused unless refresh=True.
+Every fetcher keeps the untouched download and writes a tidy CSV to data/raw (named in
+TIDY) that already carries an `iso3` column; names that fail to map are logged to
+reports/findings/unmatched_names.csv, never silently dropped. Each raw file gets a row in
+data/raw/vintage.csv. Downloads are cached: an existing raw file is reused unless
+refresh=True. Read tidy files with read_tidy(), which keeps codes like Namibia's "NA".
 
 If a domain is blocked, the fetcher records status BLOCKED, looks for a manual drop in
 data/raw (config `manual_glob`), and carries on instead of failing silently.
@@ -16,6 +18,7 @@ data/raw (config `manual_glob`), and carries on instead of failing silently.
 from __future__ import annotations
 
 import csv
+import html
 import io
 import json
 import re
@@ -38,11 +41,33 @@ REPORTS = resolve("reports", CFG)
 VINTAGE = RAW / "vintage.csv"
 UNMATCHED = REPORTS / "unmatched_names.csv"
 
+# tidy output per source (all in data/raw, all with an iso3 column)
+TIDY = {
+    "wb_countries": RAW / "indicators_wb_countries.csv",
+    "advisory_canada": RAW / "advisories_canada.csv",
+    "advisory_us": RAW / "advisories_us.csv",
+    "advisory_uk": RAW / "advisories_uk.csv",
+    "outcome_us_deaths": RAW / "outcomes_us_deaths_tidy.csv",
+    "outcome_uk_consular": RAW / "outcomes_uk_consular_long.csv",
+    "indicator_homicide": RAW / "indicators_wb_homicide.csv",
+    "indicator_road_deaths": RAW / "indicators_wb_road_deaths.csv",
+    "indicator_political_stability": RAW / "indicators_wb_political_stability.csv",
+    "perception_numbeo": RAW / "perception_numbeo.csv",
+    "perception_gallup": RAW / "perception_gallup_tidy.csv",
+}
+US_DEATHS_TIDY = TIDY["outcome_us_deaths"]
+
 _session = requests.Session()
 _session.headers["User-Agent"] = CFG["http"]["user_agent"]
 
 
 # --------------------------------------------------------------------------- helpers
+
+def read_tidy(source: str, **kw) -> pd.DataFrame:
+    """Read a tidy file without pandas turning 'NA' (Namibia) into a missing value."""
+    return pd.read_csv(TIDY[source], keep_default_na=False, na_values=[""],
+                       low_memory=False, **kw)
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -86,6 +111,32 @@ def _manual(glob: str) -> list[Path]:
     return sorted(p for p in RAW.glob(glob) if p.is_file())
 
 
+def _with_iso3(df: pd.DataFrame, source: str, name_col: str = "name",
+               fallback: pd.Series | None = None) -> pd.DataFrame:
+    """Drop non-country rows (totals), add iso3 (keeping any already present), log misses."""
+    df = df[~df[name_col].astype(str).str.strip().isin(NON_COUNTRY)].copy()
+    iso = df["iso3"] if "iso3" in df.columns else pd.Series(pd.NA, index=df.index)
+    need = iso.isna()
+    iso = iso.astype("object")
+    iso[need] = to_iso3(df.loc[need, name_col])
+    if fallback is not None:
+        iso = iso.fillna(to_iso3(fallback.loc[df.index]))
+    df["iso3"] = iso
+    log_unmatched(source, df[name_col], df["iso3"], UNMATCHED)
+    return df
+
+
+def _html_table(t) -> pd.DataFrame:
+    rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+            for tr in t.find_all("tr")]
+    rows = [r for r in rows if r]
+    if not rows:
+        return pd.DataFrame()
+    width = max(len(r) for r in rows)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+    return pd.DataFrame(rows[1:], columns=rows[0])
+
+
 # --------------------------------------------------------------------------- advisories
 
 def _fetch_canada(refresh: bool) -> pd.DataFrame:
@@ -96,22 +147,50 @@ def _fetch_canada(refresh: bool) -> pd.DataFrame:
         _log_vintage("advisory_canada", dest.name, url, status)
         return pd.DataFrame()
     j = json.loads(content)
-    rows = [{
+    df = pd.DataFrame([{
         "source_code": v.get("country-iso"),
         "name": v.get("country-eng"),
         "advisory_state": v.get("advisory-state"),
         "advisory_text": (v.get("eng") or {}).get("advisory-text"),
         "has_regional_advisory": v.get("has-regional-advisory"),
         "date_published": (v.get("date-published") or {}).get("date"),
-    } for v in j["data"].values()]
-    df = pd.DataFrame(rows)
-    df.to_csv(RAW / "advisories_canada.csv", index=False)
+    } for v in j["data"].values()])
+    # name first; Canada's own two-letter code as fallback
+    df = _with_iso3(df, "advisory_canada", fallback=df["source_code"])
+    df.to_csv(TIDY["advisory_canada"], index=False)
     gen = (j.get("metadata", {}).get("generated") or {}).get("date")
     _log_vintage("advisory_canada", dest.name, url, status, len(df), gen)
     return df
 
 
 _US_TITLE = re.compile(r"^(?P<name>.+?)\s*-\s*Level\s*(?P<level>[1-4])\s*:\s*(?P<label>.+)$")
+
+# Controlled vocabulary for the country-level "due to ..." clause. The State Department
+# bolds these, but bolding is inconsistent (country names, fragments, joined lists), so
+# tags are matched by keyword on the clause text instead of taken from <b> tags.
+US_RISK_TAGS = {
+    "crime": r"\bcrime",
+    "terrorism": r"terroris",
+    "unrest": r"unrest|political violence",
+    "kidnapping": r"kidnap|hostage",
+    "wrongful_detention": r"wrongful(ly)?\s+detain|wrongful\s+detention|arbitrary\s+(arrest|detention)",
+    "health": r"health",
+    "natural_disaster": r"natural disaster|extreme (and unpredictable )?weather|environmental hazard",
+    "armed_conflict": r"armed conflict|\bwar\b|missile|drone",
+    "landmines_uxo": r"landmine|unexploded|ordnance|ordinance|\bieds?\b|improvised explosive",
+    "other": r"other risks|piracy|arbitrary enforcement|exit ban|limited (ability|emergency|consular)"
+             r"|travel restrictions|harassment|mistreatment|violence against|targeting gay"
+             r"|social media|electrical power|traffic safety|confiscation of passports",
+}
+
+
+def _us_risk_clause(desc_html: str) -> str:
+    """Plain text of the opening paragraph (the level sentence and its 'due to' clause)."""
+    first = re.split(r"</p>", desc_html, maxsplit=1, flags=re.I)[0]
+    # inline tags can sit mid-word ('a<b>rbitrary'), so remove them; block tags -> space
+    first = re.sub(r"</?(b|i|strong|em|span|a|u)\b[^>]*>", "", first, flags=re.I)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", first))
+    return re.sub(r"\s+", " ", text.replace("\u202f", " ")).strip()
 
 
 def _fetch_us(refresh: bool) -> pd.DataFrame:
@@ -127,24 +206,28 @@ def _fetch_us(refresh: bool) -> pd.DataFrame:
         title = (item.findtext("title") or "").strip()
         desc = item.findtext("description") or ""
         m = _US_TITLE.match(title)
-        # risk tags are the bold words in the opening "due to ..." paragraph
-        first_p = desc.split("</p>", 1)[0]
-        tags = [t.strip(" ,.").lower() for t in re.findall(r"<b>(.*?)</b>", first_p, re.S)]
+        clause = _us_risk_clause(desc)
+        low = clause.lower()
         rows.append({
             "title": title,
             "name": m["name"].strip() if m else title,
             "level": int(m["level"]) if m else None,
-            "risk_tags": ";".join(t for t in tags if t),
+            "risk_clause": clause,
+            "risk_tags": ";".join(t for t, pat in US_RISK_TAGS.items() if re.search(pat, low)),
             "pub_date": item.findtext("pubDate"),
             "link": item.findtext("link"),
             "description_html": desc,
         })
-    df = pd.DataFrame(rows)
-    df.to_csv(RAW / "advisories_us.csv", index=False)
+    df = _with_iso3(pd.DataFrame(rows), "advisory_us")
+    # Tonga is listed twice (same level and date, old and new URL, near-identical text);
+    # the first item uses the feed's current URL scheme
+    df = df.drop_duplicates(subset=["name", "level", "pub_date"])
+    df.to_csv(TIDY["advisory_us"], index=False)
     chan = root.find("channel")
     _log_vintage("advisory_us", dest.name, url, status, len(df),
                  chan.findtext("pubDate") if chan is not None else None,
-                 note=f"{df['level'].isna().sum()} items without a parsable level")
+                 note=f"{df['level'].isna().sum()} items without a parsable level; "
+                      "risk_tags from a controlled keyword vocabulary")
     return df
 
 
@@ -178,13 +261,14 @@ def _fetch_uk(refresh: bool) -> pd.DataFrame:
         rows.append({
             "slug": slug,
             "name": det["country"]["name"],
+            # empty = no FCDO travel warning (the UK has no 'high caution' tier)
             "alert_status": ";".join(det.get("alert_status") or []),
             "public_updated_at": d.get("public_updated_at"),
             "reviewed_at": det.get("reviewed_at"),
             "fetch_status": st,
         })
-    df = pd.DataFrame(rows)
-    df.to_csv(RAW / "advisories_uk.csv", index=False)
+    df = _with_iso3(pd.DataFrame(rows), "advisory_uk")
+    df.to_csv(TIDY["advisory_uk"], index=False)
     _log_vintage("advisory_uk", "advisories_uk/*.json", api.replace("/api/content", ""),
                  f"PARTIAL ({n_fail} failed)" if n_fail else
                  "CACHED" if n_cached == len(rows) else "OK",
@@ -201,9 +285,6 @@ def fetch_advisories(refresh: bool = False) -> dict[str, pd.DataFrame]:
 
 # --------------------------------------------------------------------------- outcomes
 
-US_DEATHS_TIDY = RAW / "outcomes_us_deaths_tidy.csv"
-
-
 def _resolve_death_locations(loc: pd.Series) -> tuple[pd.Series, pd.Series]:
     """Resolve the country of each row of the historical US deaths sheet.
 
@@ -212,13 +293,15 @@ def _resolve_death_locations(loc: pd.Series) -> tuple[pd.Series, pd.Series]:
     Rows are grouped by reporting embassy, so neighbouring countries interleave
     (Barbados with the Eastern Caribbean, Israel with the Palestinian territories), and a
     blind forward-fill would misassign them. Resolution, in order:
-      1. parsed:   the last ' - ' segment (or the whole string) is a country name
-      2. city:     the first segment matches a city already resolved elsewhere to
-                   exactly one country
-      3. block:    the nearest resolved rows above and below agree on one country
+      1. parsed:      the last ' - ' segment (or the whole string) is a country name
+      2. city:        the first segment matches a city already resolved elsewhere to
+                      exactly one country
+      3. block:       the nearest resolved rows above and below agree on one country
+      4. subdivision: an ISO 3166-2 name unique to one country that also equals the
+                      nearest resolved country above or below
     Anything else stays NaN (method 'unresolved') and is logged.
     """
-    s = loc.astype("string").str.replace("¬?", "", regex=False).str.strip()
+    s = loc.astype("string").str.replace("\u00ac?", "", regex=False).str.strip()
     segs = s.str.split(r"\s+-\s+")
     last, first = segs.str[-1].str.strip(), segs.str[0].str.strip()
     uniq = pd.Series(pd.concat([last, s]).dropna().unique())
@@ -236,10 +319,9 @@ def _resolve_death_locations(loc: pd.Series) -> tuple[pd.Series, pd.Series]:
     fill = iso.isna() & above.notna() & (above == below)
     iso[fill], method[fill] = above[fill], "block"
 
-    # residuals sit mostly at block edges, between two posts' blocks. Accept an ISO 3166-2
-    # subdivision match (name unique to one country, right-most segment first) only if it
-    # equals the nearest resolved country above or below: a gazetteer hit alone is too
-    # noisy ('Northern Region', 'Murcia' in the Philippines).
+    # residuals sit mostly at block edges, between two posts' blocks. A gazetteer hit
+    # alone is too noisy ('Northern Region', 'Murcia' in the Philippines), so it must
+    # agree with a neighbour.
     sub = _subdivision_lookup()
     def _by_sub(parts):
         hits = [sub[p.strip().lower()] for p in reversed(parts) if p.strip().lower() in sub]
@@ -248,8 +330,7 @@ def _resolve_death_locations(loc: pd.Series) -> tuple[pd.Series, pd.Series]:
     by_sub = segs[need].map(_by_sub).dropna()
     ok = (by_sub == above[by_sub.index]) | (by_sub == below[by_sub.index])
     by_sub = by_sub[ok]
-    fill = by_sub.index
-    iso[fill], method[fill] = by_sub[fill], "subdivision"
+    iso[by_sub.index], method[by_sub.index] = by_sub, "subdivision"
     method = method.fillna("unresolved")
     return iso, method
 
@@ -275,8 +356,7 @@ def _parse_us_deaths_xlsx(path: Path) -> pd.DataFrame:
     sheets = pd.read_excel(path, sheet_name=None)
     frames = []
     for name, df in sheets.items():
-        cols = {c: str(c).strip().lower() for c in df.columns}
-        df = df.rename(columns=cols)
+        df = df.rename(columns={c: str(c).strip().lower() for c in df.columns})
         if "country" in df.columns:
             loc_col = next(c for c in df.columns if "city" in c)
             iso = to_iso3(df["country"])
@@ -315,6 +395,7 @@ def _fetch_us_deaths(refresh: bool) -> pd.DataFrame:
     frames = [_parse_us_deaths_xlsx(p) if p.suffix.lower() == ".xlsx" else pd.read_csv(p)
               for p in manual]
     df = pd.concat(frames, ignore_index=True)
+    log_unmatched("outcome_us_deaths", df["location"], df["iso3"], UNMATCHED)
     df.to_csv(US_DEATHS_TIDY, index=False)
     methods = df["iso3_method"].value_counts().to_dict()
     _log_vintage("outcome_us_deaths", manual[0].name, url, "MANUAL", len(df),
@@ -323,34 +404,34 @@ def _fetch_us_deaths(refresh: bool) -> pd.DataFrame:
     return df
 
 
-def _html_table(t) -> pd.DataFrame:
-    rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
-            for tr in t.find_all("tr")]
-    rows = [r for r in rows if r]
-    if not rows:
-        return pd.DataFrame()
-    width = max(len(r) for r in rows)
-    rows = [r + [""] * (width - len(r)) for r in rows]
-    return pd.DataFrame(rows[1:], columns=rows[0])
+def _is_label(cell: str) -> bool:
+    c = cell.strip()
+    return bool(c) and not re.fullmatch(r"[\d.,]+", c)
 
 
 def _read_consular_csv(content: bytes) -> pd.DataFrame:
-    """Annual consular CSVs vary by year: some put a title row ('2024,,,') above a
-    'Country,...' header, others (2019) use the year itself as the first header cell.
-    The header is the first row where most cells are filled; column 0 is the country.
-    Category columns differ across years (Oct-2023 rebase); harmonizing is Phase 2."""
+    """One annual consular CSV -> long rows (name, category_raw, value_raw).
+
+    Layouts vary by year: 2023-24 put a title row ('2024,,,') above 'Country,...';
+    2019-21 use the year itself as the first header cell; 2022 puts a row of column
+    numbers ('2022,1,2,3,...') above the real header, whose first cell is blank. The
+    header is the first row where most cells are text labels, not numbers.
+    """
     text = content.decode("utf-8-sig", errors="replace")
     rows = list(csv.reader(io.StringIO(text)))
     hdr = next(i for i, r in enumerate(rows)
-               if len(r) > 2 and sum(bool(c.strip()) for c in r) >= len(r) / 2)
-    header, seen = [], {}
-    for i, h in enumerate(rows[hdr]):
+               if len(r) > 2 and sum(_is_label(c) for c in r[1:]) >= (len(r) - 1) / 2)
+    header, seen = ["name"], {}
+    for i, h in enumerate(rows[hdr][1:], start=1):
         h = h.strip() or f"unnamed_{i}"
         seen[h] = seen.get(h, 0) + 1
         header.append(h if seen[h] == 1 else f"{h}__{seen[h]}")
-    body = [r[:len(header)] for r in rows[hdr + 1:] if r and r[0].strip()]
-    df = pd.DataFrame(body, columns=header).rename(columns={header[0]: "name"})
-    return df
+    body = [(r + [""] * len(header))[:len(header)] for r in rows[hdr + 1:]
+            if r and r[0].strip()]
+    wide = pd.DataFrame(body, columns=header)
+    long = wide.melt(id_vars="name", var_name="category_raw", value_name="value_raw")
+    long["value_raw"] = long["value_raw"].str.strip()
+    return long[long["value_raw"] != ""]
 
 
 def _fetch_uk_consular(refresh: bool) -> pd.DataFrame:
@@ -387,12 +468,21 @@ def _fetch_uk_consular(refresh: bool) -> pd.DataFrame:
         df = _read_consular_csv(c)
         df.insert(0, "year", year)
         frames.append(df)
-        _log_vintage("outcome_uk_consular", dest.name, annual[0]["url"], st, len(df),
-                     json.loads(pc).get("public_updated_at"),
-                     note="counts <5 published as '<5' (censored)")
-    out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
-    if not out.empty:
-        out.to_csv(RAW / "outcomes_uk_consular.csv", index=False)
+        _log_vintage("outcome_uk_consular", dest.name, annual[0]["url"], st,
+                     df["name"].nunique(), json.loads(pc).get("public_updated_at"),
+                     note=f"{df['category_raw'].nunique()} categories; "
+                          "counts <5 published as '<5' (censored)")
+    if not frames:
+        return pd.DataFrame()
+    out = pd.concat(frames, ignore_index=True)
+    # "Anguilla (Country)" etc.: the suffix marks posts reported at country level
+    out["name"] = out["name"].str.replace(r"\s*\(Country\)\s*$", "", regex=True).str.strip()
+    # '<5' = suppressed small count (censored); '#N/A' = not reported (missing, not 0)
+    out["censored"] = out["value_raw"].str.startswith("<")
+    out["count"] = pd.to_numeric(out["value_raw"].str.replace(",", ""), errors="coerce")
+    out.loc[out["censored"], "count"] = pd.NA
+    out = _with_iso3(out, "outcome_uk_consular")
+    out.to_csv(TIDY["outcome_uk_consular"], index=False)
     return out
 
 
@@ -428,9 +518,11 @@ def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
         "income_group": r["incomeLevel"]["value"],
         "is_aggregate": r["region"]["id"] == "NA",
     } for r in rows])
-    meta.to_csv(RAW / "indicators_wb_countries.csv", index=False)
+    meta.to_csv(TIDY["wb_countries"], index=False)
     _log_vintage("wb_countries", dest.name, f"{wb['api']}/country", st, len(meta))
     out["wb_countries"] = meta
+    agg_iso = set(meta.loc[meta["is_aggregate"], "iso3"])
+    agg_names = set(meta.loc[meta["is_aggregate"], "name"])
 
     for key in ("homicide", "road_deaths", "political_stability"):
         code = wb[key]
@@ -442,12 +534,19 @@ def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
             "iso3": r["countryiso3code"] or None, "name": r["country"]["value"],
             "year": int(r["date"]), "value": r["value"],
         } for r in rows])
+        n_agg = 0
         if not df.empty:
-            df.to_csv(RAW / f"indicators_wb_{key}.csv", index=False)
+            # keep observed values for real economies/territories only; WDI returns income
+            # groups with a blank ISO3, so aggregates are dropped by code and by name
+            is_agg = df["iso3"].isin(agg_iso) | df["name"].isin(agg_names)
+            n_agg = int(is_agg.sum())
+            df = df[~is_agg & df["value"].notna()]
+            df = _with_iso3(df, f"indicator_{key}")   # name-maps blank ISO3s (WGI)
+            df.to_csv(TIDY[f"indicator_{key}"], index=False)
         _log_vintage(f"indicator_{key}", dest.name,
                      f"{wb['api']}/country/all/indicator/{code}?source={source}", st,
-                     int(df["value"].notna().sum()) if not df.empty else 0, updated,
-                     note=f"window {wb['date_range']}")
+                     len(df), updated,
+                     note=f"window {wb['date_range']}; {n_agg} aggregate rows dropped")
         out[f"indicator_{key}"] = df
     return out
 
@@ -465,15 +564,15 @@ def _tidy_gallup(wide: pd.DataFrame) -> pd.DataFrame:
     long = wide.melt(id_vars="name", var_name="column", value_name="law_order_index")
     long["report_year"] = long["column"].str.extract(r"(\d{4})", expand=False).astype(int)
     long["survey_year"] = long["report_year"] - 1
-    return long.drop(columns="column")[["name", "report_year", "survey_year",
-                                        "law_order_index"]]
+    long = long.dropna(subset=["law_order_index"])
+    return long[["name", "report_year", "survey_year", "law_order_index"]]
 
 
 def fetch_perception(refresh: bool = False) -> dict[str, pd.DataFrame]:
     """Gallup and Numbeo perceived-safety data -> data/raw/."""
     pcfg = CFG["sources"]["perception"]
     out = {}
-    # Numbeo: scrape the country ranking table (Crime Index, Safety Index)
+    # Numbeo: scrape the country ranking table
     url, dest = pcfg["numbeo"]["url"], RAW / "perception_numbeo.html"
     content, st = _download(url, dest, refresh)
     if content is None:
@@ -481,29 +580,37 @@ def fetch_perception(refresh: bool = False) -> dict[str, pd.DataFrame]:
         out["perception_numbeo"] = pd.DataFrame()
     else:
         soup = BeautifulSoup(content.decode("utf-8", errors="replace"), "html.parser")
-        table = soup.find("table", id="t2")
-        df = _html_table(table)
+        df = _html_table(soup.find("table", id="t2"))
         df.columns = [c.strip() for c in df.columns]
-        df = df.rename(columns={"Country": "name"})
-        df = df[[c for c in df.columns if c in ("name", "Crime Index", "Safety Index")]]
-        df.to_csv(RAW / "perception_numbeo.csv", index=False)
+        df = df.rename(columns={"Country": "name", "Crime Index": "crime_index",
+                                "Safety Index": "safety_index"})
+        df = df[["name", "crime_index", "safety_index"]]
+        df[["crime_index", "safety_index"]] = df[["crime_index", "safety_index"]].astype(float)
+        # Numbeo defines Safety = 100 - Crime; if so, keep one so it is not double-counted
+        gap = (df["crime_index"] + df["safety_index"] - 100).abs().max()
+        note = "crowd-sourced; soft perception proxy"
+        if gap < 0.05:
+            df = df.drop(columns="safety_index")
+            note += "; safety_index dropped (= 100 - crime_index)"
+        df = _with_iso3(df, "perception_numbeo")
+        df.to_csv(TIDY["perception_numbeo"], index=False)
         title = soup.title.get_text(strip=True) if soup.title else None
-        _log_vintage("perception_numbeo", dest.name, url, st, len(df), title,
-                     note="crowd-sourced; soft perception proxy")
+        _log_vintage("perception_numbeo", dest.name, url, st, len(df), title, note=note)
         out["perception_numbeo"] = df
 
     # Gallup: published as PDFs; no scriptable endpoint. Use a manual CSV drop if present.
-    tidy = RAW / "perception_gallup_tidy.csv"
+    tidy = TIDY["perception_gallup"]
     files = [p for p in _manual(pcfg["gallup"]["manual_glob"])
              if p.suffix.lower() == ".csv" and p != tidy]
     if files:
         df = pd.concat([_tidy_gallup(pd.read_csv(p)) for p in files], ignore_index=True)
+        df = _with_iso3(df, "perception_gallup")
         df.to_csv(tidy, index=False)
-        per_year = df.dropna(subset=["law_order_index"]).groupby("survey_year").size()
+        per_year = df.groupby("survey_year").size()
         _log_vintage("perception_gallup", files[0].name, "manual drop", "MANUAL",
                      df["name"].nunique(),
                      f"reports {df['report_year'].min()}-{df['report_year'].max()}",
-                     note="Law and Order Index composite only (no item or sex split); "
+                     note="Law and Order Index composite only (no item scores); "
                           f"countries per survey year {per_year.to_dict()}")
     else:
         df = pd.DataFrame()
@@ -518,7 +625,7 @@ def fetch_perception(refresh: bool = False) -> dict[str, pd.DataFrame]:
 # --------------------------------------------------------------------------- coverage
 
 def build_coverage(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    """Map every source to ISO3, log unmatched names, and return the coverage table.
+    """Coverage table from the iso3 column every tidy table already carries.
 
     Writes data/interim/coverage_matrix.csv (one row per ISO3, one boolean per source)
     and reports/findings/coverage_table.csv. The country universe is the World Bank list
@@ -526,55 +633,21 @@ def build_coverage(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """
     meta = tables["wb_countries"]
     universe = set(meta.loc[~meta["is_aggregate"], "iso3"])
-    aggregates = set(meta.loc[meta["is_aggregate"], "iso3"])
-    agg_names = set(meta.loc[meta["is_aggregate"], "name"])
+    unmatched = pd.read_csv(UNMATCHED) if UNMATCHED.exists() else pd.DataFrame(
+        columns=["source", "name"])
     present: dict[str, set] = {}
     summary = []
     for src, df in tables.items():
         if src == "wb_countries":
             continue
-        if df is None or df.empty:
-            present[src] = set()
-            summary.append({"source": src, "records": 0, "unique_names": 0,
-                            "matched_iso3": 0, "unmatched": 0, "in_universe": 0})
-            continue
-        if src == "outcome_us_deaths":
-            # country already resolved row by row in the parser; log what stayed unresolved
-            d = df.copy()
-            unmatched = log_unmatched(src, d["location"], d["iso3"], UNMATCHED)
-            present[src] = set(d["iso3"].dropna())
-            summary.append({"source": src, "records": len(df),
-                            "unique_names": d["country_raw"].nunique(),
-                            "matched_iso3": len(present[src]), "unmatched": len(unmatched),
-                            "in_universe": len(present[src] & universe)})
-            continue
-        if src == "perception_gallup":
-            df = df.dropna(subset=["law_order_index"])
-        d = df[~df["name"].astype(str).str.strip().isin(NON_COUNTRY)].copy()
-        if src.startswith("indicator_"):
-            # WDI returns some aggregates (income groups) with a blank ISO3; drop by name
-            d = d[d["value"].notna() & ~d["name"].isin(agg_names)]
-            # trust the API's ISO3 where given; name-map only the blank ones (WGI)
-            iso = d["iso3"].copy()
-            need = iso.isna()
-            iso[need] = to_iso3(d.loc[need, "name"])
-            d["iso3"] = iso
-            d = d[~d["iso3"].isin(aggregates)]
-            names = d["name"]
-        else:
-            if src == "advisory_canada":
-                # name first, Canada's two-letter code as fallback
-                iso = to_iso3(d["name"]).fillna(to_iso3(d["source_code"]))
-            else:
-                iso = to_iso3(d["name"])
-            d["iso3"] = iso
-            names = d["name"]
-        unmatched = log_unmatched(src, names, d["iso3"], UNMATCHED)
-        codes = set(d["iso3"].dropna())
+        ok = df is not None and not df.empty
+        codes = set(df["iso3"].dropna()) if ok else set()
+        name_col = "country_raw" if src == "outcome_us_deaths" else "name"
         present[src] = codes
-        summary.append({"source": src, "records": len(df),
-                        "unique_names": names.nunique(),
-                        "matched_iso3": len(codes), "unmatched": len(unmatched),
+        summary.append({"source": src, "records": len(df) if ok else 0,
+                        "unique_names": df[name_col].nunique() if ok else 0,
+                        "matched_iso3": len(codes),
+                        "unmatched": int((unmatched["source"] == src).sum()),
                         "in_universe": len(codes & universe)})
 
     all_codes = sorted(universe | set().union(*present.values()))

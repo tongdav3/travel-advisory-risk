@@ -31,6 +31,10 @@ sources:
       manual_glob: outcomes_us_deaths*   # manual drop in data/raw if the domain blocks scripts
       # manual drop = outcomes_us_deaths.xlsx: archive sheet 2002-10..2022-12 (country in
       # 'City' string) + '2023 Jan-June' sheet (explicit COUNTRY). One row per death.
+      window:                        # cause MIX is share-based, so pool years for stability
+        primary: [2002, 2023]        # full archive (2002-10 .. 2023-06)
+        sensitivity: [2018, 2023]    # recency check; thinner and less complete (2022 addresses)
+        min_deaths: 10               # countries below this get no cause mix (too noisy)
     uk_consular:
       collection: https://www.gov.uk/government/collections/consular-data
       api: https://www.gov.uk/api/content/government/collections/consular-data
