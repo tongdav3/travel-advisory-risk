@@ -1,0 +1,56 @@
+# Central configuration for the travel-advisory-risk pipeline.
+seed: 42
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  figures: outputs/figures
+  models: outputs/models
+  reports: reports/findings
+
+countries:
+  key: iso3   # canonical join key; see src/travel_risk/data/crosswalk.py
+
+sources:
+  advisories:
+    canada:
+      url: https://data.international.gc.ca/travel-voyage/index-alpha-eng.json
+      # advisory-state: 0 normal, 1 high caution, 2 avoid non-essential, 3 avoid all
+    us:
+      rss: https://travel.state.gov/_res/rss/TAsTWs.xml
+      levels: 4   # 1 normal ... 4 do not travel
+    uk:
+      base: https://www.gov.uk/foreign-travel-advice
+      # textual; mapped to a common 0-3 ordinal in features/build.py
+  outcomes:
+    us_deaths:
+      url: https://travel.state.gov/content/travel/en/international-travel/while-abroad/death-abroad1/death-statistics.html
+      note: rolling 3-year window, refreshed ~semiannually; scrape and stitch
+    uk_consular:
+      collection: https://www.gov.uk/government/collections/consular-data
+      note: country-level from 2019; Oct-2023 category rebase; counts <=5 suppressed
+  indicators:
+    worldbank:
+      homicide: VC.IHR.PSRC.P5       # UNODC intentional homicide per 100k
+      road_deaths: SH.STA.TRAF.P5    # WHO road-traffic deaths per 100k
+      political_stability: PV.EST    # WGI political stability and absence of violence
+  perception:
+    gallup:
+      note: Law & Order / Global Safety reports; extract from PDFs; gender gap = male/female
+    numbeo:
+      note: crowd-sourced crime/safety index; perception proxy, flag as soft
+
+model:
+  target: advisory_level            # harmonized ordinal 0-3 (single target, no binary reframe)
+  cv_folds: 5
+  stratify: true
+  families: [ordinal_logit, xgboost]   # interpretable headline + flexible check
+  tuning:
+    sampler: tpe
+    n_trials: 50                    # modest; gains may be noise at this n
+  metrics: [quadratic_weighted_kappa, macro_f1, mae]
+
+text:
+  zero_shot_model: facebook/bart-large-mnli
+  risk_labels: [crime, terrorism, kidnapping, civil unrest, health, natural hazard]

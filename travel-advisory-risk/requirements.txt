@@ -1,0 +1,36 @@
+# Core
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11
+pyyaml>=6.0
+
+# Country harmonization (ISO3 join key)
+country-converter>=1.2
+pycountry>=23.12
+
+# Ingestion
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+openpyxl>=3.1
+
+# Stats / ML
+scikit-learn>=1.4
+statsmodels>=0.14
+xgboost>=2.0
+optuna>=3.6
+shap>=0.45
+
+# NLP: zero-shot classification of advisory text
+transformers>=4.40
+torch>=2.2
+
+# Visualization / dashboard
+matplotlib>=3.8
+seaborn>=0.13
+plotly>=5.20
+streamlit>=1.33
+
+# Notebooks / utilities
+jupyter>=1.0
+tqdm>=4.66
