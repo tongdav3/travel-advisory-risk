@@ -1,0 +1,47 @@
+iso3,name,variable,value,side,iqr,z,z_score
+TCA,Turks and Caicos Islands,ind_homicide_log,4.348,high,True,False,2.78
+KNA,St. Kitts and Nevis,ind_homicide_log,4.177,high,True,False,2.61
+DOM,Dominican Republic,ind_road_deaths,64.6,high,True,True,4.41
+ESP,Spain,ukc_deaths_mid,5920.5,high,True,False,2.69
+ESP,Spain,ukc_detentions_mid,5333.0,high,True,False,2.82
+ESP,Spain,ukc_hospitalisations_mid,4028.0,high,True,False,2.83
+MEX,Mexico,usd_n,4658.0,high,True,True,3.45
+GUY,Guyana,usd_share_homicide,0.472,high,True,False,2.71
+YEM,"Yemen, Rep.",usd_share_homicide,0.467,high,True,False,2.67
+COL,Colombia,usd_share_homicide,0.437,high,True,False,2.44
+PAK,Pakistan,usd_share_homicide,0.431,high,True,False,2.39
+PRY,Paraguay,usd_share_homicide,0.417,high,True,False,2.28
+HND,Honduras,usd_share_homicide,0.41,high,True,False,2.23
+PHL,Philippines,usd_share_homicide,0.401,high,True,False,2.16
+SDN,Sudan,usd_share_homicide,0.4,high,True,False,2.15
+HTI,Haiti,usd_share_homicide,0.399,high,True,False,2.14
+GTM,Guatemala,usd_share_homicide,0.396,high,True,False,2.13
+TTO,Trinidad and Tobago,usd_share_homicide,0.395,high,True,False,2.12
+UGA,Uganda,usd_share_road,0.87,high,True,True,3.52
+KWT,Kuwait,usd_share_road,0.727,high,True,False,2.66
+AFG,Afghanistan,usd_share_terrorism_conflict,0.667,high,True,True,5.6
+IRQ,Iraq,usd_share_terrorism_conflict,0.663,high,True,True,5.57
+PSE,West Bank and Gaza,usd_share_terrorism_conflict,0.562,high,True,True,4.68
+SYR,Syrian Arab Republic,usd_share_terrorism_conflict,0.4,high,True,True,3.24
+UKR,Ukraine,usd_share_terrorism_conflict,0.242,high,True,False,1.83
+ISR,Israel,usd_share_terrorism_conflict,0.218,high,True,False,1.62
+LKA,Sri Lanka,usd_share_terrorism_conflict,0.2,high,True,False,1.46
+SAU,Saudi Arabia,usd_share_terrorism_conflict,0.173,high,True,False,1.22
+BEL,Belgium,usd_share_terrorism_conflict,0.167,high,True,False,1.16
+JOR,Jordan,usd_share_terrorism_conflict,0.119,high,True,False,0.74
+SDN,Sudan,usd_share_terrorism_conflict,0.1,high,True,False,0.57
+IDN,Indonesia,usd_share_terrorism_conflict,0.08,high,True,False,0.39
+MLI,Mali,usd_share_terrorism_conflict,0.077,high,True,False,0.37
+PAK,Pakistan,usd_share_terrorism_conflict,0.077,high,True,False,0.37
+BGD,Bangladesh,usd_share_terrorism_conflict,0.045,high,True,False,0.09
+EGY,"Egypt, Arab Rep.",usd_share_terrorism_conflict,0.045,high,True,False,0.09
+UGA,Uganda,usd_share_terrorism_conflict,0.043,high,True,False,0.07
+SGP,Singapore,usd_share_terrorism_conflict,0.036,high,True,False,0.0
+YEM,"Yemen, Rep.",usd_share_terrorism_conflict,0.033,high,True,False,-0.02
+KEN,Kenya,usd_share_terrorism_conflict,0.029,high,True,False,-0.05
+TUR,Turkiye,usd_share_terrorism_conflict,0.03,high,True,False,-0.05
+LBN,Lebanon,usd_share_terrorism_conflict,0.028,high,True,False,-0.07
+IND,India,usd_share_terrorism_conflict,0.027,high,True,False,-0.08
+FRA,France,usd_share_terrorism_conflict,0.023,high,True,False,-0.11
+KWT,Kuwait,usd_share_terrorism_conflict,0.023,high,True,False,-0.11
+RUS,Russian Federation,usd_share_terrorism_conflict,0.016,high,True,False,-0.17
