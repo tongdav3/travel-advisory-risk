@@ -1,0 +1,119 @@
+cause,cause_raw,n
+disaster,Disaster,181
+disaster,Natural Disaster,45
+drowning,DROWNING,1
+drowning,DROWNING-BEACH,3
+drowning,DROWNING-Ocean,3
+drowning,DROWNING-SEA,1
+drowning,Drowning,2102
+drowning,Drowning - Beach,2
+drowning,Drowning - Beach¬?,1
+drowning,Drowning - Ocean,15
+drowning,Drowning - Ocean¬?,2
+drowning,Drowning - Pool,2
+drowning,Drowning - Pool¬?,4
+drowning,Drowning - River,3
+drowning,Drowning -Ocean,2
+drowning,Drowning- BEACH,1
+drowning,Drowning- LAKE,1
+drowning,Drowning- Ocean,1
+drowning,Drowning-BEACH,1
+drowning,Drowning-Bay,1
+drowning,Drowning-Beach,12
+drowning,Drowning-Bridge,1
+drowning,Drowning-CANAL,1
+drowning,Drowning-LAKE,1
+drowning,Drowning-Lake,4
+drowning,Drowning-OCEAN,3
+drowning,Drowning-Ocean,8
+drowning,Drowning-POOL,2
+drowning,Drowning-Pool,1
+drowning,Drowning-RIVER,1
+drowning,Drowning-River,6
+drowning,Drowning-beach,1
+drowning,Drowning¬?,1
+drug_related,Drug-Related,397
+drug_related,Drug-related,2
+homicide,Homicide,2986
+homicide,Homocide,1
+homicide,homicide,3
+other_accident,Other Accid.-Fall,1
+other_accident,Other Accident,2084
+other_accident,Other Accident - Fall,2
+other_accident,Other Accident - Mountain Climbing,1
+other_accident,Other Accident - Rafting,1
+other_accident,Other Accident - fall,1
+other_accident,Other Accident-,1
+other_accident,Other Accident- Hiking,1
+other_accident,Other Accident- fall,1
+other_accident,Other Accident-Fall,1
+other_accident,Other Accident-Mountain,1
+other_accident,Other Accident-fall,2
+other_accident,Other Accident¬?,1
+other_accident,Other accident,2
+other_accident,Other¬? Accident,1
+other_accident,other Accident,1
+other_transport,Air Accident,457
+other_transport,Maritime Accident,159
+other_transport,Train Accident,14
+other_transport,Veh. Accid-Train,26
+other_transport,Veh. Accident-Train,5
+other_transport,Vehic. Accident-Train,2
+other_transport,Vehicle Accident - Train,3
+road,Veh Accident - Auto,1
+road,Veh Accident - Motorcycle,1
+road,Veh-Accident-Bus,1
+road,Veh. Accid,6
+road,Veh. Accid - Auto,1
+road,Veh. Accid - Pedestr.,1
+road,Veh. Accid- Auto,2
+road,Veh. Accid- Bus,1
+road,Veh. Accid- Other,1
+road,Veh. Accid- Pedestr,1
+road,Veh. Accid-Auto,2023
+road,Veh. Accid-Bus,133
+road,Veh. Accid-Motorcy.,569
+road,Veh. Accid-Other,167
+road,Veh. Accid-Pedestr.,232
+road,Veh. Accid-Pedestrian,1
+road,Veh. Accid-auto,1
+road,Veh. Accid-bike,1
+road,Veh. Accident,21
+road,Veh. Accident - Auto,12
+road,Veh. Accident - Bus,1
+road,Veh. Accident - Motorcycle,1
+road,Veh. Accident -Auto,3
+road,Veh. Accident- Auto,1
+road,Veh. Accident- Bus,1
+road,Veh. Accident- Pedestrian,1
+road,Veh. Accident-Auto,887
+road,Veh. Accident-Bus,34
+road,Veh. Accident-Motorcycle,146
+road,Veh. Accident-Other,17
+road,Veh. Accident-Pedestr,1
+road,Veh. Accident-Pedestrian,65
+road,Veh. Accident-other,2
+road,Veh. Accident¬?,2
+road,Veh.Accident-Auto,4
+road,Veh.Accident-Bus,1
+road,Vehic. Accident- Other,1
+road,Vehic. Accident-Auto,5
+road,Vehic. Accident-Motorcycle,1
+road,Vehicle Acc. - Other,1
+road,Vehicle Accident - Auto,152
+road,Vehicle Accident - Bus,9
+road,Vehicle Accident - Motorcycle,32
+road,Vehicle Accident - Other,10
+road,Vehicle Accident - Pedestrian,17
+road,Vehicle Acid.-Auto,1
+suicide,Suicide,2327
+terrorism_conflict,Armed Conflict,22
+terrorism_conflict,Execution,18
+terrorism_conflict,Hostage-related,2
+terrorism_conflict,Terrorist Action,400
+unknown,Other,5
+unknown,Under Investigation,1
+unknown,Undetermined/Unknown,118
+unknown,Undetermined/unknown,5
+unknown,Unknown,14
+unknown,Unknown/Undetermined,25

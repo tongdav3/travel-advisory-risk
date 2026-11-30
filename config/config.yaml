@@ -64,8 +64,21 @@ http:
   timeout: 60
   pause_seconds: 0.3   # politeness delay between per-country requests
 
+features:
+  # latest value per country, no older than this many years before the indicator's
+  # newest data year (homicide newest = 2023 -> 2013 or later)
+  indicator_max_age_years: 10
+  log1p: [homicide]                     # skew 2.9 -> 0.9; road deaths (0.75) would go to -0.95
+  uk_censored_bounds: [1, 4]            # '<5' cell = 1..4 (zeros are published as 0)
+  income_order: [Low income, Lower middle income, Upper middle income, High income]
+  # combined or split advisories (decided 2026-11-30)
+  advisory_copy: {canada: {ISR: [PSE]}}  # Canada's "Israel and Palestine" applies to both
+  advisory_many_to_one: max              # US Gaza (4) + West Bank (3) -> PSE takes the max
+  manual_meta:                           # World Bank omits Taiwan from its country API
+    TWN: {region: East Asia & Pacific, income_group: High income}
+
 model:
-  target: advisory_level            # harmonized ordinal 0-3 (single target, no binary reframe)
+  target: advisory_level           # harmonized ordinal 0-3 (single target, no binary reframe)
   cv_folds: 5
   stratify: true
   families: [ordinal_logit, xgboost]   # interpretable headline + flexible check
