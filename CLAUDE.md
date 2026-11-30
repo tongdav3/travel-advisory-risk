@@ -26,8 +26,9 @@ Dropped 2026-11-30: comparing how safe men and women feel (no sex-disaggregated 
 - Join everything on ISO3; log unmatched names, never drop silently.
 - Counted outcomes and perceived measures are standardized within their own tier, never
   averaged across tiers.
-- No per-visit normalization; use per-100k rate indicators as the spine and treat raw
-  consular counts as rank-based.
+- No per-visit normalization; use per-100k rate indicators as the spine. Raw consular and
+  death counts measure traveler volume (Phase 3), so never use them as risk, ranked or
+  not; use only within-country composition (cause-of-death and case-type shares).
 - Small n (~150-190): stratified k-fold CV, modest tuning, flag differences within noise,
   favor the interpretable model.
 - Cache raw downloads and record source vintage. If a domain is blocked, stop and ask;
