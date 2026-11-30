@@ -114,3 +114,16 @@ indices:
     perceived:          # survey / crowd-sourced perception of crime and safety
       components: {per_gallup_loi: -1, per_numbeo_crime: 1}
       min_components: 1
+
+clustering:
+  dims: [serious_z_ind_homicide_log, serious_z_ind_road_deaths,
+         serious_z_ind_conflict_total_log, perceived_index]
+  clip: 3                 # z clip so Palestine/Ukraine cannot form singleton clusters
+  k_range: [2, 9]
+  # k=3 has the best silhouette (0.46) but merges crime- and road-led places; k=5 is the
+  # second silhouette peak (0.36, bootstrap ARI 0.79) and separates the kinds of danger
+  # (objective 5). The split is validated on data not used to cluster (US cause mix).
+  k: 5
+  # one-dimension-missing places: flag the assignment when the best and second-best
+  # squared distances differ by less than this
+  uncertain_margin: 0.5
