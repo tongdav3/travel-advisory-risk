@@ -63,6 +63,7 @@ TIDY = {
     "indicator_who_homicide": RAW / "indicators_who_homicide.csv",
     "indicator_who_road_deaths": RAW / "indicators_who_road_deaths.csv",
     "indicator_inform": RAW / "indicators_inform.csv",
+    "indicator_entry": RAW / "indicators_entry_difficulty.csv",
     "perception_numbeo": RAW / "perception_numbeo.csv",
     "perception_gallup": RAW / "perception_gallup_tidy.csv",
 }
@@ -723,6 +724,38 @@ def fetch_inform(refresh: bool = False) -> dict[str, pd.DataFrame]:
     return {"indicator_inform": d}
 
 
+ENTRY_SCORE = {"visa free": 0, "eta": 1, "e-visa": 1, "visa on arrival": 1,
+               "visa required": 2, "no admission": 3, "covid ban": 3}
+
+
+def fetch_entry(refresh: bool = False) -> dict[str, pd.DataFrame]:
+    """Passport Index: entry requirement for the three issuers' passports -> difficulty
+    0 visa-free, 1 visa on arrival / e-visa / travel authorisation, 2 visa required in
+    advance, 3 no admission. A number of days means visa-free; -1 is the own country."""
+    g = CFG["sources"]["indicators"]["passport_index"]
+    dest = RAW / g["file"]
+    content, st = _download(g["url"], dest, refresh)
+    if content is None:
+        _log_vintage("indicator_entry", dest.name, g["url"], st)
+        return {"indicator_entry": pd.DataFrame()}
+    d = pd.read_csv(dest)
+    d = d[d["Passport"].isin(g["passports"].values())].copy()
+    req = d["Requirement"].astype(str).str.strip().str.lower()
+    d["entry_requirement"] = req.where(~req.str.fullmatch(r"\d+"), "visa free")
+    d["entry_difficulty"] = d["entry_requirement"].map(ENTRY_SCORE)
+    unknown = d.loc[d["entry_difficulty"].isna() & (req != "-1"), "entry_requirement"].unique()
+    issuer = {v: k for k, v in g["passports"].items()}
+    out = d.assign(issuer=d["Passport"].map(issuer))[
+        ["issuer", "Destination", "entry_requirement", "entry_difficulty"]].rename(
+        columns={"Destination": "iso3"})
+    out = out[req != "-1"]
+    out.to_csv(TIDY["indicator_entry"], index=False)
+    _log_vintage("indicator_entry", dest.name, g["url"], st, len(out),
+                 f"Passport Index dataset ({g['repo']}), repo updated 2026-02",
+                 note="unmapped requirements: " + (", ".join(unknown) if len(unknown) else "none"))
+    return {"indicator_entry": out}
+
+
 # --------------------------------------------------------------------------- perception
 
 def _tidy_gallup(wide: pd.DataFrame) -> pd.DataFrame:
@@ -846,7 +879,7 @@ def run_all(refresh: bool = False) -> pd.DataFrame:
     RAW.mkdir(parents=True, exist_ok=True)
     tables: dict[str, pd.DataFrame] = {}
     for fn in (fetch_advisories, fetch_outcomes, fetch_indicators, fetch_conflict,
-               fetch_conflict_candidate, fetch_who, fetch_inform, fetch_perception):
+               fetch_conflict_candidate, fetch_who, fetch_inform, fetch_entry, fetch_perception):
         tables.update(fn(refresh=refresh))
     return build_coverage(tables)
 

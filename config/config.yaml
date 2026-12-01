@@ -87,6 +87,14 @@ sources:
       url: https://drmkc.jrc.ec.europa.eu/inform-index/Portals/0/InfoRM/2026/INFORM_Risk_Mid_2026_v073.xlsx
       version: "Mid 2026 v0.7.3"
       file: indicators_inform_risk_mid2026_v073.xlsx
+    passport_index:
+      # Open Passport Index dataset (MIT licence; repo updated 2026-02): entry requirement
+      # for every passport-destination pair. Entry difficulty for each issuer's own
+      # passport, as a proxy for bilateral relations (Phase 13); never measured danger.
+      url: https://raw.githubusercontent.com/ilyankou/passport-index-dataset/master/passport-index-tidy-iso3.csv
+      repo: https://github.com/ilyankou/passport-index-dataset
+      file: indicators_passport_index_tidy_iso3.csv
+      passports: {canada: CAN, us: USA, uk: GBR}
     ucdp_candidate:
       # UCDP Candidate Events: provisional monthly GED-style events for the current year
       # (at most a month's lag). Used only for the recency check and profile caveats, never

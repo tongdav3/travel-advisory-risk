@@ -200,3 +200,14 @@ the common scale.
 **Natural-hazard exposure (`_natural_hazard`).** INFORM Mid 2026, 0-10 scale, with
 components (earthquake, river flood, tsunami, tropical cyclone, drought). Covers 188
 places. Context only.
+
+**Entry difficulty for each issuer's own passport (`ca_entry`, `us_entry`, `uk_entry`).**
+- Source: the open Passport Index dataset (MIT licence, repo updated February 2026),
+  fetched by `ingest.fetch_entry`.
+- Score: 0 visa-free; 1 visa on arrival, e-visa or travel authorisation; 2 visa required
+  in advance; 3 no admission. The raw requirement is kept in `*_entry_req`.
+- Coverage: 193 of 209 places.
+- The three passports differ in only 14 places: Armenia, Belarus, Bolivia, China,
+  Gambia, Honduras, Marshall Islands, Palau, Qatar, Rwanda, Tajikistan, Uzbekistan,
+  Venezuela and Vietnam.
+- Use: a proxy for bilateral relations in Phase 13. It is never a measure of danger.

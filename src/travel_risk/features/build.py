@@ -490,7 +490,15 @@ def _advisory_detail() -> pd.DataFrame:
         np.where(st.str.contains("avoid_all_but_essential_travel_to_parts"), 2, 0)]),
         uk_updated=uk["public_updated_at"])
     uk = uk.groupby("iso3").agg({"uk_worst": "max", "uk_updated": "max"})
-    return ca.join(us, how="outer").join(uk, how="outer")
+    out = ca.join(us, how="outer").join(uk, how="outer")
+    # entry difficulty for each issuer's own passport (Phase 13 proxy for relations)
+    e = read_tidy("indicator_entry").dropna(subset=["iso3"])
+    ent = e.pivot_table(index="iso3", columns="issuer", values="entry_difficulty", aggfunc="max")
+    req = e.pivot_table(index="iso3", columns="issuer", values="entry_requirement", aggfunc="first")
+    for i, k in [("canada", "ca"), ("us", "us"), ("uk", "uk")]:
+        out[f"{k}_entry"] = ent[i].reindex(out.index) if i in ent else np.nan
+        out[f"{k}_entry_req"] = req[i].reindex(out.index) if i in req else np.nan
+    return out
 
 
 def clean() -> pd.DataFrame:
