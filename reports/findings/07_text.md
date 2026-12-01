@@ -155,3 +155,56 @@ travelers (Phase 10 tests that with the cause-of-death mix).
 - Emphasis measures how much text a risk gets, not how strongly it is worded. A short
   grave sentence counts less than a long practical section.
 - Rated places only (209); comparisons use whichever evidence exists (n 146-209).
+
+## Rerun, December 2026
+
+The advisory text and the zero-shot tags are unchanged: the notebook reads the cache and
+re-tags nothing. Only the comparisons with the updated measures changed.
+
+**Text vs evidence (Spearman, CA / US / UK), old -> new:**
+
+| Text emphasis | Compared with | Old | New |
+|---|---|---|---|
+| Crime | Murder rate (log; WHO fills) | 0.38 / 0.44 / 0.46 | 0.40 / 0.41 / 0.41 |
+| Road safety | Road deaths (WHO 2023) | 0.52 / 0.12 / 0.16 | 0.47 / 0.17 / 0.12 |
+| Armed conflict | Conflict deaths (recency-weighted) | 0.67 / 0.55 / 0.62 | 0.71 / 0.58 / 0.64 |
+| Terrorism | One-sided violence | 0.22 / 0.37 / 0.20 | 0.24 / 0.43 / 0.22 |
+
+Text vs the issuer's own level is unchanged (same inputs). **The Phase 7 findings hold:**
+- crime text follows the murder rate while the levels do not;
+- conflict is where text, data and level line up;
+- only Canada's road text tracks road deaths.
+
+**New: natural-hazard text vs INFORM natural-hazard exposure** (Mid 2026, 0-10):
+
+| | Canada | US | UK |
+|---|---|---|---|
+| Hazard text vs hazard exposure | -0.04 (n=188) | -0.02 (175) | **0.16** (187, p=0.03) |
+| Hazard text vs the issuer's level | **-0.55** | -0.22 | -0.38 |
+| Mean share, 20 most exposed places | 0.15 | 0.04 | 0.14 |
+| Mean share, 20 least exposed places | 0.17 | 0.13 | 0.09 |
+
+- **Canada's and the US's natural-hazard text does not follow hazard exposure.** Japan,
+  the Philippines and Bangladesh get no more of it than the least exposed places.
+- **The share is crowded out by security text**: it is highest where the warning level is
+  lowest. Canada gives about 17% of its text to natural hazards on average (Phase 13),
+  mostly as a standard "Disasters and climate" section.
+- **The UK's tracks exposure weakly** (0.16; 0.30 when counting only whether hazards are
+  mentioned at all).
+- **Robustness:** Canada stays near zero under every variant except raising the
+  thresholds by 0.1 (0.21).
+- Shares are compositional, so a section that is always present takes a larger share in
+  short, calm advisories. The finding is that hazard text responds to how little else
+  there is to say, not to how exposed a place is.
+
+**Kind contrast (road-danger vs violent-crime places):**
+- Canada's road text is still higher in road-danger places, but only just: +0.029
+  [0.001, 0.058], was +0.047. The rerun road group is broader (Phase 6).
+- Canada's and the UK's crime text is still clearly higher in violent-crime places:
+  -0.081 and -0.058, intervals exclude zero.
+- US text: no difference on either.
+
+**Largest mismatches, Canada road text vs road deaths.** These now come from the WHO 2023
+estimates: Libya, Syria, Micronesia, Djibouti, North Korea and China get little road text
+despite high road deaths. Fiji, Luxembourg, Egypt and South Korea get a lot despite low
+ones.

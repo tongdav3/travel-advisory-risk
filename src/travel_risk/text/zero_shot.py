@@ -498,6 +498,8 @@ EVIDENCE = {
     "emph_terrorism": [("ind_conflict_onesided_log", 1)],
     # expert rating, not a count (Phase 3): sign flipped so + = less stable
     "emph_civil_unrest": [("ind_political_stability", -1)],
+    # INFORM natural-hazard exposure (rerun; EU JRC, 0-10)
+    "emph_natural_hazard": [("ind_natural_hazard", 1)],
 }
 
 
