@@ -1,6 +1,6 @@
 ,name,n,ca_level,us_level,uk_level,political_stability,income_ord,usd_share_road,usd_share_homicide,usd_share_terrorism_conflict,n_with_us_cause_mix,ukc_crime_victims_share,ukc_detentions_share,us_tag_crime,us_tag_terrorism,us_tag_armed_conflict,us_tag_wrongful_detention,top_region,top_region_share
-0,Low risk,68,0.485,0.574,0.132,0.503,2.632,0.286,0.067,0.017,44,0.106,0.325,0.103,0.309,0.118,0.029,Europe & Central Asia,0.632
-1,Middling,48,0.938,1.0,0.646,-0.086,1.667,0.302,0.12,0.04,30,0.153,0.229,0.458,0.333,0.083,0.083,East Asia & Pacific,0.25
-2,Road danger + high perceived,30,1.233,1.3,0.4,-0.46,0.8,0.389,0.15,0.007,11,0.138,0.262,0.933,0.3,0.0,0.0,Sub-Saharan Africa,0.867
-3,Violent crime + high perceived,20,0.9,1.25,0.45,0.176,2.1,0.226,0.279,0.001,15,0.221,0.205,0.85,0.45,0.0,0.0,Latin America & Caribbean,0.85
-4,Armed conflict + high perceived,15,2.733,2.8,1.8,-1.797,0.467,0.305,0.181,0.211,10,0.137,0.407,0.8,0.8,0.267,0.067,Sub-Saharan Africa,0.467
+0,Low risk,47,0.553,0.574,0.085,0.677,2.83,0.26,0.043,0.015,31,0.095,0.344,0.085,0.298,0.106,0.0,Europe & Central Asia,0.596
+1,Middling,57,0.632,0.807,0.456,0.052,1.895,0.321,0.112,0.042,34,0.139,0.251,0.316,0.333,0.123,0.053,Europe & Central Asia,0.351
+2,Road danger + high perceived,46,1.087,1.13,0.478,-0.247,1.043,0.328,0.129,0.039,20,0.153,0.239,0.761,0.261,0.0,0.087,Sub-Saharan Africa,0.609
+3,Violent crime + high perceived,23,1.13,1.391,0.522,-0.141,1.826,0.245,0.294,0.001,17,0.208,0.246,0.913,0.522,0.0,0.0,Latin America & Caribbean,0.783
+4,Armed conflict,15,2.867,2.933,1.933,-1.834,0.467,0.335,0.18,0.18,8,0.143,0.361,0.733,0.733,0.267,0.067,Sub-Saharan Africa,0.533

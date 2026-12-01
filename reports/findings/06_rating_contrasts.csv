@@ -1,25 +1,25 @@
 sample,archetype,issuer,n,n_baseline,diff_vs_baseline,ci_low,ci_high,mannwhitney_p
-all,Armed conflict + high perceived,Canada,15,48,1.8,1.36,2.16,0.0
-all,Armed conflict + high perceived,UK,15,48,1.15,0.6,1.72,0.0001
-all,Armed conflict + high perceived,US,15,48,1.8,1.37,2.17,0.0
-all,Low risk,Canada,68,48,-0.45,-0.77,-0.16,0.0076
-all,Low risk,UK,68,48,-0.51,-0.77,-0.29,0.0
-all,Low risk,US,68,48,-0.43,-0.77,-0.13,0.0187
-all,Road danger + high perceived,Canada,30,48,0.3,-0.05,0.65,0.0217
-all,Road danger + high perceived,UK,30,48,-0.25,-0.54,0.05,0.2652
-all,Road danger + high perceived,US,30,48,0.3,-0.07,0.68,0.0593
-all,Violent crime + high perceived,Canada,20,48,-0.04,-0.43,0.35,0.7829
-all,Violent crime + high perceived,UK,20,48,-0.2,-0.57,0.21,0.2668
-all,Violent crime + high perceived,US,20,48,0.25,-0.19,0.69,0.1648
-core,Armed conflict + high perceived,Canada,8,35,1.71,1.09,2.2,0.0003
-core,Armed conflict + high perceived,UK,8,35,1.09,0.37,1.81,0.0038
-core,Armed conflict + high perceived,US,8,35,1.72,1.11,2.2,0.0003
-core,Low risk,Canada,60,35,-0.41,-0.75,-0.09,0.0225
-core,Low risk,UK,60,35,-0.51,-0.81,-0.21,0.0002
-core,Low risk,US,60,35,-0.45,-0.8,-0.1,0.0213
-core,Road danger + high perceived,Canada,13,35,0.39,-0.04,0.84,0.0466
-core,Road danger + high perceived,UK,13,35,-0.2,-0.58,0.2,0.7142
-core,Road danger + high perceived,US,13,35,0.36,-0.1,0.82,0.1114
-core,Violent crime + high perceived,Canada,15,35,0.29,-0.11,0.7,0.0718
-core,Violent crime + high perceived,UK,15,35,-0.06,-0.53,0.46,0.8774
-core,Violent crime + high perceived,US,15,35,0.5,0.08,0.94,0.0293
+all,Armed conflict,Canada,15,57,2.24,1.96,2.48,0.0
+all,Armed conflict,UK,15,57,1.48,0.96,2.0,0.0
+all,Armed conflict,US,15,57,2.13,1.87,2.35,0.0
+all,Low risk,Canada,47,57,-0.08,-0.36,0.19,0.5938
+all,Low risk,UK,47,57,-0.37,-0.58,-0.17,0.0002
+all,Low risk,US,47,57,-0.23,-0.55,0.08,0.1031
+all,Road danger + high perceived,Canada,46,57,0.46,0.16,0.74,0.0004
+all,Road danger + high perceived,UK,46,57,0.02,-0.23,0.28,0.7747
+all,Road danger + high perceived,US,46,57,0.32,0.0,0.65,0.0404
+all,Violent crime + high perceived,Canada,23,57,0.5,0.1,0.93,0.0072
+all,Violent crime + high perceived,UK,23,57,0.07,-0.25,0.41,0.6872
+all,Violent crime + high perceived,US,23,57,0.58,0.21,0.94,0.0024
+core,Armed conflict,Canada,13,45,2.09,1.78,2.39,0.0
+core,Armed conflict,UK,13,45,1.35,0.75,1.92,0.0
+core,Armed conflict,US,13,45,2.01,1.72,2.29,0.0
+core,Low risk,Canada,43,45,-0.22,-0.52,0.07,0.1407
+core,Low risk,UK,43,45,-0.48,-0.73,-0.24,0.0
+core,Low risk,US,43,45,-0.35,-0.69,-0.03,0.0328
+core,Road danger + high perceived,Canada,38,45,0.38,0.07,0.71,0.0057
+core,Road danger + high perceived,UK,38,45,-0.08,-0.39,0.21,0.585
+core,Road danger + high perceived,US,38,45,0.3,-0.04,0.68,0.0866
+core,Violent crime + high perceived,Canada,19,45,0.61,0.23,1.04,0.0018
+core,Violent crime + high perceived,UK,19,45,0.05,-0.31,0.44,0.784
+core,Violent crime + high perceived,US,19,45,0.67,0.29,1.05,0.0019

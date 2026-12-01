@@ -107,3 +107,91 @@ Two more observations:
 - The political-risk places from Phase 5 (Iran, Russia, Belarus, North Korea, Libya) fall
   in **Middling**: by the measured dangers they are unremarkable, so their 3/3/3-type
   ratings rest on risks outside these dimensions.
+
+## Rerun, December 2026
+
+**Inputs:** calibrated WHO homicide, WHO 2023 road deaths (log1p), recency-weighted
+conflict. 158 places now have all four dimensions (was 131); 188 get a kind (was 181).
+
+**Choosing k, revisited:**
+
+| k | Silhouette (old -> new) | Stability ARI (old -> new) | Sizes (new) |
+|---|---|---|---|
+| 2 | 0.44 -> 0.40 | 0.94 -> 0.98 | 80, 78 |
+| 3 | 0.46 -> 0.40 | 0.91 -> 0.86 | 74, 64, 20 |
+| 4 | 0.33 -> 0.31 | 0.73 -> 0.84 | 49, 48, 44, 17 |
+| **5** | 0.36 -> **0.31** | 0.80 -> **0.75** | 45, 43, 38, 19, 13 |
+| 6 | 0.28 -> 0.31 | 0.62 -> 0.73 | |
+
+- The second silhouette peak at k = 5 is gone: k = 4-6 are flat. k = 5 is now somewhat
+  less stable than k = 4.
+- **k = 5 is kept** because k = 4 merges road danger and violent crime into one group of
+  62 places. That loses the distinction between kinds of danger that objective 5 asks
+  about.
+- Treat group boundaries as soft. Places near a boundary are flagged `uncertain`: Burundi,
+  Bhutan, Kiribati, Palau, Turkmenistan, Timor-Leste, Vanuatu and Kosovo.
+
+**Profiles** (centroids in z units: homicide / road / conflict / perceived):
+
+| Kind | n | Centroid | Typical places |
+|---|---|---|---|
+| Low risk | 47 | -0.98 / -1.27 / -0.36 / -0.83 | Europe 60%, Gulf, East Asia, Australasia |
+| Middling | 57 | -0.37 / 0.09 / -0.27 / -0.48 | China, India, Türkiye, Egypt, Indonesia, Russia |
+| Road danger + high perceived | 46 | 0.33 / 0.83 / -0.25 / 1.00 | Sub-Saharan Africa 61%, plus Argentina, Chile, Bangladesh, North Korea |
+| Violent crime + high perceived | 23 | 1.75 / 0.48 / 0.46 / 1.10 | Latin America and Caribbean 78%, South Africa, Nigeria, DR Congo |
+| Armed conflict | 15 | -0.05 / 0.61 / 2.50 / 0.37 | Ukraine, Sudan, Palestine, Iran, Lebanon, Sahel |
+
+The conflict group is now named "Armed conflict" without "+ high perceived": its
+perceived centroid (0.37) is below the naming rule's 0.5.
+
+**Membership:** 73 of 188 places change group.
+- **Low risk -> middling (23).** The low-risk group tightens to places below typical on
+  everything: Albania, Bulgaria, China, Egypt, Georgia, Indonesia, Jordan, New Zealand,
+  Romania, Türkiye...
+- **Middling -> road danger (17):** Argentina, Bangladesh, Chile, Côte d'Ivoire, Ghana,
+  Libya, Mongolia, Nicaragua, North Korea, Paraguay, Senegal, Uruguay, Zambia... In the
+  Southern Cone this rests mostly on high perceived danger with moderate road deaths.
+- **Iran:** middling -> armed conflict. **Mexico:** armed conflict -> violent crime (its
+  recency-weighted conflict fell, and homicide leads). **Afghanistan:** armed conflict ->
+  road danger (its fighting ended).
+- **Road danger -> violent crime:** Cameroon, DR Congo, Lesotho, Venezuela (WHO homicide
+  fills).
+- **Vietnam** stays middling; the **Dominican Republic** stays road danger.
+
+**External validation** (US cause-of-death shares, data not used to cluster):
+- **Violent crime still validates:** homicide is 0.29 of US deaths, against 0.04-0.18
+  elsewhere.
+- **Armed conflict still validates:** terrorism/conflict is 0.18, against 0.00-0.04.
+- **Road danger no longer validates:** road is 0.33 of US deaths, against 0.32 for
+  middling and 0.34 for armed conflict (it was 0.39 against about 0.30). The road group
+  is broader now and the WHO revision changed the road ranking, so "road danger" is a
+  weaker label than before. Read it as "road deaths and perceived insecurity above
+  typical".
+
+**Do the ratings distinguish the kinds?** (mean level difference vs middling, 95% CI,
+all places):
+
+| Kind | Canada | US | UK |
+|---|---|---|---|
+| Armed conflict | **+2.24** [1.96, 2.48] | **+2.13** [1.87, 2.35] | **+1.48** [0.96, 2.00] |
+| Violent crime | **+0.50** [0.10, 0.93] | **+0.58** [0.21, 0.94] | +0.07 [-0.25, 0.41] |
+| Road danger | **+0.46** [0.16, 0.74] | +0.32 [0.00, 0.65] | +0.02 [-0.23, 0.28] |
+| Low risk | -0.08 [-0.36, 0.19] | -0.23 [-0.55, 0.08] | **-0.37** [-0.58, -0.17] |
+
+The core-only sample (no assigned places) agrees: violent crime is +0.61 for Canada and
++0.67 for the US; road danger +0.38 for Canada.
+
+**Revised headline for objective 5:**
+- War is still separated far more sharply than anything else (+1.5 to +2.2 levels).
+- **Canada and the US now rate violent-crime and road-danger places about half a level
+  above middling ones**, and the intervals exclude zero. Before, this was within noise.
+- **Part of that is the baseline moving.** Middling now holds 23 former low-risk places,
+  so its average level fell from 0.94 / 1.00 / 0.65 to 0.63 / 0.81 / 0.46. The road and
+  crime groups' own levels barely changed (1.09-1.39 vs 0.90-1.30).
+- **The UK still does not separate road or crime from middling.**
+- The overall reading holds, but softer: warnings react strongly to war and only mildly
+  to everyday danger. For Canada and the US the reaction to everyday danger is now
+  measurable, at about a quarter of the war effect.
+
+**Site follow-up (Phase 11):** the kind name "Armed conflict + high perceived" is now
+"Armed conflict". The site code that keys on kind names needs updating.
