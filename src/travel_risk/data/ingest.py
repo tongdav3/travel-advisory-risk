@@ -54,6 +54,8 @@ TIDY = {
     "indicator_political_stability": RAW / "indicators_wb_political_stability.csv",
     "indicator_voice_accountability": RAW / "indicators_wb_voice_accountability.csv",
     "indicator_population": RAW / "indicators_wb_population.csv",
+    "indicator_tourism_arrivals": RAW / "indicators_wb_tourism_arrivals.csv",
+    "indicator_tourism_receipts": RAW / "indicators_wb_tourism_receipts.csv",
     "indicator_conflict": RAW / "indicators_ucdp_ged.csv",
     "indicator_conflict_events": RAW / "indicators_ucdp_ged_events.csv",
     "perception_numbeo": RAW / "perception_numbeo.csv",
@@ -562,7 +564,7 @@ def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
     agg_names = set(meta.loc[meta["is_aggregate"], "name"])
 
     for key in ("homicide", "road_deaths", "political_stability", "voice_accountability",
-                "population"):
+                "population", "tourism_arrivals", "tourism_receipts"):
         code = wb[key]
         source = wb.get("sources", {}).get(key, 2)
         dest = RAW / f"indicators_wb_{key}.json"

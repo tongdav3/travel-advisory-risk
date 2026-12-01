@@ -52,6 +52,10 @@ sources:
       # levels above harm + stability where the US tags wrongful detention
       voice_accountability: GOV_WGI_VA.EST
       population: SP.POP.TOTL        # denominator for the UCDP conflict-death rates
+      # tourism volume (added to test whether advisories track tourism rather than danger;
+      # explanatory only, never a risk measure or a per-visit denominator)
+      tourism_arrivals: ST.INT.ARVL          # international inbound arrivals (UN Tourism)
+      tourism_receipts: ST.INT.RCPT.XP.ZS    # tourism receipts, % of total exports
       sources:                       # World Bank API source id per indicator (default WDI = 2)
         political_stability: 3
         voice_accountability: 3

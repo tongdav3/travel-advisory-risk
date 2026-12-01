@@ -77,3 +77,10 @@ def test_display_names():
     assert display_name("Viet Nam") == "Vietnam"
     assert display_name("Korea, Dem. People's Rep.") == "North Korea"
     assert display_name("France") == "France"
+
+
+def test_reliability_rating_rules():
+    from travel_risk.analysis.reliability import rate
+    assert rate(0, 0, 0) == "High" and rate(0, 1, 0) == "High"
+    assert rate(0, 2, 0) == "Medium" and rate(1, 2, 0) == "Medium"
+    assert rate(1, 3, 0) == "Low" and rate(2, 0, 0) == "Low" and rate(0, 0, 3) == "Low"

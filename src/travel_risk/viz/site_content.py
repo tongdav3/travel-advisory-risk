@@ -255,3 +255,61 @@ def methodology_html() -> dict:
     toc.append(["m-repro", "Reproducing the analysis"])
     html.append(f'<section id="m-repro">{_render(tail)}</section>')
     return {"toc": toc, "html": "".join(html)}
+
+
+# ------------------------------------------------------------------ extensions 12-14
+
+def _records(df: pd.DataFrame) -> list:
+    return [{k: (None if (isinstance(v, float) and np.isnan(v)) else v) for k, v in r.items()}
+            for r in df.to_dict(orient="records")]
+
+
+def reliability() -> dict:
+    from travel_risk.analysis import reliability as rl
+    rel = rl.assess()
+    return {"by_country": rel,
+            "counts": pd.Series({k: v["rating"] for k, v in rel.items()}).value_counts().to_dict(),
+            "coverage": _records(rl.coverage_table())}
+
+
+def governments() -> dict:
+    from travel_risk.analysis import issuers as iss
+    pg = iss.pair_gaps()
+    lv = iss.by_region_levels()
+    lv = lv[lv["n"] >= 5]
+    dg = iss.disagreement()
+    most = dg["most"].copy()
+    most["name"] = most["name"].map(vd.display_name)
+    w = pd.read_csv(vd.REPORTS / "08_drivers_extended.csv")
+    w = w[~w["feature"].str.startswith("missing")]
+    te = iss.text_emphasis()
+    lean = iss.lean_by_region()
+    return {
+        "pairs": _records(pg[pg["region"] == "All places"][["pair", "n", "mean_diff", "ci_low", "ci_high", "same_level"]]),
+        "pairs_by_region": _records(pg[pg["region"] != "All places"][["pair", "region", "n", "mean_diff", "ci_low", "ci_high"]]),
+        "levels_by_region": {r: {k: float(v) for k, v in row.items()} for r, row in lv.iterrows()},
+        "agree_by_region": {r: float(x) for r, x in dg["by_region"]["all_agree"].items() if dg["by_region"].at[r, "n"] >= 5},
+        "agree_by_kind": {r: float(x) for r, x in dg["by_archetype"]["all_agree"].items()},
+        "share_all_agree": dg["share_all_agree"], "share_spread2": dg["share_spread2"],
+        "most": [{"iso3": i, "name": r["name"], "levels": [int(r["ca_level"]), int(r["us_level"]), int(r["uk_level"])],
+                  "region": r["region"]} for i, r in most.iterrows()],
+        "weights": _records(w[["feature", "issuer", "coef", "ci_low", "ci_high"]]),
+        "text": {k: {i: float(v) for i, v in row.items()} for k, row in te.iterrows()},
+        "lean": {r: {i: float(v) for i, v in row.items()} for r, row in lean.iterrows()},
+    }
+
+
+def tourism() -> dict:
+    from travel_risk.analysis import tourism as tu
+    from travel_risk.models import train
+    a = train.load()
+    c = tu.correlations()
+    return {
+        "correlations": _records(c),
+        "terciles": _records(tu.terciles()),
+        "high_crime": _records(tu.high_crime_check()),
+        "model": _records(tu.model_check(n_boot=300)),
+        "by_country": {iso: [round(float(r["ind_tourism_per_capita"]), 3), int(r["ind_tourism_year"]),
+                             None if pd.isna(r["ind_tourism_arrivals"]) else int(r["ind_tourism_arrivals"])]
+                       for iso, r in a.dropna(subset=["ind_tourism_per_capita"]).iterrows()},
+    }

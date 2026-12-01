@@ -1,0 +1,4 @@
+issuer,coef_tourism_per_sd,ci_low,ci_high,qwk_without,qwk_with,qwk_gain,gain_ci_low,gain_ci_high
+canada,0.276,-0.385,0.924,0.717,0.716,-0.001,-0.044,0.042
+us,0.008,-0.61,0.485,0.704,0.702,-0.002,-0.021,0.018
+uk,-0.388,-1.226,0.328,0.641,0.638,-0.003,-0.065,0.059

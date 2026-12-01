@@ -1,0 +1,26 @@
+iso3,name,region,spread,all_agree,ca_level,us_level,uk_level,archetype
+UGA,Uganda,Sub-Saharan Africa,3.0,False,2.0,3.0,0.0,Road danger + high perceived
+BHR,Bahrain,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,2.0,2.0,0.0,Low risk
+CAF,Central African Republic,Sub-Saharan Africa,2.0,False,3.0,3.0,1.0,Armed conflict + high perceived
+TCD,Chad,Sub-Saharan Africa,2.0,False,2.0,3.0,1.0,Road danger + high perceived
+COD,"Congo, Dem. Rep.",Sub-Saharan Africa,2.0,False,3.0,3.0,1.0,Road danger + high perceived
+GNB,Guinea-Bissau,Sub-Saharan Africa,2.0,False,1.0,2.0,0.0,Road danger + high perceived
+GUY,Guyana,Latin America & Caribbean,2.0,False,1.0,2.0,0.0,Violent crime + high perceived
+HND,Honduras,Latin America & Caribbean,2.0,False,1.0,2.0,0.0,Violent crime + high perceived
+IRQ,Iraq,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,3.0,3.0,1.0,Middling
+KWT,Kuwait,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,2.0,2.0,0.0,Low risk
+LBN,Lebanon,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,3.0,3.0,1.0,Armed conflict + high perceived
+LBY,Libya,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,3.0,3.0,1.0,Middling
+MAC,"Macao SAR, China",East Asia & Pacific,2.0,False,1.0,2.0,0.0,Low risk
+MMR,Myanmar,East Asia & Pacific,2.0,False,3.0,3.0,1.0,Armed conflict + high perceived
+NIC,Nicaragua,Latin America & Caribbean,2.0,False,1.0,2.0,0.0,Middling
+OMN,Oman,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,2.0,2.0,0.0,Low risk
+QAT,Qatar,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,1.0,2.0,0.0,Low risk
+RWA,Rwanda,Sub-Saharan Africa,2.0,False,0.0,2.0,1.0,Middling
+SOM,"Somalia, Fed. Rep.",Sub-Saharan Africa,2.0,False,3.0,3.0,1.0,Armed conflict + high perceived
+SDN,Sudan,Sub-Saharan Africa,2.0,False,3.0,3.0,1.0,Armed conflict + high perceived
+TTO,Trinidad and Tobago,Latin America & Caribbean,2.0,False,1.0,2.0,0.0,Violent crime + high perceived
+UKR,Ukraine,Europe & Central Asia,2.0,False,3.0,3.0,1.0,Armed conflict + high perceived
+ARE,United Arab Emirates,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,1.0,2.0,0.0,Low risk
+VEN,"Venezuela, RB",Latin America & Caribbean,2.0,False,3.0,2.0,1.0,Road danger + high perceived
+PSE,West Bank and Gaza,"Middle East, North Africa, Afghanistan & Pakistan",2.0,False,2.0,3.0,1.0,Armed conflict + high perceived

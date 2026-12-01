@@ -1,7 +1,8 @@
 ## How the project works
 
 The project asks one question: **do the travel warnings issued by Canada, the US and the UK
-match the dangers travelers actually face?** It was built in eleven phases. For each phase
+match the dangers travelers actually face?** It was built in eleven phases, followed by three
+follow-up analyses (data reliability, how the governments differ, tourism). For each part
 this page gives a short plain-language summary of what was done, why, and what it found,
 followed by the complete technical note written at the time: every table, check and
 caveat. Use the contents list to jump between phases. The code is in the
@@ -118,6 +119,33 @@ does reach travelers, and the ratings ignore it anyway.
 
 The overall summary, an interactive dashboard (Streamlit), and this static site, built
 from the same data. [Full summary](https://github.com/tongdav3/travel-advisory-risk/blob/main/reports/findings/11_synthesis.md)
+
+### Phase 12 - How reliable is the data?
+
+Every figure was checked for how old it is, how it was produced and how much it rests on:
+murder rates missing or older than 2018, road deaths that are WHO model estimates, tiny
+populations whose per-100,000 rates swing on a few deaths, places with no or one perception
+survey, and US cause-of-death mixes resting on few deaths. Each place gets a High, Medium or
+Low rating (90, 79 and 40 places), shown on its profile. The headline findings were re-run
+without the Low-rated places and hold.
+
+### Phase 13 - How the three governments differ
+
+Compared the three governments place by place and region by region: how often they agree,
+who is stricter where, what each government's rating responds to, and what each one's
+advisories write about. Canada and the US are close to interchangeable; the UK is lower
+almost everywhere it differs, most of all in Sub-Saharan Africa and the Middle East, partly
+because of how its scale is built. The US writes a security brief; Canada and the UK write
+practical travel guides.
+
+### Phase 14 - Do warnings track tourism?
+
+Tested whether places with few tourists are warned more, and busy high-crime places less,
+than their danger warrants. On its own, tourism intensity (arrivals per resident) is
+strongly linked to warnings, but the link disappears once political stability is taken
+into account: stable places attract tourists and get low warnings. Tourism adds nothing to
+the model, though the data cannot fully separate the two or rule out warnings keeping
+tourists away.
 
 ## Reproducing the analysis
 

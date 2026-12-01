@@ -65,7 +65,9 @@
   const badge = (lv) => `<span class="badge ${lv === null || lv === undefined ? "lna" : "l" + lv}">${lv === null || lv === undefined ? "–" : lv}</span>`;
 
   // ------------------------------------------------------------------ routing
-  const PAGES = ["home", "profile", "leaderboard", "kinds", "methodology", "sources"];
+  const PAGES = ["home", "profile", "leaderboard", "governments", "kinds", "methodology", "sources"];
+  const REL = D.reliability.by_country;
+  const TOUR = D.tourism.by_country;
   let page = "home";
   let iso = "VNM";
   function route() {
@@ -106,6 +108,7 @@
     }
     const keep = isos.map((c, i) => z[i] !== null && z[i] !== undefined);
     const loc = isos.filter((_, i) => keep[i]);
+    gLoc = loc;
     const cd = loc.map((c) => {
       const lv = ISSUERS.map(([k]) => (C[c].levels[k] ?? "–")).join(" / ");
       const g = GAP.all[c] ? `Gap vs. data: ${signed(GAP.all[c][0])}` : "Not enough data to judge the gap";
@@ -114,7 +117,7 @@
     return {
       data: [{
         type: "choropleth", locations: loc, z: z.filter((_, i) => keep[i]), customdata: cd,
-        colorscale: scale, zmin, zmax, showscale: false, marker: { line: { color: p.border, width: 0.5 } },
+        colorscale: scale, zmin, zmax, showscale: false, marker: { line: outline(loc) },
         hovertemplate: "<b>%{customdata[0]}</b><br>Levels, Canada / US / UK: %{customdata[1]}<br>%{customdata[2]}<extra></extra>",
       }],
       layout: {
@@ -130,12 +133,24 @@
       },
     };
   }
+  // Outline the hovered country and, more strongly, the selected one.
+  let gLoc = [], hovered = null;
+  function outline(loc) {
+    const p = P(), hi = mode() === "dark" ? "#ffffff" : "#111418";
+    return { width: loc.map((c) => (c === selected ? 3 : c === hovered ? 2 : 0.5)),
+             color: loc.map((c) => (c === selected || c === hovered ? hi : p.border)) };
+  }
+  function restyleOutline() {
+    if (!gEl.data) return;
+    const o = outline(gLoc);
+    Plotly.restyle(gEl, { "marker.line.width": [o.width], "marker.line.color": [o.color] }, [0]);
+  }
   function drawGlobe() {
     return plot("globe", globeFigure()).then(() => {
       gEl.removeAllListeners?.("plotly_hover"); gEl.removeAllListeners?.("plotly_unhover");
       gEl.removeAllListeners?.("plotly_click"); gEl.removeAllListeners?.("plotly_relayout");
-      gEl.on("plotly_hover", (e) => panel(e.points[0].location));
-      gEl.on("plotly_unhover", () => panel(selected));
+      gEl.on("plotly_hover", (e) => { hovered = e.points[0].location; restyleOutline(); panel(hovered); });
+      gEl.on("plotly_unhover", () => { hovered = null; restyleOutline(); panel(selected); });
       gEl.on("plotly_click", (e) => { if (!dragged) select(e.points[0].location, false); });
       gEl.on("plotly_relayout", (e) => {
         if (e["geo.projection.rotation.lon"] !== undefined) rot.lon = e["geo.projection.rotation.lon"];
@@ -184,7 +199,7 @@
   }
   function select(code, fly = true) {
     if (!C[code]) return;
-    selected = code; stopSpin(); panel(code);
+    selected = code; stopSpin(); panel(code); restyleOutline();
     if (fly) flyTo(code);
   }
   $("globe-search").addEventListener("change", (e) => { const c = lookup(e.target); if (c) { select(c); e.target.value = ""; } });
@@ -202,6 +217,12 @@
     const over = cv.gaps.some((g) => g.dir === "more");
     const line = over ? (cv.outside[0] || cv.context[0]) : (cv.context[0] || cv.outside[0]);
     return line ? (line.startsWith("<b>") ? line : esc(line)) : "";
+  }
+  function relLine(code) {
+    const r = REL[code];
+    if (!r) return "";
+    const what = r.items.map((i) => i.measure.toLowerCase()).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).join(", ");
+    return `<p class="sub">Data reliability: <span class="rel-badge ${r.rating}">${r.rating}</span>${what ? ` (weaker: ${esc(what)})` : ""}</p>`;
   }
   function panel(code) {
     const el = $("panel");
@@ -225,6 +246,7 @@
       <div class="levels">${rows}</div>
       <p class="gap-line">Gap vs. data: ${gaps}</p>
       ${why ? `<p class="why">${why}</p>` : ""}
+      ${relLine(code)}
       <p><a href="#profile/${code}">Open the full profile</a></p>`;
   }
 
@@ -232,9 +254,10 @@
   $("n-everyday").textContent = pct(O.everyday_deaths);
   $("n-terror").textContent = pct(O.terror_deaths);
   $("n-match").textContent = O.lineup.find((r) => r.label === "Political instability").mean.toFixed(2);
-  $("n-agree").textContent = pct(O.agree.canada_us);
+  $("n-agree").textContent = pct(D.governments.pairs.find((r) => r.pair === "Canada - US").same_level);
   $("f1-text").textContent = `In the ${O.n_places_mix} countries all three governments cover, road crashes and drowning account for ${pct(O.everyday_deaths)} of US citizens' deaths abroad from the five causes compared, yet only ${pct(O.everyday_text.canada)} of Canada's warning text, ${pct(O.everyday_text.uk)} of the UK's and ${pct(O.everyday_text.us)} of the US's. Terrorism and conflict, ${pct(O.terror_deaths)} of those deaths, fill ${pct(Math.min(...Object.values(O.terror_text)))} to ${pct(Math.max(...Object.values(O.terror_text)))} of the text.`;
-  $("f4-text").textContent = `Canada and the US give the same level in ${pct(O.agree.canada_us)} of places; Canada and the UK in ${pct(O.agree.canada_uk)}; the US and the UK in ${pct(O.agree.us_uk)}. All three agree in ${pct(O.agree.all_three)}. When the UK differs it is almost always lower, partly because its scale has no general "extra caution" level and counts any partial warning as level 1.`;
+  const GP = Object.fromEntries(D.governments.pairs.map((r) => [r.pair, r.same_level]));
+  $("f4-text").textContent = `Across the 209 places all three rate, Canada and the US give the same level in ${pct(GP["Canada - US"])} of places; Canada and the UK in ${pct(GP["Canada - UK"])}; the US and the UK in ${pct(GP["US - UK"])}. All three agree in ${pct(O.agree.all_three)}. When the UK differs it is almost always lower, partly because its scale has no general "extra caution" level and counts any partial warning as level 1.`;
 
   function spotlight(el, k) {
     Plotly.restyle(el, { opacity: el.data.map((_, i) => (k === null || i === k ? 1 : 0.2)) });
@@ -312,7 +335,8 @@
       const cv = CAV[code] && (CAV[code].outside.length > 0);
       const marks = (cv ? `<i class="mk caveat" title="${esc((CAV[code].outside[0] || "").replace(/<[^>]+>/g, ""))}">i</i>` : "")
         + (!agrees ? '<i class="mk unsure" title="A second model disagrees">?</i>' : "")
-        + ((issuer === "all" ? flag > 0 : flag) ? '<i class="mk flag" title="Statistically flagged">!</i>' : "");
+        + ((issuer === "all" ? flag > 0 : flag) ? '<i class="mk flag" title="Statistically flagged">!</i>' : "")
+        + (REL[code] && REL[code].rating === "Low" ? '<i class="mk weak" title="Low data reliability: see the profile">△</i>' : "");
       const w = Math.min(Math.abs(gap) / 2.4, 1) * 100;
       return `<li><a href="#profile/${code}"><span class="rk">${i + 1}</span><span class="nm">${esc(NAME[code])}${marks}</span>` +
         `<span><span class="bar" style="display:block;width:${w}%;background:var(--${dir})"></span></span><span class="gv ${dir}">${signed(gap)}</span></a></li>`;
@@ -339,10 +363,11 @@
     const cell = (c, k) => { const g = GAP[k][c]; return g ? `<td class="num ${g[0] > 0.5 ? "more" : g[0] < -0.5 ? "less" : ""}">${signed(g[0])}</td>` : '<td class="num">–</td>'; };
     const head = [["name", "Place"], ["canada", "Canada gap"], ["us", "US gap"], ["uk", "UK gap"], ["all", "Average"]]
       .map(([k, t]) => `<th class="sortable ${k === "name" ? "" : "num"}" data-k="${k}">${t}${sortKey === k ? (sortDir < 0 ? " ↓" : " ↑") : ""}</th>`).join("");
-    $("all-table").innerHTML = `<thead><tr>${head}<th class="num">Levels CA / US / UK</th><th>Notes</th></tr></thead><tbody>` + rows.map((c) => {
+    $("all-table").innerHTML = `<thead><tr>${head}<th class="num">Levels CA / US / UK</th><th>Data</th><th>Notes</th></tr></thead><tbody>` + rows.map((c) => {
       const lv = ISSUERS.map(([k]) => C[c].levels[k] ?? "–").join(" / ");
       const n = CAV[c] ? CAV[c].outside.length : 0;
-      return `<tr><td><a href="#profile/${c}">${esc(NAME[c])}</a></td>${cell(c, "canada")}${cell(c, "us")}${cell(c, "uk")}${cell(c, "all")}<td class="num">${lv}</td>` +
+      const rr = REL[c] ? `<span class="rel-badge ${REL[c].rating}">${REL[c].rating}</span>` : "";
+      return `<tr><td><a href="#profile/${c}">${esc(NAME[c])}</a></td>${cell(c, "canada")}${cell(c, "us")}${cell(c, "uk")}${cell(c, "all")}<td class="num">${lv}</td><td>${rr}</td>` +
         `<td>${n ? `${n} possible explanation${n > 1 ? "s" : ""}` : ""}</td></tr>`;
     }).join("") + "</tbody>";
     $("all-table").querySelectorAll("th.sortable").forEach((th) => th.addEventListener("click", () => {
@@ -374,6 +399,17 @@
       `<p class="note">These notes are drawn from the data (US risk tags, World Bank governance scores, regional advisories, model checks). They explain a gap; they do not judge whether a warning is right.</p>`;
   }
 
+  function drawReliability(code) {
+    const r = REL[code], tr = TOUR[code];
+    const el = $("reliability");
+    const tour = tr ? `<p class="note">Tourism (${tr[1]}): ${tr[2] ? tr[2].toLocaleString() + " international arrivals, " : ""}${tr[0] >= 1 ? tr[0].toFixed(1) : tr[0].toFixed(2)} per resident. Used only to test whether warnings follow tourism (Methodology, Phase 14).</p>` : "";
+    if (!r) { el.innerHTML = tour; return; }
+    const items = r.items.length
+      ? `<ul class="rel-list">${r.items.map((i) => `<li><span class="sev ${i.severity}">${i.severity}</span><b>${esc(i.measure)}.</b> ${esc(i.note)}</li>`).join("")}</ul>`
+      : "<p>All figures are recent, complete, and based on a population large enough for stable rates.</p>";
+    el.innerHTML = `<h2>How reliable are these figures? <span class="rel-badge ${r.rating}">${r.rating}</span></h2>${items}${tour}` +
+      `<p class="note">Rating rules and source quality: Methodology, Phase 12.</p>`;
+  }
   function renderProfile() {
     const c = C[iso];
     const t = T();
@@ -396,6 +432,7 @@
     });
     plot("ch-expected", ex);          // no transition: shapes (the connectors) do not animate
     drawWhy(iso);
+    drawReliability(iso);
 
     const ax = surfaceTemplate(copy(t.axes_base));
     if (c.axes) {
@@ -480,17 +517,88 @@
     return `<div class="src"><h4>${esc(s.name)}</h4><p class="pub">${esc(s.publisher)}</p><p class="what">${esc(s.what)}</p><ul>${urls}</ul><div class="meta">${meta}</div></div>`;
   }).join("")).join("");
 
+
+  // ================================================================== governments
+  const G = D.governments;
+  const MEASURE_PLAIN = { ind_political_stability: "Political stability", ind_voice_accountability: "Political freedom",
+    ind_conflict_total_log: "War and conflict deaths", ind_conflict_nearby_log: "War deaths nearby", ind_homicide_log: "Murder rate",
+    ind_road_deaths: "Road deaths", perceived_index: "How unsafe it feels" };
+  const RISK_PLAIN = { emph_crime: "Crime", emph_terrorism: "Terrorism", emph_armed_conflict: "Armed conflict", emph_kidnapping: "Kidnapping",
+    emph_arbitrary_detention: "Detention", emph_civil_unrest: "Unrest", emph_road_safety: "Roads", emph_water_safety: "Water", emph_natural_hazard: "Natural hazards" };
+  const shortRegion = (r) => r.replace("Middle East, North Africa, Afghanistan & Pakistan", "Middle East & N. Africa").replace("Latin America & Caribbean", "Latin America & Carib.");
+  function drawGovernments() {
+    const p = P();
+    const pr = Object.fromEntries(G.pairs.map((r) => [r.pair, r]));
+    $("gov-numbers").innerHTML = [[pr["Canada - US"].same_level, "Canada and the US"], [pr["Canada - UK"].same_level, "Canada and the UK"],
+      [pr["US - UK"].same_level, "the US and the UK"], [G.share_all_agree, "all three"]].map(([v, t]) => `<div><b>${pct(v)}</b><span>of places get the same level from ${t}</span></div>`).join("");
+    $("gov-pairs-text").textContent = `On average the US is ${Math.abs(pr["Canada - US"].mean_diff).toFixed(2)} levels stricter than Canada, while the UK is ${pr["Canada - UK"].mean_diff.toFixed(2)} levels below Canada and ${pr["US - UK"].mean_diff.toFixed(2)} below the US. The UK gap is widest in the Middle East and Sub-Saharan Africa (about 0.7 to 1 level) and narrowest in Europe and East Asia (about 0.25).`;
+    const regions = Object.keys(G.levels_by_region).sort((a, b) => G.levels_by_region[a].Canada - G.levels_by_region[b].Canada);
+    plot("gov-region", { data: ISSUERS.map(([k, n], j) => ({ type: "bar", orientation: "h", name: n, y: regions.map(shortRegion), x: regions.map((r) => G.levels_by_region[r][n]),
+        marker: { color: p.series[j] }, hovertemplate: `<b>${n}</b> · %{y}<br>average level %{x:.2f}<extra></extra>` })),
+      layout: layout({ barmode: "group", bargap: 0.25, showlegend: true, legend: { orientation: "h", x: 0, y: 1.08, font: { color: p.muted } },
+        xaxis: Object.assign(layout().xaxis, { range: [0, 2.2], title: { text: "Average warning level (0-3)", font: { color: p.muted, size: 12 } } }),
+        yaxis: Object.assign(layout().yaxis, { tickfont: { color: p.text, size: 12 } }), margin: { l: 10, r: 10, t: 30, b: 40 } }) });
+    const ag = [...Object.entries(G.agree_by_region).map(([k, v]) => [shortRegion(k), v, "region"]),
+                ...Object.entries(G.agree_by_kind).map(([k, v]) => [k.replace(" + high perceived", ""), v, "kind"])].sort((a, b) => a[1] - b[1]);
+    plot("gov-agree", { data: [{ type: "bar", orientation: "h", y: ag.map((r) => (r[2] === "kind" ? "Kind: " : "") + r[0]), x: ag.map((r) => r[1]),
+        marker: { color: ag.map((r) => (r[2] === "kind" ? p.series[1] : p.series[0])) }, text: ag.map((r) => pct(r[1])), textposition: "outside", cliponaxis: false,
+        textfont: { color: p.text }, hovertemplate: "<b>%{y}</b><br>all three agree in %{x:.0%} of places<extra></extra>" }],
+      layout: layout({ bargap: 0.35, xaxis: Object.assign(layout().xaxis, { range: [0, 0.8], tickformat: ".0%", title: { text: "Places where all three give the same level", font: { color: p.muted, size: 12 } } }),
+        yaxis: Object.assign(layout().yaxis, { tickfont: { color: p.text, size: 12 } }), margin: { l: 10, r: 40, t: 10, b: 40 } }) });
+    $("gov-most").innerHTML = `<thead><tr><th>Place</th><th class="num">Canada</th><th class="num">US</th><th class="num">UK</th></tr></thead><tbody>` +
+      G.most.map((r) => `<tr><td><a href="#profile/${r.iso3}">${esc(NAME[r.iso3] || r.name)}</a></td>${r.levels.map((l) => `<td class="num">${badge(l)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+    const feats = Object.keys(MEASURE_PLAIN).filter((f) => G.weights.some((w) => w.feature === f));
+    const off = [-0.22, 0, 0.22];
+    plot("gov-weights", { data: ISSUERS.map(([k, n], j) => {
+        const rows = feats.map((f) => G.weights.find((w) => w.feature === f && w.issuer === k));
+        return { type: "scatter", mode: "markers", name: n, x: rows.map((r) => r.coef), y: feats.map((_, i) => i + off[j]),
+          error_x: { type: "data", symmetric: false, array: rows.map((r) => r.ci_high - r.coef), arrayminus: rows.map((r) => r.coef - r.ci_low), color: p.series[j], thickness: 1.2, width: 0 },
+          marker: { color: p.series[j], size: 9 }, customdata: feats.map((f, i) => [MEASURE_PLAIN[f], rows[i].ci_low, rows[i].ci_high]),
+          hovertemplate: `<b>${n}</b> · %{customdata[0]}<br>%{x:.2f} (%{customdata[1]:.2f} to %{customdata[2]:.2f})<extra></extra>` }; }),
+      layout: layout({ showlegend: true, legend: { orientation: "h", x: 0, y: 1.08, font: { color: p.muted } },
+        yaxis: Object.assign(layout().yaxis, { tickvals: feats.map((_, i) => i), ticktext: feats.map((f) => MEASURE_PLAIN[f]), autorange: "reversed", showgrid: false, tickfont: { color: p.text, size: 12 } }),
+        xaxis: Object.assign(layout().xaxis, { zeroline: true, zerolinecolor: p.axis, title: { text: "Effect on the warning level (per SD)", font: { color: p.muted, size: 12 } } }),
+        margin: { l: 10, r: 10, t: 30, b: 40 } }) });
+    const risks = Object.keys(RISK_PLAIN);
+    plot("gov-text", { data: ISSUERS.map(([k, n], j) => ({ type: "bar", orientation: "h", name: n, y: risks.map((r) => RISK_PLAIN[r]), x: risks.map((r) => G.text[r][k]),
+        marker: { color: p.series[j] }, hovertemplate: `<b>${n}</b> · %{y}<br>%{x:.0%} of advisory passages<extra></extra>` })),
+      layout: layout({ barmode: "group", bargap: 0.25, showlegend: true, legend: { orientation: "h", x: 0, y: 1.06, font: { color: p.muted } },
+        xaxis: Object.assign(layout().xaxis, { tickformat: ".0%", title: { text: "Share of each government's advisory passages", font: { color: p.muted, size: 12 } } }),
+        yaxis: Object.assign(layout().yaxis, { autorange: "reversed", tickfont: { color: p.text, size: 12 } }), margin: { l: 10, r: 10, t: 30, b: 40 } }) });
+    const lr = Object.keys(G.lean).sort((a, b) => G.lean[b].us - G.lean[a].us);
+    plot("gov-lean", { data: ISSUERS.map(([k, n], j) => ({ type: "bar", orientation: "h", name: n, y: lr.map(shortRegion), x: lr.map((r) => G.lean[r][k]),
+        marker: { color: p.series[j] }, hovertemplate: `<b>${n}</b> · %{y}<br>%{x:+.2f} levels vs. measured harm<extra></extra>` })),
+      layout: layout({ barmode: "group", bargap: 0.25, showlegend: true, legend: { orientation: "h", x: 0, y: 1.08, font: { color: p.muted } },
+        xaxis: Object.assign(layout().xaxis, { zeroline: true, zerolinecolor: p.text, title: { text: "Warned more (+) or less (-) than measured harm suggests", font: { color: p.muted, size: 12 } } }),
+        yaxis: Object.assign(layout().yaxis, { autorange: "reversed", tickfont: { color: p.text, size: 12 } }), margin: { l: 10, r: 10, t: 30, b: 40 } }) });
+  }
+
+  function drawTourism() {
+    const p = P();
+    const T3 = ["fewest tourists", "middle", "most tourists"];
+    const mean = (lens, ter) => { const r = D.tourism.terciles.filter((x) => x.lens === lens && x.tercile === ter); return r.reduce((s, x) => s + x.mean_resid, 0) / r.length; };
+    plot("ov-tourism", { data: [["harm", "Compared with measured dangers", p.series[1]], ["full", "... plus political stability", p.axis]].map(([lens, name, col]) => ({
+        type: "bar", name, x: ["Fewest tourists", "Middle", "Most tourists"], y: T3.map((t) => mean(lens, t)), marker: { color: col },
+        text: T3.map((t) => { const v = mean(lens, t); return Math.abs(v) < 0.005 ? "0.00" : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2); }), textposition: "outside", cliponaxis: false, textfont: { color: p.text, size: 12 },
+        hovertemplate: `<b>%{x}</b><br>${name}: %{y:+.2f} levels<extra></extra>` })),
+      layout: layout({ barmode: "group", bargap: 0.35, showlegend: true, legend: { orientation: "h", x: 0, y: 1.12, font: { color: p.muted } },
+        yaxis: Object.assign(layout().yaxis, { range: [-0.25, 0.25], zeroline: true, zerolinecolor: p.text, title: { text: "Warned more (+) or less (-), levels", font: { color: p.muted, size: 12 } } }),
+        xaxis: Object.assign(layout().xaxis, { showgrid: false, title: { text: "Places grouped by tourists per resident (2015-2019)", font: { color: p.muted, size: 12 } } }),
+        margin: { l: 10, r: 10, t: 36, b: 44 } }) });
+  }
+
   // ================================================================== render
   let drawnTheme = null;
   function render(themeChanged = false) {
     if (page === "home") {
-      if (themeChanged || drawnTheme !== mode()) { drawGlobe(); legend(); drawFindings(); $("teaser-board").innerHTML = boardHtml("all", 5); drawnTheme = mode(); }
+      if (themeChanged || drawnTheme !== mode()) { drawGlobe(); legend(); drawFindings(); drawTourism(); $("teaser-board").innerHTML = boardHtml("all", 5); drawnTheme = mode(); }
       panel(selected);
       startSpin();
     }
     if (page !== "home") drawnTheme = themeChanged ? null : drawnTheme;
     if (page === "profile") renderProfile();
     if (page === "leaderboard") { drawBoard(); drawTable(); }
+    if (page === "governments") drawGovernments();
     if (page === "kinds") { plot("ch-archmulti", surfaceTemplate(copy(T().archmulti))); plot("ch-archmap", surfaceTemplate(copy(T().archmaps[archSel.value]))); }
   }
   route();

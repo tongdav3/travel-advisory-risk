@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Travel warnings vs. measured risk</title>
 <meta name="description" content="How Canada's, the US's and the UK's travel warnings for 209 places compare with what actually harms travelers: road crashes, drowning, crime, conflict and terrorism.">
-<link rel="stylesheet" href="assets/site.css?v=be39dfe06e">
+<link rel="stylesheet" href="assets/site.css?v=233a8ceab9">
 <script src="assets/plotly.min.js?v=d5475f5125"></script>
-<script src="assets/site.js?v=f82901a637" defer></script>
-<script>window.DATA_VERSION = "b365fd10ca";</script>
+<script src="assets/site.js?v=4c1c506666" defer></script>
+<script>window.DATA_VERSION = "ce12fa4f2c";</script>
 </head>
 <body class="viz-root">
 
@@ -17,11 +17,12 @@
     <a class="title" href="#home">Travel warnings <span>vs.</span> measured risk</a>
     <nav class="links" aria-label="Sections">
       <a href="#home" data-tab="home">Globe</a>
-      <a href="#profile" data-tab="profile">Country profiles</a>
+      <a href="#profile" data-tab="profile">Profiles</a>
       <a href="#leaderboard" data-tab="leaderboard">Leaderboard</a>
+      <a href="#governments" data-tab="governments">Governments</a>
       <a href="#kinds" data-tab="kinds">Kinds of danger</a>
       <a href="#methodology" data-tab="methodology">Methodology</a>
-      <a href="#sources" data-tab="sources">Data sources</a>
+      <a href="#sources" data-tab="sources">Sources</a>
     </nav>
     <select id="theme" aria-label="Colour theme">
       <option value="auto">Auto</option>
@@ -113,6 +114,20 @@
       </div>
       <div class="finding-chart"><div id="ov-agree" class="chart" style="height:220px"></div></div>
     </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <p class="idx">05</p>
+        <h3>Tourism tracks the warnings, but through political stability</h3>
+        <p>Places with few tourists are warned a little more than their measured dangers
+          suggest, and busy places (including high-crime Caribbean islands) a little less. But
+          once political stability is taken into account, that pattern disappears: stable places
+          attract tourists and get low warnings. Tourism volume adds nothing on its own.</p>
+        <p class="note">The data cannot fully separate tourism from stability, and high warnings
+          also keep tourists away. <a href="#methodology">Methodology, Phase 14</a></p>
+      </div>
+      <div class="finding-chart"><div id="ov-tourism" class="chart" style="height:280px"></div></div>
+    </article>
   </section>
 
   <section class="wrap teaser">
@@ -148,6 +163,8 @@
     </section>
 
     <section class="block" id="why"></section>
+
+    <section class="block" id="reliability"></section>
 
     <div class="grid2">
       <section class="block">
@@ -199,12 +216,87 @@
     </div>
     <p class="legend-line"><span class="mk caveat">i</span> a risk outside this analysis may explain
       the gap (see the profile) <span class="mk unsure">?</span> uncertain: a second model disagrees
-      <span class="mk flag">!</span> statistically flagged</p>
+      <span class="mk flag">!</span> statistically flagged <span class="mk weak">△</span> low data reliability</p>
     <div class="board two" id="board"></div>
 
     <h2 class="section-title">All places</h2>
     <input id="table-search" placeholder="Filter by name" aria-label="Filter by name">
     <div class="table-wrap"><table id="all-table"></table></div>
+  </div>
+</main>
+
+
+<!-- ============================================================ GOVERNMENTS -->
+<main id="governments" class="page" hidden>
+  <div class="wrap">
+    <h1 class="page-title">Comparing the three governments</h1>
+    <p class="dek">Where Canada, the US and the UK agree, where they part ways, and what each one's
+      warnings respond to and write about.</p>
+    <div class="numbers" id="gov-numbers"></div>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>The UK is lower almost everywhere it differs</h3>
+        <p id="gov-pairs-text"></p>
+        <p class="note">Part of the UK gap is its scale: it has no national "take extra care"
+          level, and any warning for part of a country counts as level 1.</p>
+      </div>
+      <div class="finding-chart"><div id="gov-region" class="chart" style="height:340px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>They agree most on calm places and least where danger is everyday</h3>
+        <p>All three give the same level in about two-thirds of places in Europe and East Asia,
+          but in only a third of Sub-Saharan Africa. By kind of danger, agreement is lowest for
+          places dangerous mainly for road crashes or violent crime.</p>
+      </div>
+      <div class="finding-chart"><div id="gov-agree" class="chart" style="height:360px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>Where they are two or more levels apart</h3>
+        <p>Five patterns: war zones the UK warns about only by region; Gulf states Canada and the
+          US flag for regional missile threats; Latin American crime the US rates higher; and a
+          few single-country judgments.</p>
+      </div>
+      <div class="finding-chart"><div class="table-wrap"><table id="gov-most"></table></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>What each government's level responds to</h3>
+        <p>All three respond most to political instability and authoritarian rule. Canada leans
+          most on stability, the UK on authoritarian rule; only the US level clearly rises with
+          war deaths. None responds to road deaths or how unsafe a place feels.</p>
+        <p class="note">Effect of a one-standard-deviation change on the odds of a higher level
+          (ordinal model, 95% interval). Dots left of zero for stability and freedom mean higher
+          warnings where they are low.</p>
+      </div>
+      <div class="finding-chart"><div id="gov-weights" class="chart" style="height:360px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>What each government writes about</h3>
+        <p>The US advisory is a security brief: crime, terrorism, conflict and kidnapping fill
+          most of it and roads and water barely appear. Canada's and the UK's read as practical
+          travel guides, with real space for roads, water and natural hazards.</p>
+      </div>
+      <div class="finding-chart"><div id="gov-text" class="chart" style="height:380px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>Leaning against the data, by region</h3>
+        <p>Measured against the dangers, all three warn more than expected about the Middle East
+          and North Africa (Canada and the US by about two-thirds of a level, the UK by a third).
+          Elsewhere none leans clearly either way, including Sub-Saharan Africa, where the UK is
+          much lower than the others.</p>
+      </div>
+      <div class="finding-chart"><div id="gov-lean" class="chart" style="height:300px"></div></div>
+    </article>
   </div>
 </main>
 

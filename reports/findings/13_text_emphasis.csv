@@ -1,0 +1,10 @@
+,canada,uk,us
+emph_crime,0.187,0.154,0.238
+emph_terrorism,0.051,0.087,0.182
+emph_armed_conflict,0.075,0.12,0.154
+emph_kidnapping,0.022,0.025,0.068
+emph_arbitrary_detention,0.005,0.005,0.025
+emph_civil_unrest,0.055,0.051,0.082
+emph_road_safety,0.123,0.118,0.011
+emph_water_safety,0.077,0.067,0.009
+emph_natural_hazard,0.181,0.128,0.112

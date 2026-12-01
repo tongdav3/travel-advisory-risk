@@ -97,7 +97,8 @@ def _advisories() -> pd.DataFrame:
 
     us = read_tidy("advisory_us").dropna(subset=["iso3", "level"])
     us["us_level"] = us["level"].astype(int) - 1          # 1-4 -> 0-3
-    tags = us["risk_tags"].fillna("").str.get_dummies(sep=";").add_prefix("us_tag_")
+    tags = us["risk_tags"].fillna("").str.get_dummies(sep=";")
+    tags = tags.drop(columns=[""], errors="ignore").add_prefix("us_tag_")   # untagged = blank
     us = pd.concat([us[["iso3", "name", "us_level"]], tags.astype(bool)], axis=1)
     us = _collapse(us, "us", "us_level")                   # tags: any entry (max of bool)
 
@@ -140,7 +141,30 @@ def _indicators() -> pd.DataFrame:
                    .rename(columns={"value": f"ind_{key}", "year": f"ind_{key}_year"}))
     out.append(_conflict_rates())
     out.append(_conflict_nearby())
+    out.append(_tourism())
     return pd.concat(out, axis=1)
+
+
+def _tourism() -> pd.DataFrame:
+    """Tourism volume, explanatory only (never risk, never a per-visit denominator): latest
+    pre-pandemic value (2015-2019; the series ends in 2020, which COVID distorts) of
+    international arrivals and tourism receipts as a share of exports; arrivals per
+    resident (latest population)."""
+    out = {}
+    for key, name in [("tourism_arrivals", "ind_tourism_arrivals"),
+                      ("tourism_receipts", "ind_tourism_receipts_share")]:
+        d = read_tidy(f"indicator_{key}").dropna(subset=["iso3", "value"])
+        d = d[d["year"].between(2015, 2019)].sort_values("year").groupby("iso3").tail(1)
+        out[name] = d.set_index("iso3")["value"]
+        if key == "tourism_arrivals":
+            out["ind_tourism_year"] = d.set_index("iso3")["year"]
+    t = pd.DataFrame(out)
+    pop = (read_tidy("indicator_population").dropna(subset=["iso3", "value"])
+           .sort_values("year").groupby("iso3")["value"].last())
+    t["ind_tourism_per_capita"] = t["ind_tourism_arrivals"] / pop.reindex(t.index)
+    t["ind_tourism_arrivals_log"] = np.log10(t["ind_tourism_arrivals"])
+    t["ind_tourism_per_capita_log"] = np.log10(t["ind_tourism_per_capita"])
+    return t.rename_axis("iso3")
 
 
 def _conflict_rates() -> pd.DataFrame:

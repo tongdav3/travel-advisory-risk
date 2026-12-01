@@ -16,3 +16,4 @@ findings. Keep the logic in `src/travel_risk/`, not in the notebooks.
 | 09_divergence.ipynb | 9 | residual over/under-warning + Isolation Forest check |
 | 10_advisory_vs_harm.ipynb | 10 | advisory emphasis vs cause-of-death mix |
 | 11_synthesis.ipynb | 11 | findings + dashboard build |
+| 12_extensions.ipynb | 12-14 | data reliability, how the three governments differ, tourism check |

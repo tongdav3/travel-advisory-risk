@@ -1,0 +1,4 @@
+issuer,n,rho,p,rho_given_stability,p_given_stability,rho_given_population,p_given_population
+canada,52,-0.666,0.0,-0.038,0.7909,-0.256,0.0673
+us,52,-0.638,0.0,-0.152,0.2863,-0.3,0.0309
+uk,52,-0.681,0.0,-0.122,0.3933,-0.285,0.0409
