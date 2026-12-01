@@ -147,3 +147,61 @@ Canada and the US rank countries almost identically (rho 0.86); the UK is the od
   deaths, and UCDP organized-violence deaths, all counted deaths over resident population.
   WGI political stability is an expert rating, not a count; it stays a model predictor but
   is not a component of the counted axis.
+
+## Rerun, December 2026 (new indicators from Phase 2)
+
+Notebook re-executed on the rerun features. Population and the count, perception and
+cause-mix results (sections 1, 3 and 7, and the UK/US rows of section 2) are unchanged:
+those inputs did not change.
+
+**Correlations with the levels (CA / US / UK), old -> new:**
+
+| Measure | Old | New |
+|---|---|---|
+| Conflict deaths, all (recency-weighted) | 0.67 / 0.63 / 0.74 | **0.73 / 0.70 / 0.70** |
+| State-based conflict | 0.61 / 0.62 / 0.74 | 0.67 / 0.67 / 0.74 |
+| One-sided violence | 0.57 / 0.52 / 0.62 | 0.62 / 0.58 / 0.62 |
+| Non-state conflict | 0.48 / 0.46 / 0.53 | 0.55 / 0.52 / 0.52 |
+| Murder rate (n 159 -> 193) | 0.17 / 0.22 / 0.22 | 0.24 / 0.25 / 0.22 |
+| Murder rate, holding stability fixed | 0.07 / 0.14 / 0.16 | 0.11 / 0.12 / 0.10 |
+| Road deaths (WHO 2023) | 0.46 / 0.43 / 0.37 | 0.47 / 0.40 / 0.36 |
+| Road deaths, holding income fixed | 0.18 / 0.15 / 0.03 | 0.21 / 0.13 / 0.05 |
+| Political stability | -0.74 / -0.70 / -0.71 | unchanged |
+
+**Revision to section 2a: stability vs conflict.** With current conflict data, realized
+violence carries as much independent weight as political stability:
+
+| | CA | US | UK |
+|---|---|---|---|
+| Political stability, holding conflict fixed | -0.49 -> **-0.44** | -0.44 -> **-0.37** | -0.35 -> **-0.40** |
+| Conflict deaths, holding stability fixed | 0.23 -> **0.39** | 0.21 -> **0.37** | 0.41 -> **0.36** |
+
+The earlier reading, that Canada and the US price in instability that has not yet
+produced deaths, was partly an artifact of the 2021-2025 average. That average diluted
+recent wars (Iran, Lebanon, Sudan) and kept ended ones alive (Afghanistan, Ethiopia).
+The UK now sits with the other two.
+
+**Section 4, missingness: the homicide bias has reversed.** Places without a murder rate
+now average level 0.08 (n=16, small territories) against 0.82 for places with one
+(Mann-Whitney p < 0.001). Before the WHO fill they were riskier than average (0.93, n=50,
+mostly conflict zones with no recent UNODC figure). The new natural-hazard measure is
+missing for 21 places, also safe ones (0.19).
+
+**Section 5, distributions and outliers:**
+- Conflict (weighted): zero for 47% of places, skew 8.9. Top: Ukraine 217, Palestine
+  186, Sudan 57, Lebanon 52, Somalia 18.
+- Mexico: non-state 4.4 per 100k (was 8.7), still the world's highest (z = 8.2).
+- Road deaths: the Dominican Republic is no longer an outlier (30.8). The top is now
+  North Korea 54, Haiti 42, Ghana 37, Nepal 36, Micronesia 36 (max z = 4.6). Skew rises
+  from 0.75 to 1.29.
+- **log1p now gives road deaths a skew of -0.26** (it over-corrected the old data to
+  -0.95, which is why road deaths were left raw). Proposed for Phase 5: transform road
+  deaths like homicide and conflict.
+- Homicide: skew 3.26, 0.79 after log1p. The top is unchanged (Turks and Caicos 76, St
+  Kitts and Nevis 64, St Vincent 51, Jamaica 49).
+
+**Section 6, multicollinearity.** VIF stays at or below 2.44 (n=184) with conflict added.
+
+**Section 3, perception.** Gallup and Numbeo still agree (-0.76) and track homicide
+(-0.71 / 0.70). Gallup tracks road deaths less closely with the WHO 2023 data (-0.53, was
+-0.64).
