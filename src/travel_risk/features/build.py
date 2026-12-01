@@ -471,8 +471,11 @@ def _advisory_detail() -> pd.DataFrame:
                         worst = max(worst, lv)
         rows.append({"iso3": r["iso3"], "ca_worst": worst, "ca_updated": r["date_published"],
                      "ca_update_type": kind})
-    ca = pd.DataFrame(rows).groupby("iso3").agg({"ca_worst": "max", "ca_updated": "max",
-                                                  "ca_update_type": "first"})
+    ca = pd.DataFrame(rows)
+    for src, targets in FCFG["advisory_copy"]["canada"].items():    # same copies as _advisories
+        ca = pd.concat([ca] + [ca[ca["iso3"] == src].assign(iso3=t) for t in targets
+                               if t not in set(ca["iso3"])], ignore_index=True)
+    ca = ca.groupby("iso3").agg({"ca_worst": "max", "ca_updated": "max", "ca_update_type": "first"})
     us = read_tidy("advisory_us").dropna(subset=["iso3", "level"])
     txt = us["description_html"].fillna("").str.replace(r"<[^>]+>", " ", regex=True)
     us = us.assign(us_worst=np.maximum.reduce([

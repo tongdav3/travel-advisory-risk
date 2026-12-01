@@ -204,3 +204,17 @@ def uk_mapping_sensitivity(df: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame
                          "uk_lower": row["first_stricter"], "uk_higher": row["second_stricter"],
                          "uk_level_counts": u.value_counts().sort_index().to_dict()})
     return pd.DataFrame(rows)
+
+
+def worst_region_agreement(df: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
+    """Pairwise agreement on each issuer's strictest level anywhere in the country
+    (national or regional, Phase 2 `*_worst`) next to the national levels, on the places
+    all three rate. Separates real differences from how each scale folds regional
+    warnings into one national level. The US 2026 format often names no level for its
+    higher-risk areas (`us_unnamed_areas`), so its worst level is a lower bound."""
+    base = rated(df)
+    worst = df.loc[base.index, [c.replace("_level", "_worst") for c in ISSUERS]]
+    worst.columns = list(ISSUERS)
+    nat = pairwise_kappa(base, n_boot).assign(levels="national")
+    wr = pairwise_kappa(worst.astype(int), n_boot).assign(levels="strictest anywhere")
+    return pd.concat([nat, wr], ignore_index=True)

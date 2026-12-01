@@ -86,3 +86,41 @@ agreement.
   for it.
 - The disagreement list seeds the Phase 9 case studies: whichever issuer's rating the
   evidence supports is the question there, not here.
+
+## Rerun, December 2026
+
+**National levels: unchanged.** The ratings did not change, and the notebook re-executes
+to the same tables.
+
+**New check: agreement on the strictest level anywhere in the country**
+(`04_worst_region_kappa.csv`, `agreement.worst_region_agreement`). It uses Phase 2's
+`*_worst`: the national level or any regional warning, whichever is stricter. All
+figures are on the 209 common places; bootstrap 95% CIs.
+
+| Pair | National: same level / quadratic kappa | Strictest anywhere: same level / quadratic kappa |
+|---|---|---|
+| Canada-US | 81% / 0.89 [0.85, 0.93] | 73% / 0.81 [0.74, 0.87] |
+| Canada-UK | 59% / 0.63 [0.53, 0.72] | 63% / **0.76** [0.69, 0.83] |
+| US-UK | 55% / 0.56 [0.45, 0.65] | 54% / **0.69** [0.60, 0.76] |
+
+Mean level, national -> strictest anywhere: Canada 0.88 -> 1.33, US 0.98 -> 1.16,
+UK 0.44 -> 0.90.
+
+- **A good part of the UK gap is how its scale folds regional warnings into one level.**
+  Counting its regional "against all travel" warnings lifts UK agreement by about 0.13
+  kappa for both pairs, more than any rescoring in the section above. The UK is still the
+  most lenient (lower than Canada in 35% of places, than the US in 34%), so a real
+  difference remains: mostly the "high caution" places the UK does not flag at all.
+- **Canada warns regionally the most.** Its strictest-anywhere mean (1.33) is the highest
+  of the three. Several of its regional warnings are border strips: Uzbekistan,
+  Turkmenistan and Tajikistan (Afghan border), Panama (Darién), Morocco (Western Sahara
+  border). "Strictest anywhere" ignores how much of the country a warning covers, so it
+  overstates places with a small warned zone. It complements the national level; it does
+  not replace it.
+- **The US strictest level is a lower bound.** Its 2026 format often says "some areas have
+  increased risk" without naming a level (52 places). Of the 18 places where the US
+  strictest level is 2+ below another issuer's, 12 are such cases (India, Türkiye,
+  Cameroon, Mozambique...). The Canada-US drop (0.89 -> 0.81) is mostly this missing
+  information, not real disagreement.
+- Places two or more levels apart rise from 25 (national) to 39 (strictest anywhere). The
+  new ones are mostly the US lower bound and Canadian border-strip warnings.
