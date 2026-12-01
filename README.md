@@ -26,6 +26,9 @@ hides.
 
 Dropped 2026-11-30: comparing how safe men and women feel (no sex-disaggregated data available).
 
+**Public site:** https://tongdav3.github.io/travel-advisory-risk/ (static explorer built by
+`python -m travel_risk.viz.site` into `docs/`, served by GitHub Pages).
+
 ## Findings (full summary: `reports/findings/11_synthesis.md`)
 
 - **The ratings track political risk and war, not the dangers that most often harm

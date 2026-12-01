@@ -49,3 +49,11 @@ def test_chart_builders_return_figures_in_both_modes():
         assert all(isinstance(f, go.Figure) for f in figs)
     assert charts.mix_bars(mix, "C01") is None            # no US death mix -> no chart
     assert charts.level_text("uk", 3.0) == "All travel (whole country)"
+
+
+def test_site_json_has_no_nan():
+    import json
+    from travel_risk.viz.site import _clean
+    out = _clean({"a": float("nan"), "b": [1.0, float("nan")], "c": {"d": "x"}})
+    assert out == {"a": None, "b": [1.0, None], "c": {"d": "x"}}
+    json.dumps(out, allow_nan=False)                     # would raise on NaN

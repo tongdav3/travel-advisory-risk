@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do travel advisories match the risks travelers face?</title>
+<meta name="description" content="Canada, US and UK travel advisory levels compared with measured risk for 209 places: what the ratings track, where they diverge from the evidence, and what kills travelers.">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/plotly.min.js"></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body class="viz-root">
+<header class="top">
+  <div class="wrap">
+    <div class="title-row">
+      <div>
+        <h1>Do travel advisories match the risks travelers face?</h1>
+        <p class="sub">Canada, US and UK advisory levels for 209 places, compared with measured
+          risk: homicide, road and conflict deaths, perceived danger, and how travelers
+          actually come to harm abroad.</p>
+      </div>
+      <label class="theme">Theme
+        <select id="theme">
+          <option value="auto">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="findings" aria-selected="true">Findings</button>
+      <button role="tab" data-tab="country" aria-selected="false">Country explorer</button>
+      <button role="tab" data-tab="divergence" aria-selected="false">Divergence</button>
+      <button role="tab" data-tab="archetypes" aria-selected="false">Archetypes</button>
+      <button role="tab" data-tab="about" aria-selected="false">Data and methods</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="notice">This is an independent data analysis, not travel advice. Always check your
+    government's current advisory before you travel.</p>
+
+  <section id="findings" class="panel prose" role="tabpanel"><p>Loading...</p></section>
+
+  <section id="country" class="panel" role="tabpanel" hidden>
+    <label class="picker">Country or territory
+      <select id="country-select"></select>
+    </label>
+    <h2 id="c-name"></h2>
+    <p class="muted" id="c-meta"></p>
+    <div class="tiles" id="c-tiles"></div>
+    <p class="muted" id="c-tags"></p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Where it sits on the two risk axes</h3>
+        <div id="ch-axes" class="chart"></div>
+        <p class="cap">Serious counted harm (homicide, road and conflict deaths per 100k) and
+          perceived danger (Gallup, Numbeo) are separate axes, never averaged. 0 = typical
+          rated place.</p>
+      </div>
+      <div class="card">
+        <h3>Measured profile</h3>
+        <div id="ch-profile" class="chart"></div>
+        <p class="cap">Bar = more dangerous than this share of rated places; label = the
+          measured value. Stability and voice &amp; accountability are flipped, so a long bar
+          means less stable or less free.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Rating vs what the evidence supports</h3>
+      <div id="ch-expected" class="chart"></div>
+      <div id="c-labels"></div>
+      <p class="cap">Expected levels come from ordinal logistic models fitted on the other
+        countries (out of fold). "Measured harm" = homicide, road deaths, conflict deaths and
+        perceived danger. UK levels 2 and 3 are merged (only 2 places sit at UK level 2).</p>
+    </div>
+    <div class="card">
+      <h3>How Americans died there vs what the advisories write about</h3>
+      <div id="ch-mix" class="chart"></div>
+      <p id="c-nomix" class="muted" hidden>Fewer than 10 US deaths in the five fatal categories
+        (2002-2023), so no cause mix is shown.</p>
+      <p class="cap">US deaths: State Department deaths-abroad archive, 2002-2023 (US citizens,
+        residents included). Text: share of each advisory's country-specific passages about
+        each risk. Hover for counts; the US text often rests on a handful of passages.</p>
+    </div>
+    <details class="card"><summary>Data for this country</summary><div id="c-table"></div></details>
+  </section>
+
+  <section id="divergence" class="panel" role="tabpanel" hidden>
+    <h2>Rated above or below what measured harm supports</h2>
+    <p>Mean over the three issuers of <em>actual level minus the level measured harm
+      supports</em>. Red = rated higher than the data support, blue = lower, gray outline = not
+      rated by all three. Read red as "risk outside the measured data" (detention, hostility,
+      regional threats), not as proof of over-warning.</p>
+    <div class="card"><div id="ch-divmap" class="chart map"></div></div>
+    <div class="filters" role="group" aria-label="Filter">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="above" aria-pressed="false">Rated above harm</button>
+      <button data-filter="below" aria-pressed="false">Rated below harm</button>
+    </div>
+    <div class="table-wrap"><table id="div-table"></table></div>
+    <p class="cap">Flags need the model to give under 10% probability to a level that high (or
+      low). Level 0 holds 40% of places, so low ratings are rarely flagged; the continuous
+      residual is the fairer view of under-rating. "Trees" = the same comparison with XGBoost;
+      where the two disagree (Dominican Republic, Palestine) the result depends on
+      extrapolating extreme values.</p>
+  </section>
+
+  <section id="archetypes" class="panel" role="tabpanel" hidden>
+    <h2>Kinds of danger: five archetypes</h2>
+    <p>k-means on homicide, road deaths, conflict deaths and perceived danger. The ratings
+      separate armed-conflict places sharply but barely distinguish road-danger from
+      violent-crime places.</p>
+    <div class="card"><div id="ch-archmulti" class="chart tall"></div></div>
+    <label class="picker">Map one archetype <select id="arch-select"></select></label>
+    <div class="card"><div id="ch-archmap" class="chart map"></div></div>
+    <div class="table-wrap"><table id="arch-table"></table></div>
+  </section>
+
+  <section id="about" class="panel prose" role="tabpanel" hidden>
+    <h2>Data and methods</h2>
+    <p>209 places rated by all three issuers; advisory levels on a common 0-3 scale. Ratings
+      and advisory text were collected in November 2026. The full analysis, code and
+      per-phase notes are in the
+      <a href="https://github.com/tongdav3/travel-advisory-risk">project repository</a>.</p>
+    <h3>Sources</h3>
+    <ul>
+      <li>Travel advisories: Government of Canada (travel.gc.ca), US Department of State
+        (travel.state.gov), UK Foreign, Commonwealth &amp; Development Office (GOV.UK;
+        Open Government Licence v3.0).</li>
+      <li>Homicide (UNODC) and road traffic deaths (WHO) per 100,000, via the World Bank World
+        Development Indicators (CC BY 4.0).</li>
+      <li>Political stability and voice &amp; accountability: World Bank Worldwide Governance
+        Indicators (CC BY 4.0).</li>
+      <li>Organized-violence deaths: UCDP Georeferenced Event Dataset 26.1, Uppsala Conflict
+        Data Program.</li>
+      <li>Perceived danger: Gallup Global Safety Report (Law and Order Index) and the Numbeo
+        Crime Index, combined into one standardized index; no raw values are published here.</li>
+      <li>US citizen deaths abroad: US Department of State. UK consular assistance data:
+        FCDO (Open Government Licence v3.0).</li>
+      <li>Advisory text tagging: zero-shot classification with facebook/bart-large-mnli.</li>
+    </ul>
+    <h3>Methods in brief</h3>
+    <ul>
+      <li>Serious counted harm and perceived danger are standardized within their own tier and
+        kept as two separate axes; they are never averaged into one score.</li>
+      <li>No per-visit normalization: raw consular and death counts measure how many travelers
+        go somewhere, so only within-country composition (cause-of-death shares) is used.</li>
+      <li>Expected levels: ordinal logistic regression with XGBoost as a check, out-of-fold
+        over 5 x 5 stratified cross-validation; differences tested with the corrected
+        resampled t-test.</li>
+      <li>Archetypes: k-means (k = 5) on the three serious components and the perceived index.</li>
+      <li>Advisory emphasis: share of each advisory's country-specific passages tagged with a
+        risk; template text repeated across many advisories is removed first.</li>
+    </ul>
+    <h3>Limitations</h3>
+    <p>US deaths include residents and dual nationals. Political stability and voice &amp;
+      accountability are expert ratings, like an advisory. Detention risk, hostility to the
+      issuing state, targeted strikes and sub-national risk have no global per-100k measure.
+      Ratings are a snapshot while the measures span several years. See the Findings tab for
+      what is robust and what is within noise.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Independent analysis; not affiliated with any government. Not travel advice.</p>
+</footer>
+</body>
+</html>
