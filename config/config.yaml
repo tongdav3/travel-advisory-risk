@@ -92,13 +92,35 @@ features:
     TWN: {region: East Asia & Pacific, income_group: High income}
 
 model:
-  target: advisory_level           # harmonized ordinal 0-3 (single target, no binary reframe)
+  # one model per issuer: each issuer's harmonized ordinal level 0-3 (no binary reframe)
+  targets: {canada: ca_level, us: us_level, uk: uk_level}
+  # UK level 2 has 2 places, too few for 5 stratified folds: merged with 3 ("2-3")
+  merge_levels: {uk: {3: 2}}
+  # per-100k spine + the perceived tier as the Phase 5 index (one column, so Gallup and
+  # Numbeo are never averaged with counted outcomes); missing values allowed
+  features: [ind_homicide_log, ind_road_deaths, ind_conflict_total_log,
+             ind_political_stability, perceived_index]
+  # second spec: does context explain ratings beyond measured risk?
+  context: [income_ord, region]
+  baseline_features: [serious_index, perceived_index]   # the two Phase 5 axes only
   cv_folds: 5
+  cv_repeats: 5
   stratify: true
+  class_weight: balanced
   families: [ordinal_logit, xgboost]   # interpretable headline + flexible check
+  ordinal_logit:
+    l2: 1.0                         # mild ridge on standardized features
+    n_boot: 500                     # stratified bootstrap for coefficient CIs
+  xgboost:
+    # untuned defaults; rounds chosen by early stopping (3-fold xgb.cv inside training)
+    params: {max_depth: 3, eta: 0.05, subsample: 0.8, colsample_bytree: 0.8,
+             min_child_weight: 1, lambda: 1.0}
+    max_rounds: 1000
+    early_stopping: 30
   tuning:
     sampler: tpe
     n_trials: 50                    # modest; gains may be noise at this n
+    inner_folds: 3                  # nested: tuned inside each outer training fold
   metrics: [quadratic_weighted_kappa, macro_f1, mae]
 
 text:

@@ -1,0 +1,83 @@
+issuer,model,actual,predicted,n
+canada,ordinal logit,0,0,63
+canada,ordinal logit,0,1,18
+canada,ordinal logit,0,2,3
+canada,ordinal logit,0,3,0
+canada,ordinal logit,1,0,18
+canada,ordinal logit,1,1,42
+canada,ordinal logit,1,2,25
+canada,ordinal logit,1,3,3
+canada,ordinal logit,2,0,0
+canada,ordinal logit,2,1,6
+canada,ordinal logit,2,2,5
+canada,ordinal logit,2,3,4
+canada,ordinal logit,3,0,0
+canada,ordinal logit,3,1,3
+canada,ordinal logit,3,2,3
+canada,ordinal logit,3,3,16
+canada,xgboost,0,0,70
+canada,xgboost,0,1,14
+canada,xgboost,0,2,0
+canada,xgboost,0,3,0
+canada,xgboost,1,0,21
+canada,xgboost,1,1,58
+canada,xgboost,1,2,5
+canada,xgboost,1,3,4
+canada,xgboost,2,0,3
+canada,xgboost,2,1,5
+canada,xgboost,2,2,1
+canada,xgboost,2,3,6
+canada,xgboost,3,0,0
+canada,xgboost,3,1,4
+canada,xgboost,3,2,1
+canada,xgboost,3,3,17
+us,ordinal logit,0,0,61
+us,ordinal logit,0,1,14
+us,ordinal logit,0,2,4
+us,ordinal logit,0,3,0
+us,ordinal logit,1,0,18
+us,ordinal logit,1,1,32
+us,ordinal logit,1,2,27
+us,ordinal logit,1,3,3
+us,ordinal logit,2,0,4
+us,ordinal logit,2,1,8
+us,ordinal logit,2,2,10
+us,ordinal logit,2,3,4
+us,ordinal logit,3,0,0
+us,ordinal logit,3,1,2
+us,ordinal logit,3,2,4
+us,ordinal logit,3,3,18
+us,xgboost,0,0,66
+us,xgboost,0,1,12
+us,xgboost,0,2,1
+us,xgboost,0,3,0
+us,xgboost,1,0,20
+us,xgboost,1,1,48
+us,xgboost,1,2,9
+us,xgboost,1,3,3
+us,xgboost,2,0,3
+us,xgboost,2,1,9
+us,xgboost,2,2,8
+us,xgboost,2,3,6
+us,xgboost,3,0,0
+us,xgboost,3,1,4
+us,xgboost,3,2,1
+us,xgboost,3,3,19
+uk,ordinal logit,0,0,115
+uk,ordinal logit,0,1,25
+uk,ordinal logit,0,2,0
+uk,ordinal logit,1,0,8
+uk,ordinal logit,1,1,33
+uk,ordinal logit,1,2,15
+uk,ordinal logit,2,0,3
+uk,ordinal logit,2,1,2
+uk,ordinal logit,2,2,8
+uk,xgboost,0,0,126
+uk,xgboost,0,1,14
+uk,xgboost,0,2,0
+uk,xgboost,1,0,7
+uk,xgboost,1,1,41
+uk,xgboost,1,2,8
+uk,xgboost,2,0,3
+uk,xgboost,2,1,6
+uk,xgboost,2,2,4

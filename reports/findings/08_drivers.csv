@@ -1,0 +1,31 @@
+feature,issuer,coef,ci_low,ci_high,mean_abs_shap,shap_rank
+ind_homicide_log,canada,0.169,-0.358,0.643,0.081,4.0
+ind_road_deaths,canada,0.344,-0.197,0.79,0.067,5.0
+ind_conflict_total_log,canada,0.243,-0.288,1.228,0.232,2.0
+ind_political_stability,canada,-1.82,-2.793,-1.336,0.469,1.0
+perceived_index,canada,-0.428,-1.052,0.108,0.198,3.0
+missing: ind_homicide_log,canada,0.1,-0.496,0.704,,
+missing: ind_road_deaths,canada,-0.306,-0.969,0.154,,
+missing: ind_conflict_total_log,canada,-0.2,-0.709,0.16,,
+missing: ind_political_stability,canada,-0.073,-0.574,0.312,,
+missing: perceived_index,canada,-0.314,-0.738,0.136,,
+ind_homicide_log,us,0.332,-0.044,0.776,0.145,4.0
+ind_road_deaths,us,0.334,-0.066,0.742,0.083,5.0
+ind_conflict_total_log,us,0.757,0.175,1.736,0.228,2.0
+ind_political_stability,us,-1.471,-2.044,-1.07,0.466,1.0
+perceived_index,us,-0.449,-0.964,0.01,0.206,3.0
+missing: ind_homicide_log,us,0.118,-0.343,0.625,,
+missing: ind_road_deaths,us,-0.007,-0.664,0.5,,
+missing: ind_conflict_total_log,us,-0.296,-0.863,0.141,,
+missing: ind_political_stability,us,-0.196,-0.678,0.225,,
+missing: perceived_index,us,-0.426,-0.844,-0.06,,
+ind_homicide_log,uk,0.429,-0.124,1.064,0.042,4.0
+ind_road_deaths,uk,-0.163,-0.711,0.378,0.036,5.0
+ind_conflict_total_log,uk,0.107,-0.372,0.629,0.274,2.0
+ind_political_stability,uk,-1.689,-2.76,-1.156,0.299,1.0
+perceived_index,uk,-0.428,-1.141,0.184,0.068,3.0
+missing: ind_homicide_log,uk,0.376,-0.343,1.035,,
+missing: ind_road_deaths,uk,-0.806,-1.059,-0.494,,
+missing: ind_conflict_total_log,uk,-0.219,-0.392,-0.073,,
+missing: ind_political_stability,uk,-0.282,-0.447,-0.123,,
+missing: perceived_index,uk,-0.309,-1.004,0.354,,
