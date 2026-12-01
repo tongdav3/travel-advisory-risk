@@ -1,0 +1,26 @@
+iso3,resid_canada,resid_uk,resid_us,closest,ca_level,us_level,uk_level,name
+TCD,0.04,0.07,1.07,canada,2,3,1,Chad
+GUY,0.01,-0.41,0.96,canada,1,2,0,Guyana
+HND,0.06,-0.44,0.84,canada,1,2,0,Honduras
+NIC,0.22,-0.32,1.09,canada,1,2,0,Nicaragua
+ARE,0.52,-0.19,1.43,uk,1,2,0,United Arab Emirates
+UGA,0.81,-0.52,1.77,uk,2,3,0,Uganda
+TTO,0.41,-0.37,1.26,uk,1,2,0,Trinidad and Tobago
+RWA,-1.1,0.49,0.88,uk,0,2,1,Rwanda
+QAT,0.58,-0.19,1.4,uk,1,2,0,Qatar
+OMN,1.51,-0.23,1.42,uk,2,2,0,Oman
+MAC,0.69,-0.03,1.62,uk,1,2,0,"Macao SAR, China"
+MMR,1.01,0.17,0.71,uk,3,3,1,Myanmar
+KWT,1.34,-0.27,1.33,uk,2,2,0,Kuwait
+IRQ,1.58,0.33,1.09,uk,3,3,1,Iraq
+GNB,0.34,-0.19,1.45,uk,1,2,0,Guinea-Bissau
+CAF,0.53,-0.23,0.3,uk,3,3,1,Central African Republic
+BHR,1.64,-0.16,1.53,uk,2,2,0,Bahrain
+LBY,2.04,0.52,2.0,uk,3,3,1,Libya
+UKR,0.04,-0.91,0.0,us,3,3,1,Ukraine
+LBN,0.46,-0.3,0.15,us,3,3,1,Lebanon
+PSE,-0.99,-0.91,0.0,us,2,3,1,West Bank and Gaza
+SDN,0.06,-0.82,0.03,us,3,3,1,Sudan
+SOM,0.18,-0.52,0.09,us,3,3,1,"Somalia, Fed. Rep."
+COD,0.32,-0.32,0.31,us,3,3,1,"Congo, Dem. Rep."
+VEN,1.57,0.39,0.37,us,3,2,1,"Venezuela, RB"

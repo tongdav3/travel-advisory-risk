@@ -215,15 +215,19 @@ def weights(y) -> np.ndarray:
     return compute_sample_weight(MCFG["class_weight"], y)
 
 
-def fit_weighted(model, X, y):
-    """Fit with class-balanced sample weights (routed to the last step of a pipeline)."""
+def fit_weighted(model, X, y, weighted: bool = True):
+    """Fit with class-balanced sample weights (routed to the last step of a pipeline).
+    weighted=False fits unweighted (calibrated probabilities, for residuals)."""
+    if not weighted:
+        return model.fit(X, y)
     w = weights(y)
     if hasattr(model, "steps"):
         return model.fit(X, y, **{f"{model.steps[-1][0]}__sample_weight": w})
     return model.fit(X, y, sample_weight=w)
 
 
-def cross_validate(model, X: pd.DataFrame, y: pd.Series, repeats: int | None = None):
+def cross_validate(model, X: pd.DataFrame, y: pd.Series, repeats: int | None = None,
+                   weighted: bool = True):
     """Per-fold metrics and out-of-fold probabilities (averaged over repeats)."""
     from travel_risk.models.evaluate import evaluate_ordinal
     classes = np.sort(y.unique())
@@ -231,7 +235,7 @@ def cross_validate(model, X: pd.DataFrame, y: pd.Series, repeats: int | None = N
     seen = np.zeros(len(y))
     rows = []
     for r, k, tr, te in folds(y, repeats):
-        m = fit_weighted(clone(model), X.iloc[tr], y.iloc[tr])
+        m = fit_weighted(clone(model), X.iloc[tr], y.iloc[tr], weighted)
         pr = m.predict_proba(X.iloc[te])
         pred = classes[pr.argmax(axis=1)]
         rows.append({"repeat": r, "fold": k, **evaluate_ordinal(y.iloc[te], pred)["scores"]})

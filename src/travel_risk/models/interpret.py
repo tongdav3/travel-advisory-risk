@@ -1,15 +1,24 @@
 """Phase 9: interpretation, divergence, error and bias analysis.
 
-SHAP and partial dependence for feature importance; model residuals to flag over-warned
-(rated high, low measured risk) and under-warned (rated low, high measured risk)
-countries; error analysis by region and income group.
+Residuals of each issuer's rating against what the data supports flag over-warned (rated
+higher than the evidence supports) and under-warned (rated lower) places. Two lenses:
+'harm' (counted harm + perceived danger: objective 4) and 'full' (+ WGI political
+stability), so a place over-warned against harm but in line with the full model is
+labelled as resting on risk outside the measured axes, not as over-warned. Residuals use
+unweighted ordinal logits (calibrated), out of fold, averaged over the repeated CV.
+Linear SHAP (coefficient x standardized value) explains each expected level; TreeSHAP
+(XGBoost) is kept for the Phase 8 importance ranking. bias_report tests systematic
+residuals by region and income group.
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-# TODO (Phase 9): divergence, bias_report
+from travel_risk.models import train as t
+
+DCFG = t.CFG["divergence"]
+DIVERGENCE = t.PROCESSED / "divergence.csv"
 
 
 def shap_values(model, X: pd.DataFrame) -> np.ndarray:
@@ -27,11 +36,201 @@ def shap_importance(model, X: pd.DataFrame) -> pd.Series:
     return pd.Series(np.abs(sv).mean(axis=(0, 1)), index=X.columns).sort_values(ascending=False)
 
 
-def divergence(y_true, y_pred, meta):
-    """Rank over-warned and under-warned countries from model residuals."""
-    raise NotImplementedError
+def residuals(model: str = "logit") -> pd.DataFrame:
+    """Out-of-fold expected level per issuer, lens and place (unweighted model), with the
+    residual (actual - expected) and the two tail probabilities P(Y >= actual), P(Y <=
+    actual). model='xgboost' runs the same with XGBoost as a model-dependence check."""
+    a = t.load()
+    rows = []
+    for issuer in t.MCFG["targets"]:
+        y = t.target(a, issuer)
+        for lens, spec in DCFG["lenses"].items():
+            est = t.ordinal_logit() if model == "logit" else t.XGBLevel()
+            _, oof = t.cross_validate(est, t.design(a, spec), y, weighted=False)
+            P = oof.to_numpy()
+            cls = np.array([int(c[1:]) for c in oof.columns])
+            act = y.to_numpy()
+            ge = np.array([P[i, cls >= v].sum() for i, v in enumerate(act)])
+            le = np.array([P[i, cls <= v].sum() for i, v in enumerate(act)])
+            rows.append(pd.DataFrame({"issuer": issuer, "lens": lens, "iso3": y.index,
+                                      "actual": act, "expected": P @ cls,
+                                      "p_at_least": ge, "p_at_most": le}))
+    r = pd.concat(rows, ignore_index=True)
+    r["resid"] = r["actual"] - r["expected"]
+    return r
 
 
-def bias_report(df):
-    """Systematic error and bias by region and income group."""
-    raise NotImplementedError
+def _label(row, tail: float) -> str:
+    over_h = row["resid_harm"] > 0 and row["p_at_least_harm"] < tail
+    under_h = row["resid_harm"] < 0 and row["p_at_most_harm"] < tail
+    over_f = row["resid_full"] > 0 and row["p_at_least_full"] < tail
+    under_f = row["resid_full"] < 0 and row["p_at_most_full"] < tail
+    if over_h:
+        return "above harm and stability" if over_f else "above harm, in line with stability"
+    if under_h:
+        return "below harm and stability" if under_f else "below harm, in line with stability"
+    if over_f:
+        return "above the full model only"
+    if under_f:
+        return "below the full model only"
+    return "in line"
+
+
+def divergence(r: pd.DataFrame | None = None, rx: pd.DataFrame | None = None,
+               save: bool = True) -> pd.DataFrame:
+    """One row per issuer and place: the harm and full lenses side by side, and a label.
+    'above harm' / 'below harm' need a tail probability below `tail` under the harm lens;
+    the full lens then says whether political stability accounts for it. With the
+    XGBoost residuals `rx`, adds the XGBoost harm residual and `xgb_agrees` (same sign and
+    at least half the logit residual): a linear logit extrapolates extreme values (the
+    Dominican Republic's road deaths), trees do not, so a disagreement marks a divergence
+    that depends on the model."""
+    r = residuals() if r is None else r
+    a = t.load()
+    w = r[r["lens"].isin(["harm", "full"])].pivot_table(
+        index=["issuer", "iso3"], columns="lens",
+        values=["actual", "expected", "resid", "p_at_least", "p_at_most"])
+    w.columns = [f"{v}_{lens}" for v, lens in w.columns]
+    w = w.rename(columns={"actual_harm": "actual"}).drop(columns="actual_full")
+    w["label"] = w.apply(_label, axis=1, tail=DCFG["tail"])
+    w = w.reset_index()
+    # a place missing most of the evidence gets an imputed expectation, not a judgment
+    w["n_missing"] = t.design(a, "risk").isna().sum(axis=1).reindex(w["iso3"]).to_numpy()
+    w.loc[w["n_missing"] > DCFG["max_missing"], "label"] = "insufficient evidence"
+    if rx is not None:
+        x = rx[rx["lens"] == "harm"].set_index(["issuer", "iso3"])["resid"]
+        w["resid_harm_xgb"] = x.reindex(pd.MultiIndex.from_frame(w[["issuer", "iso3"]])).to_numpy()
+        w["xgb_agrees"] = ((np.sign(w["resid_harm_xgb"]) == np.sign(w["resid_harm"]))
+                           & (w["resid_harm_xgb"].abs() >= 0.5 * w["resid_harm"].abs()))
+    w = w.join(a[["name", "region", "income_group"]], on="iso3").round(3)
+    if save:
+        w.to_csv(DIVERGENCE, index=False)
+    return w
+
+
+def consensus(div: pd.DataFrame) -> pd.DataFrame:
+    """Per place: how many issuers rate it above or below measured harm (tail flags), the
+    mean harm residual (logit, and XGBoost when present), and each issuer's level. Places
+    with insufficient evidence are left out."""
+    d = div[div["label"] != "insufficient evidence"].copy()
+    d["above"] = d["label"].str.startswith("above harm")
+    d["below"] = d["label"].str.startswith("below harm")
+    g = d.groupby(["iso3", "name"])
+    out = pd.DataFrame({"n_above": g["above"].sum(), "n_below": g["below"].sum(),
+                        "mean_resid_harm": g["resid_harm"].mean().round(2)})
+    if "resid_harm_xgb" in d:
+        out["mean_resid_harm_xgb"] = g["resid_harm_xgb"].mean().round(2)
+    lv = d.pivot_table(index="iso3", columns="issuer", values="actual")
+    out = out.join(lv.add_prefix("level_"), on="iso3")
+    labels = d.pivot_table(index="iso3", columns="issuer", values="label", aggfunc="first")
+    return out.join(labels.add_prefix("label_"), on="iso3").reset_index()
+
+
+def contributions(issuer: str, lens: str = "harm") -> pd.DataFrame:
+    """Linear SHAP of the unweighted ordinal logit fit on all rated places: coefficient x
+    standardized value (the exact SHAP values of a linear model under independence), in
+    log-odds of a higher level. Missing-indicator columns are folded into their feature."""
+    a = t.load()
+    y, X = t.target(a, issuer), t.design(a, DCFG["lenses"][lens])
+    pipe = t.fit_weighted(t.ordinal_logit(), X, y, weighted=False)
+    imp = pipe.named_steps["simpleimputer"]
+    Z = pipe.named_steps["standardscaler"].transform(imp.transform(X))
+    beta = pipe.named_steps["ordinallogit"].coef_
+    names = list(X.columns) + [X.columns[j] for j in imp.indicator_.features_]
+    c = pd.DataFrame(Z * beta, index=X.index, columns=names)
+    return c.T.groupby(level=0).sum().T[list(X.columns)]
+
+
+def model_agreement(r_logit: pd.DataFrame, r_xgb: pd.DataFrame) -> pd.DataFrame:
+    """Spearman between logit and XGBoost residuals per issuer and lens: is the divergence
+    ranking a property of the data or of the model family?"""
+    from scipy import stats
+    m = r_logit.merge(r_xgb, on=["issuer", "lens", "iso3"], suffixes=("_logit", "_xgb"))
+    return (m.groupby(["issuer", "lens"])
+             .apply(lambda g: round(stats.spearmanr(g["resid_logit"], g["resid_xgb"])[0], 3),
+                    include_groups=False)
+             .unstack("lens"))
+
+
+def bias_report(div: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
+    """Mean residual by region and by income group, per issuer and lens, with a bootstrap
+    95% CI. + = rated higher than comparable places elsewhere; flagged when the CI
+    excludes zero and the group has at least 5 places. Places with insufficient evidence
+    are left out."""
+    div = div[div["label"] != "insufficient evidence"]
+    rng = np.random.default_rng(t.SEED)
+    rows = []
+    for by in ["region", "income_group"]:
+        for (issuer, grp), g in div.dropna(subset=[by]).groupby(["issuer", by]):
+            for lens in ["harm", "full"]:
+                x = g[f"resid_{lens}"].to_numpy()
+                b = [rng.choice(x, len(x)).mean() for _ in range(n_boot)]
+                lo, hi = np.percentile(b, [2.5, 97.5])
+                rows.append({"by": by, "group": grp, "issuer": issuer, "lens": lens,
+                             "n": len(x), "mean_resid": round(x.mean(), 3),
+                             "ci_low": round(lo, 3), "ci_high": round(hi, 3),
+                             "flag": bool((lo > 0 or hi < 0) and len(x) >= 5)})
+    return pd.DataFrame(rows)
+
+
+def missed_harm(r: pd.DataFrame) -> pd.DataFrame:
+    """What does a rating built on political stability alone leave out? Spearman between
+    the stability-lens residual and each measured harm. Positive = places with more of
+    that harm are rated higher than their stability predicts (the rating does use it);
+    near zero or negative = the rating ignores it beyond stability."""
+    from scipy import stats
+    a = t.load()
+    s = r[r["lens"] == "stability"]
+    rows = []
+    for issuer, g in s.groupby("issuer"):
+        g = g.set_index("iso3")
+        for col in [c for c in t.MCFG["features"] if c != "ind_political_stability"]:
+            d = pd.concat([g["resid"], a[col]], axis=1).dropna()
+            rho, p = stats.spearmanr(d.iloc[:, 0], d.iloc[:, 1])
+            rows.append({"issuer": issuer, "harm": col, "n": len(d),
+                         "rho": round(float(rho), 3), "p": round(float(p), 4)})
+    return pd.DataFrame(rows)
+
+
+def disagreement_check(div: pd.DataFrame) -> pd.DataFrame:
+    """Phase 4 left open which issuer the evidence supports where they disagree. For places
+    whose raw levels span at least 2 (0-3 scale), each issuer's harm residual and the
+    issuer whose rating is closest to what measured harm supports (smallest |residual|)."""
+    a = t.load()
+    lv = a[list(t.MCFG["targets"].values())]
+    span = lv.max(axis=1) - lv.min(axis=1)
+    d = div[div["label"] != "insufficient evidence"]
+    w = d.pivot_table(index="iso3", columns="issuer", values="resid_harm")
+    w = w[w.index.isin(span[span >= 2].index)]
+    out = w.round(2).add_prefix("resid_")
+    out["closest"] = w.abs().idxmin(axis=1)
+    out = out.join(lv.astype(int)).join(a["name"])
+    return out.sort_values("closest")
+
+
+def plot_consensus(c: pd.DataFrame, top: int = 12) -> None:
+    """Places furthest above and below measured harm (mean residual over the three
+    issuers), logit and XGBoost side by side."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    c = c.sort_values("mean_resid_harm")
+    d = pd.concat([c.head(top), c.tail(top)])
+    y = np.arange(len(d))
+    fig, ax = plt.subplots(figsize=(7, 0.3 * len(d) + 1))
+    ax.scatter(d["mean_resid_harm"], y, color="k", label="ordinal logit", zorder=3)
+    if "mean_resid_harm_xgb" in d:
+        ax.scatter(d["mean_resid_harm_xgb"], y, facecolors="none", edgecolors="tab:red",
+                   label="XGBoost", zorder=3)
+        ax.hlines(y, d[["mean_resid_harm", "mean_resid_harm_xgb"]].min(axis=1),
+                  d[["mean_resid_harm", "mean_resid_harm_xgb"]].max(axis=1), color="0.7")
+    ax.axvline(0, color="0.6", lw=1)
+    ax.axhline(top - 0.5, color="0.85", lw=1)
+    ax.set_yticks(y, d["name"].str.slice(0, 26), fontsize=8)
+    ax.set_xlabel("actual - expected level from measured harm (mean of the three issuers)")
+    ax.set_title("Rated below (left) and above (right) what measured harm supports")
+    ax.legend(loc="lower right", fontsize=8)
+    fig.tight_layout()
+    t.FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.savefig(t.FIGURES / "09_divergence.png", dpi=130, bbox_inches="tight")
+    plt.close(fig)

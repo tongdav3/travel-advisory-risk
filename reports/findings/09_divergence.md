@@ -1,0 +1,170 @@
+# Phase 9 findings: rated above or below what the data supports (objective 4)
+
+Outputs: `data/processed/divergence.csv` (every issuer x place: both lenses, XGBoost
+check, label); tables `09_*.csv`; figure `09_divergence.png`.
+
+## Design
+
+- **Expected level** = out-of-fold expected level (sum of level x probability) from an
+  ordinal logit, averaged over the Phase 8 5x5 CV. The logits here are **unweighted**:
+  Phase 8's class weights shift expected levels up (mean residual -0.2 to -0.3), while
+  unweighted fits are calibrated (mean residual 0.01 or less).
+- **Two lenses** (Phase 5 asked that political risk not be called over-warning):
+  - **harm:** homicide, road deaths, conflict deaths (per 100k) and perceived danger.
+    What measured danger supports; this is objective 4.
+  - **full:** plus WGI political stability.
+  - A place above the harm lens but in line with the full lens rests on political risk
+    outside the measured axes.
+- **Flag:** the harm model gives less than 10% probability to a level at least as high
+  ("above harm") or at least as low ("below harm") as the actual one. The full lens then
+  splits each flag into "and stability" or "in line with stability". This tail rule is
+  scale-free, so it works on the UK's merged 0-2 scale.
+- **Checks:**
+  - XGBoost residuals for model dependence. A linear logit extrapolates extreme values,
+    trees do not. `xgb_agrees` = same sign and at least half the size.
+  - An Isolation Forest on the five standardized features flags extreme profiles (top
+    10%; missing values set to typical).
+  - Linear SHAP (coefficient x standardized value) gives the drivers of each expected
+    level.
+- **16 places** (territories, Antarctica, Taiwan, Tuvalu, Nauru) miss 3 or more of the 5
+  features. They are labelled "insufficient evidence" and left out of the rankings.
+
+Logit and XGBoost residuals agree closely (Spearman 0.86-0.92 per issuer and lens,
+`09_model_agreement.csv`). The ranking is mostly a property of the data. The exceptions
+are a few extreme profiles, covered below.
+
+## Flags (`09_flags.csv`; of about 193 places with evidence per issuer)
+
+| | Canada | US | UK |
+|---|---|---|---|
+| Above harm and stability | 6 | 7 | 4 |
+| Above harm, in line with stability | 2 | 5 | 1 |
+| Below harm and stability | 2 | 1 | 0 |
+| Below harm, in line with stability | 1 | 1 | 2 |
+
+**Above-harm flags outnumber below-harm flags 25 to 7, and part of that is
+structural.** About 40% of places sit at level 0, so P(level <= 0) rarely falls below
+10% even for a dangerous place, while level 3 is rare enough that a calm place at level 3
+is flagged easily. The continuous ranking below is the fairer view of under-rating.
+
+## Rated above what measured harm supports
+
+Figure `09_divergence.png` (in `notebooks/09_divergence.ipynb`) and `09_consensus.csv`
+rank every place by its mean residual over the three issuers.
+
+**Risk outside both measured axes (hostile states, wrongful detention):** Belarus (3/3/3,
+mean residual +2.2), North Korea (3/3/2, +1.9), Russia (3/3/3, +1.5; flagged by the UK),
+Cuba (Canada 2, UK 2, +1.2), Macao (US 2). Their homicide, road and conflict rates are
+near or below the median, and political stability does not account for them either
+(Belarus -0.17, North Korea +0.08 on the WGI scale). The US tags show what the ratings
+rest on: wrongful detention for North Korea and Russia, unrest for Belarus. Per Phase 5,
+these are **risk outside the measured axes, not proven over-warning**: no global per-100k
+measure of politically targeted detention exists. XGBoost agrees for every one of them.
+
+**Explained by political stability:** Iran (3/3/3, +1.8) and Libya (+1.5) for Canada and
+the US; Uganda (US 3) and Guinea-Bissau (US 2). Above harm, but in line once stability is
+in the model.
+
+**Gulf spillover (Canada and US vs UK):** Kuwait, Oman, Bahrain (Canada 2, US 2), UAE and
+Qatar (US 2) are above harm and stability for Canada and the US. The UK rates all five 0,
+which is in line with the evidence. The Canada/US ratings rest on the regional missile and
+drone risk the US tags as armed conflict, which no national harm rate can show. Qatar is
+the one flag XGBoost does not confirm.
+
+## Rated below what measured harm supports
+
+Robust in both models (`09_consensus.csv`, mean residual about -0.7 or below in both):
+
+| Place | Levels CA/US/UK | Driver of the expected level | Mean residual logit / XGBoost |
+|---|---|---|---|
+| Viet Nam | 0/0/0 | road deaths 30.6 per 100k (median 15.3) | -1.10 / -0.72 |
+| Mexico | 1/1/1 | cartel (non-state) conflict 8.7, homicide 24.9 | -1.02 / -0.81 |
+| Mozambique | 1/1/1 | road deaths 30.0, conflict 2.3 | -0.82 / -0.80 |
+| Mongolia | 0/0/0 | road deaths 21.0, homicide 5.9 | -0.76 / -0.69 |
+| Zambia | 0/0/0 | road deaths 20.5, homicide 5.2 | -0.73 / -0.68 |
+| Argentina | 0/0/0 | perceived danger +1.0, road 14.1 | -0.68 / -1.05 |
+
+Below-harm flags confirmed by XGBoost: **Ethiopia** (Canada 2, US 2; 45 conflict deaths
+per 100k, among the world's highest) and **Mexico** (US). **Thailand** (US 0; road deaths
+32.2), **Armenia** (Canada 0) and **Cameroon** (US 1) fall below the full model. Their harm
+residuals (-1.2 to -1.5, confirmed by XGBoost) just miss the harm-lens tail cut-off.
+
+The pattern is Phase 5's: **under-rating is about everyday lethal risk (roads, plus
+Mexico's cartel violence), while over-rating is about political risk.** Viet Nam,
+Mongolia and Zambia are rated 0 by all three issuers despite road deaths 1.3-2x the median.
+
+**Model-dependent, so not counted:**
+
+- Dominican Republic (Canada flag; logit -1.67, XGBoost 0.02). Its road deaths (64.6 per
+  100k, z 4.4) are beyond every other place. The logit extrapolates that to level 3; the
+  trees see the issuers rate other high-road-death places at about 1, so it is in line
+  with how they treat roads. Whether it is under-rated depends on whether the rating
+  *should* scale with road deaths, which is the Phase 10 question.
+- West Bank and Gaza (Canada 2, UK 1), and Ukraine (UK 1). These are the most extreme
+  conflict rates (232 and 184 per 100k). The UK's 1 is its whole-country level; its war
+  warnings are regional (Phase 4).
+
+**The Isolation Forest separates the two kinds of flag:** all 7 below-harm flags are
+extreme-profile outliers, against 1 of 25 above-harm flags (Qatar). Over-rating happens
+to places with ordinary measured profiles, so it is a rating choice. Under-rating flags sit
+where the data are extreme, which is exactly where the XGBoost check matters.
+
+## Systematic bias (`09_bias.csv`, mean residual with bootstrap 95% CI, groups of 5+)
+
+| Group | Canada | US | UK |
+|---|---|---|---|
+| Middle East, N. Africa, Afghanistan & Pakistan (n=23), harm lens | **+0.67** [0.37, 0.96] | **+0.74** [0.47, 1.01] | **+0.32** [0.09, 0.54] |
+| same, full lens (stability included) | **+0.37** [0.08, 0.64] | **+0.48** [0.22, 0.77] | within noise |
+| Low income (n=25), harm lens | +0.21 (ns) | **+0.30** [0.01, 0.61] | +0.09 (ns) |
+| High income (n=63), harm lens | -0.01 (ns) | -0.02 (ns) | **-0.13** [-0.19, -0.06] |
+
+- **The MENA region is rated higher than its measured danger supports by all three
+  issuers.** For Canada and the US the gap survives political stability. It is broad, not a
+  few outliers: 21 of 23 places are above zero for Canada, 22 for the US and 14 for the
+  UK. The largest are Libya, Iran, the Gulf, Jordan and Iraq.
+- **Sub-Saharan Africa, Latin America, Europe and East Asia show no bias** (-0.14 to
+  +0.03, none significant). Phase 4 found the UK lower in Sub-Saharan Africa than Canada and the US,
+  but against measured harm none of the three is biased there.
+- The US rates low-income places about a third of a level higher than comparable harm
+  elsewhere (the CI barely excludes zero). The UK rates high-income places slightly lower.
+
+## What the ratings ignore beyond political stability (`09_missed_harm.csv`)
+
+Residuals of a stability-only model vs each harm measure, Spearman:
+
+| | Canada | US | UK |
+|---|---|---|---|
+| conflict deaths | 0.15 (p 0.04) | 0.10 | 0.15 (p 0.04) |
+| homicide | 0.08 | 0.13 | 0.12 |
+| road deaths | 0.13 | 0.07 | -0.08 |
+| perceived danger | 0.10 | 0.05 | -0.11 |
+
+Once stability is known, the ratings respond only weakly to conflict deaths, and not at all
+to homicide, road deaths or perceived danger. This is the country-level view of Phase 8's
+ablation.
+
+## Phase 4 disagreements: whose rating fits the evidence? (`09_disagreements.csv`)
+
+For the 25 places whose levels span 2 or more, the issuer with the smallest harm residual
+is the UK in 14, the US in 7 and Canada in 4.
+
+- **The UK's lower rating fits the evidence** for the Gulf (UAE, Qatar, Kuwait, Oman,
+  Bahrain), Uganda, Trinidad and Tobago, Guinea-Bissau, Macao and Rwanda. It also fits
+  in conflict-affected places whose measured harm is below what a 3 implies: Iraq, Libya,
+  Myanmar and the Central African Republic.
+- **Canada's middle rating fits** for the Latin American homicide cases (Honduras, Guyana,
+  Nicaragua) and Chad. The US 2 is above harm there; the UK 0 is below.
+- **The US rating fits** in the highest-conflict places, where the UK uses regional
+  warnings (Ukraine, Sudan, Somalia, Lebanon, DR Congo, Palestine), and in Venezuela.
+
+## Caveats
+
+- A residual is relative to what measured harm and the issuers' own average behaviour
+  predict. It is not proof a rating is wrong: the measures miss detention, state hostility,
+  regional spillover and sub-national risk.
+- Residuals use the unweighted logits. As a side result, the unweighted full logit scores
+  QWK 0.75 / 0.74 / 0.61 in the same CV, close to Phase 8's weighted 0.72 / 0.70 / 0.64,
+  so Phase 8's conclusions stand.
+- Several under-rated places (Viet Nam, Thailand, Ethiopia, Mozambique) lack a recent
+  homicide value; their expectation rests on roads, conflict and perception.
+- Rated places only (209); 16 with insufficient evidence are not judged.

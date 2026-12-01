@@ -1,0 +1,210 @@
+iso3,anomaly_score,anomaly_flag,n_missing,most_extreme,most_extreme_z,name
+PSE,0.6745,True,0,ind_conflict_total_log,5.81,West Bank and Gaza
+HTI,0.6259,True,0,perceived_index,2.19,Haiti
+UKR,0.6196,True,0,ind_conflict_total_log,5.55,Ukraine
+DOM,0.6086,True,0,ind_road_deaths,4.41,Dominican Republic
+CAF,0.5965,True,1,ind_conflict_total_log,2.47,Central African Republic
+YEM,0.5743,True,0,ind_conflict_total_log,2.73,"Yemen, Rep."
+AFG,0.5705,True,0,ind_conflict_total_log,2.95,Afghanistan
+BFA,0.5602,True,0,ind_conflict_total_log,2.83,Burkina Faso
+COD,0.5559,True,1,ind_political_stability,-2.19,"Congo, Dem. Rep."
+SYR,0.552,True,1,ind_political_stability,-2.38,Syrian Arab Republic
+MEX,0.55,True,0,ind_conflict_total_log,2.2,Mexico
+LBR,0.5476,True,1,perceived_index,2.64,Liberia
+QAT,0.5434,True,0,perceived_index,-1.97,Qatar
+SDN,0.5426,True,1,ind_conflict_total_log,3.79,Sudan
+VEN,0.5406,True,0,ind_road_deaths,2.04,"Venezuela, RB"
+ECU,0.5395,True,0,ind_homicide_log,2.29,Ecuador
+ETH,0.5375,True,1,ind_conflict_total_log,3.97,Ethiopia
+IRQ,0.5341,True,0,ind_political_stability,-1.92,Iraq
+MLI,0.5332,True,1,ind_political_stability,-2.56,Mali
+ISR,0.5315,True,0,ind_road_deaths,-1.21,Israel
+AND,0.5294,False,0,perceived_index,-2.08,Andorra
+ZAF,0.5252,False,0,ind_homicide_log,2.25,South Africa
+TTO,0.5203,False,0,ind_homicide_log,2.17,Trinidad and Tobago
+PNG,0.5173,False,1,perceived_index,2.26,Papua New Guinea
+NGA,0.5149,False,0,ind_political_stability,-1.79,Nigeria
+SSD,0.5134,False,2,ind_road_deaths,1.83,South Sudan
+LBN,0.5133,False,0,ind_conflict_total_log,2.86,Lebanon
+CRI,0.513,False,0,ind_homicide_log,1.4,Costa Rica
+JAM,0.5093,False,0,ind_homicide_log,2.36,Jamaica
+TCA,0.5086,False,3,ind_homicide_log,2.78,Turks and Caicos Islands
+SOM,0.5085,False,1,ind_conflict_total_log,2.84,"Somalia, Fed. Rep."
+SGP,0.5084,False,0,perceived_index,-1.66,Singapore
+LCA,0.5071,False,1,ind_homicide_log,2.14,St. Lucia
+MMR,0.5062,False,0,ind_political_stability,-2.17,Myanmar
+TCD,0.5047,False,1,perceived_index,1.83,Chad
+SAU,0.5034,False,0,ind_road_deaths,1.75,Saudi Arabia
+TJK,0.5006,False,0,perceived_index,-1.9,Tajikistan
+TWN,0.4948,False,3,perceived_index,-1.5,Taiwan
+SLE,0.4937,False,0,perceived_index,2.2,Sierra Leone
+SWZ,0.4937,False,0,ind_road_deaths,1.53,Eswatini
+CMR,0.4927,False,0,ind_political_stability,-1.74,Cameroon
+COL,0.4912,False,0,ind_homicide_log,1.72,Colombia
+KNA,0.4906,False,2,ind_homicide_log,2.61,St. Kitts and Nevis
+VCT,0.4897,False,1,ind_homicide_log,2.4,St. Vincent and the Grenadines
+ZWE,0.488,False,0,ind_road_deaths,2.24,Zimbabwe
+RUS,0.4845,False,0,ind_political_stability,-0.99,Russian Federation
+AZE,0.4839,False,0,perceived_index,-0.97,Azerbaijan
+BHS,0.4818,False,0,ind_homicide_log,1.96,"Bahamas, The"
+PAK,0.4788,False,0,ind_political_stability,-2.01,Pakistan
+BDI,0.4779,False,1,ind_road_deaths,1.72,Burundi
+HND,0.4776,False,0,ind_homicide_log,1.94,Honduras
+BHR,0.4775,False,0,perceived_index,-1.45,Bahrain
+ARM,0.4765,False,0,perceived_index,-1.13,Armenia
+TON,0.471,False,1,ind_road_deaths,1.48,Tonga
+FSM,0.4695,False,1,ind_road_deaths,-1.55,"Micronesia, Fed. Sts."
+NAM,0.4687,False,0,ind_road_deaths,1.65,Namibia
+NER,0.4675,False,1,ind_political_stability,-1.82,Niger
+ATG,0.4663,False,1,ind_road_deaths,-1.57,Antigua and Barbuda
+MOZ,0.4653,False,1,ind_political_stability,-1.71,Mozambique
+BWA,0.4618,False,0,ind_political_stability,1.06,Botswana
+BLZ,0.4609,False,0,ind_homicide_log,1.83,Belize
+MAC,0.4597,False,1,perceived_index,-1.78,"Macao SAR, China"
+OMN,0.4597,False,0,perceived_index,-1.58,Oman
+GUY,0.4591,False,0,ind_homicide_log,1.47,Guyana
+BRA,0.458,False,0,ind_homicide_log,1.48,Brazil
+GTM,0.4555,False,0,ind_homicide_log,1.66,Guatemala
+IRN,0.4549,False,0,ind_political_stability,-1.74,"Iran, Islamic Rep."
+CYM,0.4528,False,1,ind_political_stability,1.48,Cayman Islands
+IDN,0.4525,False,0,ind_homicide_log,-1.18,Indonesia
+ISL,0.4518,False,0,perceived_index,-1.42,Iceland
+JPN,0.4492,False,0,ind_political_stability,1.25,Japan
+MDV,0.4485,False,0,ind_road_deaths,-1.42,Maldives
+AIA,0.4481,False,4,ind_political_stability,1.4,Anguilla
+ARE,0.448,False,0,perceived_index,-1.73,United Arab Emirates
+BEN,0.448,False,0,ind_road_deaths,0.91,Benin
+PER,0.4437,False,0,perceived_index,1.41,Peru
+MRT,0.4432,False,0,perceived_index,1.11,Mauritania
+UGA,0.4418,False,0,ind_road_deaths,1.15,Uganda
+LBY,0.4417,False,1,ind_political_stability,-1.89,Libya
+BRN,0.4413,False,0,ind_political_stability,1.49,Brunei Darussalam
+DMA,0.4404,False,1,ind_homicide_log,1.8,Dominica
+SEN,0.4392,False,0,ind_homicide_log,-1.21,Senegal
+KEN,0.4389,False,0,ind_political_stability,-1.16,Kenya
+ERI,0.4372,False,2,ind_road_deaths,1.94,Eritrea
+PLW,0.4332,False,1,ind_political_stability,1.29,Palau
+COG,0.433,False,1,perceived_index,1.79,"Congo, Rep."
+KWT,0.4326,False,0,ind_homicide_log,-1.22,Kuwait
+HKG,0.4321,False,1,perceived_index,-1.33,"Hong Kong SAR, China"
+SLV,0.4298,False,0,ind_homicide_log,0.68,El Salvador
+URY,0.4272,False,0,ind_political_stability,1.29,Uruguay
+TGO,0.4263,False,1,ind_road_deaths,1.09,Togo
+CHE,0.4257,False,0,ind_road_deaths,-1.37,Switzerland
+VNM,0.425,False,1,ind_road_deaths,1.26,Viet Nam
+TUR,0.424,False,0,ind_road_deaths,-0.95,Turkiye
+MHL,0.4233,False,2,ind_political_stability,1.51,Marshall Islands
+GNB,0.4224,False,1,ind_road_deaths,1.41,Guinea-Bissau
+EGY,0.4219,False,0,ind_political_stability,-0.93,"Egypt, Arab Rep."
+CHN,0.4219,False,0,perceived_index,-1.16,China
+THA,0.4219,False,1,ind_road_deaths,1.41,Thailand
+RWA,0.4218,False,0,ind_road_deaths,1.15,Rwanda
+GRD,0.4204,False,1,ind_political_stability,1.23,Grenada
+KIR,0.4203,False,2,ind_road_deaths,-1.4,Kiribati
+NOR,0.4177,False,0,ind_road_deaths,-1.38,Norway
+MWI,0.4168,False,1,ind_road_deaths,1.52,Malawi
+LIE,0.4166,False,2,ind_political_stability,1.52,Liechtenstein
+TZA,0.4164,False,0,ind_road_deaths,1.31,Tanzania
+ARG,0.4163,False,0,perceived_index,1.01,Argentina
+FJI,0.416,False,0,ind_political_stability,0.97,Fiji
+CPV,0.4136,False,1,ind_road_deaths,0.91,Cabo Verde
+VUT,0.4134,False,1,ind_homicide_log,-1.16,Vanuatu
+GEO,0.4132,False,0,perceived_index,-1.09,Georgia
+PHL,0.4131,False,0,ind_political_stability,-0.88,Philippines
+GMB,0.4127,False,1,perceived_index,1.42,"Gambia, The"
+BRB,0.4114,False,0,ind_political_stability,1.27,Barbados
+EST,0.4104,False,0,perceived_index,-1.31,Estonia
+LUX,0.4096,False,0,ind_road_deaths,-1.19,Luxembourg
+BGD,0.4081,False,0,ind_political_stability,-0.98,Bangladesh
+GHA,0.4073,False,0,ind_road_deaths,0.81,Ghana
+AGO,0.4073,False,0,perceived_index,1.27,Angola
+GAB,0.4069,False,1,perceived_index,1.42,Gabon
+BOL,0.4051,False,0,perceived_index,1.34,Bolivia
+MLT,0.4048,False,0,ind_road_deaths,-1.19,Malta
+MYS,0.4041,False,0,ind_homicide_log,-0.91,Malaysia
+FIN,0.4035,False,0,perceived_index,-1.29,Finland
+WSM,0.4026,False,1,ind_political_stability,1.32,Samoa
+SVN,0.4024,False,0,perceived_index,-1.23,Slovenia
+PRY,0.4024,False,0,perceived_index,0.64,Paraguay
+GIN,0.4018,False,1,ind_road_deaths,1.18,Guinea
+DZA,0.4017,False,0,ind_political_stability,-0.7,Algeria
+CHL,0.4015,False,0,perceived_index,0.9,Chile
+PAN,0.4013,False,0,ind_homicide_log,1.03,Panama
+KGZ,0.401,False,0,ind_homicide_log,-0.46,Kyrgyz Republic
+DNK,0.4007,False,0,perceived_index,-1.26,Denmark
+IRL,0.4003,False,0,ind_road_deaths,-1.28,Ireland
+LSO,0.4001,False,1,ind_road_deaths,1.38,Lesotho
+UZB,0.3999,False,0,perceived_index,-1.28,Uzbekistan
+KOR,0.3998,False,0,ind_homicide_log,-1.06,"Korea, Rep."
+SWE,0.3988,False,0,ind_road_deaths,-1.28,Sweden
+SYC,0.3985,False,1,ind_political_stability,1.16,Seychelles
+MNG,0.3983,False,0,ind_political_stability,0.55,Mongolia
+NIC,0.3982,False,0,ind_homicide_log,1.0,Nicaragua
+ESP,0.398,False,0,ind_road_deaths,-1.21,Spain
+FRA,0.3976,False,0,ind_road_deaths,-1.1,France
+GUF,0.3972,False,4,ind_political_stability,0.52,French Guiana
+BTN,0.3963,False,1,ind_political_stability,1.38,Bhutan
+NLD,0.396,False,0,ind_road_deaths,-1.2,Netherlands
+KHM,0.3958,False,1,ind_political_stability,0.31,Cambodia
+LTU,0.3944,False,0,perceived_index,-0.95,Lithuania
+CZE,0.3936,False,0,ind_road_deaths,-1.03,Czechia
+CUB,0.3936,False,0,ind_road_deaths,-0.75,Cuba
+DEU,0.3935,False,0,ind_road_deaths,-1.22,Germany
+TUV,0.3929,False,3,ind_political_stability,1.41,Tuvalu
+ITA,0.3929,False,0,ind_road_deaths,-1.08,Italy
+JOR,0.3929,False,0,ind_homicide_log,-0.77,Jordan
+MDG,0.3922,False,1,ind_road_deaths,1.13,Madagascar
+AUT,0.3911,False,0,ind_road_deaths,-1.12,Austria
+STP,0.3907,False,2,ind_road_deaths,1.01,Sao Tome and Principe
+POL,0.3905,False,0,ind_homicide_log,-0.87,Poland
+CIV,0.3905,False,1,ind_political_stability,-0.75,Cote d'Ivoire
+NZL,0.3902,False,0,ind_political_stability,1.17,New Zealand
+SRB,0.3899,False,0,ind_road_deaths,-0.88,Serbia
+XKX,0.3886,False,1,perceived_index,-0.88,Kosovo
+ABW,0.388,False,2,ind_political_stability,1.25,Aruba
+ZMB,0.388,False,0,perceived_index,0.7,Zambia
+AUS,0.3877,False,0,ind_road_deaths,-1.12,Australia
+BMU,0.3863,False,2,ind_political_stability,1.07,Bermuda
+TUN,0.3858,False,0,ind_political_stability,-0.74,Tunisia
+HRV,0.385,False,0,perceived_index,-1.0,Croatia
+SVK,0.3849,False,0,ind_road_deaths,-1.01,Slovak Republic
+BLR,0.3847,False,0,ind_road_deaths,-0.87,Belarus
+IND,0.3845,False,0,ind_political_stability,-0.65,India
+BEL,0.3843,False,0,ind_road_deaths,-1.03,Belgium
+LVA,0.3839,False,0,ind_road_deaths,-0.82,Latvia
+GRC,0.3838,False,0,ind_homicide_log,-0.85,Greece
+MNE,0.3835,False,0,perceived_index,-0.9,Montenegro
+COM,0.3835,False,1,ind_road_deaths,0.89,Comoros
+PRT,0.383,False,0,perceived_index,-0.93,Portugal
+MTQ,0.3828,False,4,ind_political_stability,0.11,Martinique
+PRK,0.3826,False,1,ind_road_deaths,0.67,"Korea, Dem. People's Rep."
+MKD,0.3824,False,0,ind_road_deaths,-1.1,North Macedonia
+MAR,0.382,False,0,ind_political_stability,-0.58,Morocco
+SUR,0.3807,False,1,ind_political_stability,0.58,Suriname
+CYP,0.3805,False,0,ind_road_deaths,-1.03,Cyprus
+HUN,0.3804,False,0,ind_homicide_log,-0.91,Hungary
+DJI,0.3794,False,2,ind_road_deaths,0.6,Djibouti
+MDA,0.3792,False,0,ind_road_deaths,-0.9,Moldova
+MSR,0.3783,False,5,ind_homicide_log,0.0,Montserrat
+ATA,0.3783,False,5,ind_homicide_log,0.0,Antarctica
+GLP,0.3783,False,5,ind_homicide_log,0.0,Guadeloupe
+BES,0.3783,False,5,ind_homicide_log,0.0,Bonaire
+BIH,0.3781,False,0,ind_homicide_log,-0.66,Bosnia and Herzegovina
+NRU,0.3768,False,3,ind_political_stability,1.21,Naoero
+NPL,0.3767,False,0,ind_political_stability,-0.48,Nepal
+GNQ,0.3759,False,2,ind_road_deaths,0.95,Equatorial Guinea
+MUS,0.3756,False,0,ind_political_stability,0.92,Mauritius
+BGR,0.3735,False,0,ind_homicide_log,-0.73,Bulgaria
+ROU,0.3729,False,0,ind_homicide_log,-0.72,Romania
+ALB,0.3717,False,0,ind_homicide_log,-0.6,Albania
+TLS,0.3712,False,1,ind_political_stability,0.63,Timor-Leste
+KAZ,0.3704,False,0,ind_road_deaths,-0.4,Kazakhstan
+TKM,0.3698,False,1,ind_homicide_log,-0.76,Turkmenistan
+LKA,0.3673,False,0,ind_conflict_total_log,-0.39,Sri Lanka
+LAO,0.3664,False,1,ind_political_stability,0.53,Lao PDR
+SLB,0.3648,False,2,ind_political_stability,0.73,Solomon Islands
+PYF,0.3599,False,3,ind_political_stability,0.56,French Polynesia
+NCL,0.3571,False,3,ind_conflict_total_log,-0.39,New Caledonia
+CUW,0.3536,False,4,ind_conflict_total_log,-0.39,Curacao
+SXM,0.3536,False,4,ind_conflict_total_log,-0.39,Sint Maarten (Dutch part)
+VGB,0.3536,False,4,ind_conflict_total_log,-0.39,British Virgin Islands

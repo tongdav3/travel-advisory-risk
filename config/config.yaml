@@ -123,6 +123,18 @@ model:
     inner_folds: 3                  # nested: tuned inside each outer training fold
   metrics: [quadratic_weighted_kappa, macro_f1, mae]
 
+divergence:
+  # Phase 9. Residuals come from UNWEIGHTED ordinal logits (calibrated expected levels;
+  # Phase 8's class weights trade calibration for rare-level recall). Two lenses:
+  #   harm: counted harm + perceived (what measured danger supports; objective 4)
+  #   full: + political stability (separates 'risk outside the measured axes')
+  lenses: {harm: harm, full: risk, stability: polstab}
+  # flag when the model gives less than this probability to a level at least as high
+  # (over-warned) or at least as low (under-warned) as the actual one
+  tail: 0.10
+  max_missing: 2       # of the 5 risk features; more missing = 'insufficient evidence' (16 places)
+  isolation_forest: {n_estimators: 1000, flag_share: 0.10}
+
 text:
   # Phase 7. Candidate models are compared on the tuning set; the winner goes in `model`.
   candidate_models: [facebook/bart-large-mnli, MoritzLaurer/deberta-v3-base-zeroshot-v2.0]
