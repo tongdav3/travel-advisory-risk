@@ -623,22 +623,24 @@
       <dl><dt>Stands out on</dt><dd>${defining || "nothing: every measure near or below typical"}</dd>
       <dt>Typical murder rate</dt><dd>${k.typical.homicide} per 100,000 (all places: ${K.overall.homicide})</dd>
       <dt>Typical road deaths</dt><dd>${k.typical.road} per 100,000 (all places: ${K.overall.road})</dd>
+      <dt>Political stability</dt><dd>${signed(k.stability)} <span class="note">(context; not used to form the group)</span></dd>
       <dt>Where</dt><dd>${reg}</dd>
       <dt>Average level</dt><dd>Canada ${k.levels.canada.toFixed(1)} · US ${k.levels.us.toFixed(1)} · UK ${k.levels.uk.toFixed(1)}</dd>
       <dt>vs. middling</dt><dd>${vs}</dd></dl>
       <p class="ex"><span class="note">Examples:</span> ${ex}</p></div>`;
   }).join("");
-  $("kinds-takeaway").textContent = `All three governments warn far more about armed-conflict places than middling ones (Canada and the US by about ${byKey["Armed conflict + high perceived"].vs_middling.canada[0].toFixed(1)} levels, the UK by ${byKey["Armed conflict + high perceived"].vs_middling.uk[0].toFixed(1)}). Places dangerous mainly for road crashes or murder get roughly middling warnings: at most a third of a level more, and within what chance could produce. Calm places get about half a level less.`;
+  $("kinds-takeaway").textContent = `All three governments warn far more about armed-conflict places than middling ones (Canada and the US by about ${byKey["Armed conflict + high perceived"].vs_middling.canada[0].toFixed(1)} levels, the UK by ${byKey["Armed conflict + high perceived"].vs_middling.uk[0].toFixed(1)}). Places dangerous mainly for road crashes or murder get roughly middling warnings: at most a third of a level more, and within what chance could produce. Calm places get about half a level less. Political stability, which the warnings follow most closely, helps explain why: violent-crime places are on average a little more stable than middling ones (World Bank score ${signed(byKey["Violent crime + high perceived"].stability)} against ${signed(byKey["Middling"].stability)}), while armed-conflict places are by far the least stable (${signed(byKey["Armed conflict + high perceived"].stability)}).`;
   $("arch-table").innerHTML = `<thead><tr><th>Kind of danger</th><th class="num">Places</th><th class="num">Canada average level</th><th class="num">US</th><th class="num">UK</th></tr></thead><tbody>` +
     K.kinds.map((k) => `<tr><td>${esc(k.name)}</td><td class="num">${k.n}</td>${ISSUERS.map(([i]) => `<td class="num">${k.levels[i].toFixed(2)}</td>`).join("")}</tr>`).join("") + "</tbody>";
   function drawKinds() {
     const p = P();
     const ks = K.kinds;
-    plot("ch-kinds-heat", { data: [{ type: "heatmap", x: DIMS.map(([, n]) => n), y: ks.map((k) => k.name),
-        z: ks.map((k) => DIMS.map(([d]) => k.z[d])), zmin: -2.5, zmax: 2.5,
+    const HX = [...DIMS.map(([, n]) => n), "Political instability*"];
+    plot("ch-kinds-heat", { data: [{ type: "heatmap", x: HX, y: ks.map((k) => k.name),
+        z: ks.map((k) => [...DIMS.map(([d]) => k.z[d]), k.instability_z]), zmin: -2.5, zmax: 2.5,
         colorscale: [[0, p.less], [0.5, p.mid], [1, p.more]], showscale: false, xgap: 2, ygap: 2,
-        text: ks.map((k) => DIMS.map(([d]) => signed(k.z[d]))), texttemplate: "%{text}", textfont: { color: p.text, size: 13 },
-        customdata: ks.map((k) => DIMS.map(([d]) => rawOf(k, d))),
+        text: ks.map((k) => [...DIMS.map(([d]) => signed(k.z[d])), signed(k.instability_z)]), texttemplate: "%{text}", textfont: { color: p.text, size: 13 },
+        customdata: ks.map((k) => [...DIMS.map(([d]) => rawOf(k, d)), `World Bank stability score ${signed(k.stability)} (context only, not used to form the groups)`]),
         hovertemplate: "<b>%{y}</b> · %{x}<br>%{text} SD from typical<br>%{customdata}<extra></extra>" }],
       layout: layout({ yaxis: Object.assign(layout().yaxis, { autorange: "reversed", tickfont: { color: p.text, size: 12 }, showgrid: false }),
         xaxis: Object.assign(layout().xaxis, { side: "top", showgrid: false, tickfont: { color: p.text, size: 12 } }), margin: { l: 10, r: 10, t: 30, b: 10 } }) });

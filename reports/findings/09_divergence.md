@@ -264,3 +264,33 @@ per-issuer analyses moves nothing:
 The common set stays the analysis sample. These places get full site profiles (kind of
 danger assigned with `clustering.assign()`, percentiles against the common set, estimated
 gaps) but enter no statistic.
+
+## Addendum: recency of the conflict measure (`09_recency_check.csv`)
+
+The conflict feature is the 2021-2025 mean (UCDP GED 26.1, the latest annual release;
+2026 is not covered). `interpret.recency_check()` reruns the Phase 9 labels with 2024-2025
+deaths only.
+
+Deaths on own territory by year:
+
+| Place | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|
+| Russia | 2 | 67 | 204 | 10,590 | 4,433 |
+| Iran | 82 | 251 | 43 | 223 | 1,268 |
+
+- **Russia.** Harm residual: Canada 1.75 -> 1.17, US 1.33 -> 0.65, UK 1.44 -> 1.25 (the
+  UK flag stays).
+- **Iran.** Canada 1.98 -> 1.81, US 1.83 -> 1.55 (the US flag drops to in line). Iran
+  stays well above harm for all three and in line with stability.
+- **Labels.** 13 of 627 issuer-place labels change, in both directions; flags go from 32
+  to 37.
+  - Newly above harm: Afghanistan (all three; fighting fell after 2021), Iraq and Israel
+    (Canada), Azerbaijan (US).
+  - No longer below harm: Ethiopia (Canada, US; the Tigray war ended in 2022).
+  - Newly below harm: Sudan and the Dominican Republic (UK).
+- **Overall.** The mean absolute residual change is 0.05. The Middle East mean residual
+  rises slightly: Canada 0.67 -> 0.73, US 0.74 -> 0.82, UK 0.32 -> 0.36.
+- **Decision.** The 5-year window stays the main measure, because conflict deaths are
+  spiky. Profiles add a caveat where 2024-2025 deaths are at least 1.5x the window mean
+  ("recent escalation", for over-warned places) or at most half of it ("conflict has
+  eased", for under-warned places).

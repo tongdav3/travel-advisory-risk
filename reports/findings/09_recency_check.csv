@@ -1,0 +1,628 @@
+issuer,iso3,name,actual,resid_harm,resid_harm_recent,label,label_recent
+canada,ABW,Aruba,0.0,-0.196,-0.206,in line,in line
+canada,AFG,Afghanistan,3.0,0.319,1.804,in line,"above harm, in line with stability"
+canada,AGO,Angola,1.0,-0.121,-0.155,in line,in line
+canada,AIA,Anguilla,0.0,-0.129,-0.126,insufficient evidence,insufficient evidence
+canada,ALB,Albania,0.0,-0.611,-0.624,in line,in line
+canada,AND,Andorra,0.0,-0.464,-0.458,in line,in line
+canada,ARE,United Arab Emirates,1.0,0.52,0.511,in line,in line
+canada,ARG,Argentina,0.0,-0.868,-0.861,in line,in line
+canada,ARM,Armenia,0.0,-1.268,-0.844,below the full model only,below the full model only
+canada,ATA,Antarctica,1.0,0.985,0.985,insufficient evidence,insufficient evidence
+canada,ATG,Antigua and Barbuda,0.0,-0.137,-0.126,in line,in line
+canada,AUS,Australia,0.0,-0.468,-0.488,in line,in line
+canada,AUT,Austria,0.0,-0.445,-0.451,in line,in line
+canada,AZE,Azerbaijan,1.0,0.145,0.553,in line,in line
+canada,BDI,Burundi,2.0,1.052,1.04,in line,in line
+canada,BEL,Belgium,1.0,0.507,0.5,in line,in line
+canada,BEN,Benin,1.0,-0.285,-0.517,in line,in line
+canada,BES,Bonaire,0.0,-0.16,-0.16,insufficient evidence,insufficient evidence
+canada,BFA,Burkina Faso,3.0,0.223,0.124,in line,in line
+canada,BGD,Bangladesh,1.0,0.226,0.188,in line,in line
+canada,BGR,Bulgaria,0.0,-0.562,-0.571,in line,in line
+canada,BHR,Bahrain,2.0,1.636,1.624,above harm and stability,above harm and stability
+canada,BHS,"Bahamas, The",1.0,0.471,0.516,in line,in line
+canada,BIH,Bosnia and Herzegovina,1.0,0.344,0.331,in line,in line
+canada,BLR,Belarus,3.0,2.438,2.435,above harm and stability,above harm and stability
+canada,BLZ,Belize,1.0,0.097,0.111,in line,in line
+canada,BMU,Bermuda,0.0,-0.239,-0.238,in line,in line
+canada,BOL,Bolivia,1.0,0.069,0.064,in line,in line
+canada,BRA,Brazil,1.0,-0.114,-0.01,in line,in line
+canada,BRB,Barbados,0.0,-0.549,-0.542,in line,in line
+canada,BRN,Brunei Darussalam,0.0,-0.467,-0.476,in line,in line
+canada,BTN,Bhutan,0.0,-0.415,-0.425,in line,in line
+canada,BWA,Botswana,1.0,-0.088,-0.097,in line,in line
+canada,CAF,Central African Republic,3.0,0.526,0.724,in line,in line
+canada,CHE,Switzerland,0.0,-0.359,-0.364,in line,in line
+canada,CHL,Chile,1.0,0.24,0.261,in line,in line
+canada,CHN,China,1.0,0.273,0.254,in line,in line
+canada,CIV,Cote d'Ivoire,1.0,-0.049,-0.054,in line,in line
+canada,CMR,Cameroon,1.0,-0.93,-0.841,in line,in line
+canada,COD,"Congo, Dem. Rep.",3.0,0.323,0.193,in line,in line
+canada,COG,"Congo, Rep.",1.0,-0.373,-0.377,in line,in line
+canada,COL,Colombia,1.0,-0.204,-0.397,in line,in line
+canada,COM,Comoros,1.0,-0.114,-0.122,in line,in line
+canada,CPV,Cabo Verde,1.0,0.376,0.37,in line,in line
+canada,CRI,Costa Rica,1.0,-0.05,-0.359,in line,in line
+canada,CUB,Cuba,2.0,1.484,1.489,above harm and stability,above harm and stability
+canada,CUW,Curacao,0.0,-0.234,-0.229,insufficient evidence,insufficient evidence
+canada,CYM,Cayman Islands,0.0,-0.475,-0.475,in line,in line
+canada,CYP,Cyprus,0.0,-0.474,-0.485,in line,in line
+canada,CZE,Czechia,0.0,-0.415,-0.426,in line,in line
+canada,DEU,Germany,1.0,0.602,0.59,in line,in line
+canada,DJI,Djibouti,1.0,0.431,0.458,in line,in line
+canada,DMA,Dominica,0.0,-0.295,-0.284,in line,in line
+canada,DNK,Denmark,1.0,0.637,0.631,in line,in line
+canada,DOM,Dominican Republic,1.0,-1.675,-1.695,"below harm, in line with stability","below harm, in line with stability"
+canada,DZA,Algeria,1.0,0.127,0.11,in line,in line
+canada,ECU,Ecuador,1.0,-0.561,-0.67,in line,in line
+canada,EGY,"Egypt, Arab Rep.",1.0,0.421,0.434,in line,in line
+canada,ERI,Eritrea,2.0,1.082,1.086,in line,in line
+canada,ESP,Spain,1.0,0.578,0.57,in line,in line
+canada,EST,Estonia,0.0,-0.409,-0.409,in line,in line
+canada,ETH,Ethiopia,2.0,-0.974,-0.265,below harm and stability,in line
+canada,FIN,Finland,0.0,-0.382,-0.386,in line,in line
+canada,FJI,Fiji,0.0,-0.704,-0.734,in line,in line
+canada,FRA,France,1.0,0.573,0.573,in line,in line
+canada,FSM,"Micronesia, Fed. Sts.",0.0,-0.161,-0.166,in line,in line
+canada,GAB,Gabon,1.0,-0.089,-0.072,in line,in line
+canada,GEO,Georgia,0.0,-0.612,-0.615,in line,in line
+canada,GHA,Ghana,1.0,-0.019,-0.109,in line,in line
+canada,GIN,Guinea,1.0,-0.274,-0.3,in line,in line
+canada,GLP,Guadeloupe,0.0,-0.144,-0.143,insufficient evidence,insufficient evidence
+canada,GMB,"Gambia, The",1.0,-0.252,-0.279,in line,in line
+canada,GNB,Guinea-Bissau,1.0,0.341,0.315,in line,in line
+canada,GNQ,Equatorial Guinea,1.0,0.367,0.37,in line,in line
+canada,GRC,Greece,0.0,-0.604,-0.611,in line,in line
+canada,GRD,Grenada,0.0,-0.202,-0.199,in line,in line
+canada,GTM,Guatemala,1.0,0.004,-0.02,in line,in line
+canada,GUF,French Guiana,0.0,-0.176,-0.176,insufficient evidence,insufficient evidence
+canada,GUY,Guyana,1.0,0.012,0.021,in line,in line
+canada,HKG,"Hong Kong SAR, China",1.0,0.684,0.663,in line,in line
+canada,HND,Honduras,1.0,0.064,0.175,in line,in line
+canada,HRV,Croatia,0.0,-0.472,-0.482,in line,in line
+canada,HTI,Haiti,3.0,0.733,0.307,in line,in line
+canada,HUN,Hungary,0.0,-0.481,-0.488,in line,in line
+canada,IDN,Indonesia,1.0,0.408,0.39,in line,in line
+canada,IND,India,1.0,0.289,0.275,in line,in line
+canada,IRL,Ireland,0.0,-0.453,-0.454,in line,in line
+canada,IRN,"Iran, Islamic Rep.",3.0,1.984,1.814,"above harm, in line with stability","above harm, in line with stability"
+canada,IRQ,Iraq,3.0,1.584,1.796,in line,"above harm, in line with stability"
+canada,ISL,Iceland,0.0,-0.332,-0.331,in line,in line
+canada,ISR,Israel,2.0,0.959,1.365,in line,"above harm, in line with stability"
+canada,ITA,Italy,1.0,0.543,0.542,in line,in line
+canada,JAM,Jamaica,1.0,0.077,-0.105,in line,in line
+canada,JOR,Jordan,1.0,0.29,0.267,in line,in line
+canada,JPN,Japan,0.0,-0.384,-0.395,in line,in line
+canada,KAZ,Kazakhstan,0.0,-0.664,-0.674,in line,in line
+canada,KEN,Kenya,1.0,-0.243,-0.237,in line,in line
+canada,KGZ,Kyrgyz Republic,1.0,0.234,0.354,in line,in line
+canada,KHM,Cambodia,1.0,-0.012,-0.141,in line,in line
+canada,KIR,Kiribati,0.0,-0.185,-0.177,in line,in line
+canada,KNA,St. Kitts and Nevis,0.0,-0.254,-0.245,in line,in line
+canada,KOR,"Korea, Rep.",0.0,-0.506,-0.514,in line,in line
+canada,KWT,Kuwait,2.0,1.345,1.331,above harm and stability,above harm and stability
+canada,LAO,Lao PDR,1.0,0.118,0.117,in line,in line
+canada,LBN,Lebanon,3.0,0.465,0.081,in line,in line
+canada,LBR,Liberia,1.0,-0.813,-0.858,in line,in line
+canada,LBY,Libya,3.0,2.041,2.064,"above harm, in line with stability","above harm, in line with stability"
+canada,LCA,St. Lucia,0.0,-0.583,-0.557,in line,in line
+canada,LIE,Liechtenstein,0.0,-0.215,-0.216,in line,in line
+canada,LKA,Sri Lanka,1.0,0.187,0.18,in line,in line
+canada,LSO,Lesotho,1.0,-0.305,-0.326,in line,in line
+canada,LTU,Lithuania,0.0,-0.487,-0.487,in line,in line
+canada,LUX,Luxembourg,0.0,-0.421,-0.42,in line,in line
+canada,LVA,Latvia,0.0,-0.52,-0.525,in line,in line
+canada,MAC,"Macao SAR, China",1.0,0.688,0.673,in line,in line
+canada,MAR,Morocco,1.0,0.23,0.211,in line,in line
+canada,MDA,Moldova,1.0,0.5,0.496,in line,in line
+canada,MDG,Madagascar,1.0,-0.243,-0.261,in line,in line
+canada,MDV,Maldives,1.0,0.596,0.599,in line,in line
+canada,MEX,Mexico,1.0,-1.253,-1.217,in line,in line
+canada,MHL,Marshall Islands,0.0,-0.251,-0.243,in line,in line
+canada,MKD,North Macedonia,0.0,-0.524,-0.53,in line,in line
+canada,MLI,Mali,3.0,0.532,0.538,in line,in line
+canada,MLT,Malta,0.0,-0.437,-0.442,in line,in line
+canada,MMR,Myanmar,3.0,1.011,0.86,in line,in line
+canada,MNE,Montenegro,0.0,-0.495,-0.504,in line,in line
+canada,MNG,Mongolia,0.0,-0.882,-0.882,in line,in line
+canada,MOZ,Mozambique,1.0,-1.145,-1.061,in line,in line
+canada,MRT,Mauritania,2.0,0.957,0.945,in line,in line
+canada,MSR,Montserrat,0.0,-0.152,-0.152,insufficient evidence,insufficient evidence
+canada,MTQ,Martinique,0.0,-0.154,-0.155,insufficient evidence,insufficient evidence
+canada,MUS,Mauritius,0.0,-0.644,-0.649,in line,in line
+canada,MWI,Malawi,1.0,-0.424,-0.421,in line,in line
+canada,MYS,Malaysia,0.0,-0.89,-0.918,in line,in line
+canada,NAM,Namibia,1.0,-0.345,-0.335,in line,in line
+canada,NCL,New Caledonia,1.0,0.803,0.806,insufficient evidence,insufficient evidence
+canada,NER,Niger,3.0,0.902,0.672,in line,in line
+canada,NGA,Nigeria,2.0,0.562,0.51,in line,in line
+canada,NIC,Nicaragua,1.0,0.22,0.226,in line,in line
+canada,NLD,Netherlands,1.0,0.605,0.598,in line,in line
+canada,NOR,Norway,0.0,-0.337,-0.339,in line,in line
+canada,NPL,Nepal,1.0,0.267,0.257,in line,in line
+canada,NRU,Naoero,0.0,-0.248,-0.245,insufficient evidence,insufficient evidence
+canada,NZL,New Zealand,0.0,-0.606,-0.61,in line,in line
+canada,OMN,Oman,2.0,1.511,1.493,above harm and stability,above harm and stability
+canada,PAK,Pakistan,1.0,0.13,-0.025,in line,in line
+canada,PAN,Panama,0.0,-0.677,-0.659,in line,in line
+canada,PER,Peru,1.0,0.291,0.277,in line,in line
+canada,PHL,Philippines,1.0,0.283,0.292,in line,in line
+canada,PLW,Palau,0.0,-0.166,-0.161,in line,in line
+canada,PNG,Papua New Guinea,2.0,1.019,0.979,above the full model only,above the full model only
+canada,POL,Poland,0.0,-0.548,-0.562,in line,in line
+canada,PRK,"Korea, Dem. People's Rep.",3.0,2.086,2.079,above harm and stability,above harm and stability
+canada,PRT,Portugal,0.0,-0.489,-0.497,in line,in line
+canada,PRY,Paraguay,1.0,0.069,0.078,in line,in line
+canada,PSE,West Bank and Gaza,2.0,-0.994,-1.0,below harm and stability,below harm and stability
+canada,PYF,French Polynesia,0.0,-0.262,-0.258,insufficient evidence,insufficient evidence
+canada,QAT,Qatar,1.0,0.583,0.532,in line,in line
+canada,ROU,Romania,0.0,-0.57,-0.579,in line,in line
+canada,RUS,Russian Federation,3.0,1.748,1.173,in line,in line
+canada,RWA,Rwanda,0.0,-1.098,-1.098,in line,in line
+canada,SAU,Saudi Arabia,2.0,1.0,0.942,above the full model only,above the full model only
+canada,SDN,Sudan,3.0,0.058,0.009,in line,in line
+canada,SEN,Senegal,1.0,0.071,0.037,in line,in line
+canada,SGP,Singapore,0.0,-0.354,-0.36,in line,in line
+canada,SLB,Solomon Islands,0.0,-0.46,-0.452,in line,in line
+canada,SLE,Sierra Leone,1.0,-0.444,-0.455,in line,in line
+canada,SLV,El Salvador,1.0,0.051,0.186,in line,in line
+canada,SOM,"Somalia, Fed. Rep.",3.0,0.183,0.157,in line,in line
+canada,SRB,Serbia,0.0,-0.486,-0.498,in line,in line
+canada,SSD,South Sudan,3.0,1.09,0.895,in line,in line
+canada,STP,Sao Tome and Principe,0.0,-0.74,-0.741,in line,in line
+canada,SUR,Suriname,0.0,-0.361,-0.363,in line,in line
+canada,SVK,Slovak Republic,0.0,-0.44,-0.444,in line,in line
+canada,SVN,Slovenia,0.0,-0.438,-0.445,in line,in line
+canada,SWE,Sweden,1.0,0.592,0.588,in line,in line
+canada,SWZ,Eswatini,1.0,-0.757,-0.356,in line,in line
+canada,SXM,Sint Maarten (Dutch part),0.0,-0.274,-0.272,insufficient evidence,insufficient evidence
+canada,SYC,Seychelles,0.0,-0.26,-0.259,in line,in line
+canada,SYR,Syrian Arab Republic,3.0,0.787,0.534,in line,in line
+canada,TCA,Turks and Caicos Islands,1.0,0.876,0.894,insufficient evidence,insufficient evidence
+canada,TCD,Chad,2.0,0.045,0.122,in line,in line
+canada,TGO,Togo,1.0,-0.552,-0.646,in line,in line
+canada,THA,Thailand,1.0,-0.223,-0.254,in line,in line
+canada,TJK,Tajikistan,1.0,0.341,0.407,in line,in line
+canada,TKM,Turkmenistan,1.0,0.714,0.696,in line,in line
+canada,TLS,Timor-Leste,1.0,0.765,0.767,in line,in line
+canada,TON,Tonga,0.0,-0.818,-0.858,in line,in line
+canada,TTO,Trinidad and Tobago,1.0,0.412,0.424,in line,in line
+canada,TUN,Tunisia,1.0,0.213,0.246,in line,in line
+canada,TUR,Turkiye,1.0,0.466,0.494,in line,in line
+canada,TUV,Tuvalu,0.0,-0.24,-0.237,insufficient evidence,insufficient evidence
+canada,TWN,Taiwan,0.0,-0.293,-0.277,insufficient evidence,insufficient evidence
+canada,TZA,Tanzania,1.0,-0.233,-0.48,in line,in line
+canada,UGA,Uganda,2.0,0.809,0.831,in line,in line
+canada,UKR,Ukraine,3.0,0.041,0.015,in line,in line
+canada,URY,Uruguay,0.0,-0.735,-0.72,in line,in line
+canada,UZB,Uzbekistan,0.0,-0.567,-0.574,in line,in line
+canada,VCT,St. Vincent and the Grenadines,0.0,-0.232,-0.216,in line,in line
+canada,VEN,"Venezuela, RB",3.0,1.566,1.561,in line,in line
+canada,VGB,British Virgin Islands,0.0,-0.278,-0.277,insufficient evidence,insufficient evidence
+canada,VNM,Viet Nam,0.0,-1.238,-1.221,in line,in line
+canada,VUT,Vanuatu,0.0,-0.365,-0.385,in line,in line
+canada,WSM,Samoa,0.0,-0.323,-0.321,in line,in line
+canada,XKX,Kosovo,0.0,-0.454,-0.464,in line,in line
+canada,YEM,"Yemen, Rep.",3.0,0.19,0.674,in line,in line
+canada,ZAF,South Africa,1.0,-0.06,-0.036,in line,in line
+canada,ZMB,Zambia,0.0,-0.889,-0.891,in line,in line
+canada,ZWE,Zimbabwe,1.0,-0.556,-0.553,in line,in line
+uk,ABW,Aruba,0.0,-0.009,-0.009,in line,in line
+uk,AFG,Afghanistan,2.0,0.746,1.617,in line,"above harm, in line with stability"
+uk,AGO,Angola,1.0,0.587,0.555,in line,in line
+uk,AIA,Anguilla,0.0,-0.005,-0.005,insufficient evidence,insufficient evidence
+uk,ALB,Albania,0.0,-0.229,-0.24,in line,in line
+uk,AND,Andorra,0.0,-0.226,-0.244,in line,in line
+uk,ARE,United Arab Emirates,0.0,-0.192,-0.203,in line,in line
+uk,ARG,Argentina,0.0,-0.297,-0.299,in line,in line
+uk,ARM,Armenia,1.0,0.438,0.646,in line,in line
+uk,ATA,Antarctica,0.0,-0.006,-0.006,insufficient evidence,insufficient evidence
+uk,ATG,Antigua and Barbuda,0.0,-0.065,-0.065,in line,in line
+uk,AUS,Australia,0.0,-0.167,-0.171,in line,in line
+uk,AUT,Austria,0.0,-0.159,-0.165,in line,in line
+uk,AZE,Azerbaijan,1.0,0.658,0.817,in line,in line
+uk,BDI,Burundi,1.0,0.687,0.679,in line,in line
+uk,BEL,Belgium,0.0,-0.164,-0.166,in line,in line
+uk,BEN,Benin,1.0,0.461,0.355,in line,in line
+uk,BES,Bonaire,0.0,-0.005,-0.005,insufficient evidence,insufficient evidence
+uk,BFA,Burkina Faso,2.0,0.607,0.622,in line,in line
+uk,BGD,Bangladesh,1.0,0.719,0.692,in line,in line
+uk,BGR,Bulgaria,0.0,-0.2,-0.206,in line,in line
+uk,BHR,Bahrain,0.0,-0.161,-0.169,in line,in line
+uk,BHS,"Bahamas, The",0.0,-0.279,-0.284,in line,in line
+uk,BIH,Bosnia and Herzegovina,0.0,-0.24,-0.249,in line,in line
+uk,BLR,Belarus,2.0,1.82,1.815,above harm and stability,above harm and stability
+uk,BLZ,Belize,0.0,-0.46,-0.481,in line,in line
+uk,BMU,Bermuda,0.0,-0.011,-0.011,in line,in line
+uk,BOL,Bolivia,1.0,0.666,0.649,in line,in line
+uk,BRA,Brazil,1.0,0.445,0.5,in line,in line
+uk,BRB,Barbados,0.0,-0.238,-0.247,in line,in line
+uk,BRN,Brunei Darussalam,0.0,-0.185,-0.194,in line,in line
+uk,BTN,Bhutan,0.0,-0.109,-0.113,in line,in line
+uk,BWA,Botswana,0.0,-0.502,-0.529,in line,in line
+uk,CAF,Central African Republic,1.0,-0.234,-0.096,in line,in line
+uk,CHE,Switzerland,0.0,-0.169,-0.176,in line,in line
+uk,CHL,Chile,0.0,-0.294,-0.296,in line,in line
+uk,CHN,China,0.0,-0.26,-0.28,in line,in line
+uk,CIV,Cote d'Ivoire,1.0,0.474,0.444,in line,in line
+uk,CMR,Cameroon,1.0,0.185,0.265,in line,in line
+uk,COD,"Congo, Dem. Rep.",1.0,-0.315,-0.365,in line,in line
+uk,COG,"Congo, Rep.",1.0,0.423,0.4,in line,in line
+uk,COL,Colombia,1.0,0.488,0.428,in line,in line
+uk,COM,Comoros,0.0,-0.572,-0.604,in line,in line
+uk,CPV,Cabo Verde,0.0,-0.195,-0.203,in line,in line
+uk,CRI,Costa Rica,0.0,-0.505,-0.671,in line,in line
+uk,CUB,Cuba,2.0,1.81,1.8,above harm and stability,above harm and stability
+uk,CUW,Curacao,0.0,-0.015,-0.016,insufficient evidence,insufficient evidence
+uk,CYM,Cayman Islands,0.0,-0.034,-0.035,in line,in line
+uk,CYP,Cyprus,0.0,-0.166,-0.172,in line,in line
+uk,CZE,Czechia,0.0,-0.182,-0.191,in line,in line
+uk,DEU,Germany,0.0,-0.165,-0.169,in line,in line
+uk,DJI,Djibouti,1.0,0.826,0.819,in line,in line
+uk,DMA,Dominica,0.0,-0.087,-0.093,in line,in line
+uk,DNK,Denmark,0.0,-0.188,-0.197,in line,in line
+uk,DOM,Dominican Republic,0.0,-1.195,-1.287,in line,"below harm, in line with stability"
+uk,DZA,Algeria,1.0,0.664,0.655,in line,in line
+uk,ECU,Ecuador,1.0,0.257,0.232,in line,in line
+uk,EGY,"Egypt, Arab Rep.",1.0,0.769,0.773,in line,in line
+uk,ERI,Eritrea,1.0,0.608,0.588,in line,in line
+uk,ESP,Spain,0.0,-0.153,-0.161,in line,in line
+uk,EST,Estonia,0.0,-0.203,-0.212,in line,in line
+uk,ETH,Ethiopia,1.0,-0.847,-0.146,in line,in line
+uk,FIN,Finland,0.0,-0.151,-0.158,in line,in line
+uk,FJI,Fiji,0.0,-0.246,-0.252,in line,in line
+uk,FRA,France,0.0,-0.189,-0.192,in line,in line
+uk,FSM,"Micronesia, Fed. Sts.",0.0,-0.038,-0.038,in line,in line
+uk,GAB,Gabon,0.0,-0.535,-0.566,in line,in line
+uk,GEO,Georgia,1.0,0.761,0.748,in line,in line
+uk,GHA,Ghana,1.0,0.609,0.565,in line,in line
+uk,GIN,Guinea,0.0,-0.628,-0.669,in line,in line
+uk,GLP,Guadeloupe,0.0,-0.005,-0.005,insufficient evidence,insufficient evidence
+uk,GMB,"Gambia, The",0.0,-0.672,-0.705,in line,in line
+uk,GNB,Guinea-Bissau,0.0,-0.188,-0.204,in line,in line
+uk,GNQ,Equatorial Guinea,0.0,-0.305,-0.327,in line,in line
+uk,GRC,Greece,0.0,-0.2,-0.205,in line,in line
+uk,GRD,Grenada,0.0,-0.091,-0.094,in line,in line
+uk,GTM,Guatemala,1.0,0.531,0.489,in line,in line
+uk,GUF,French Guiana,0.0,-0.005,-0.005,insufficient evidence,insufficient evidence
+uk,GUY,Guyana,0.0,-0.413,-0.432,in line,in line
+uk,HKG,"Hong Kong SAR, China",0.0,-0.024,-0.025,in line,in line
+uk,HND,Honduras,0.0,-0.442,-0.404,in line,in line
+uk,HRV,Croatia,0.0,-0.191,-0.201,in line,in line
+uk,HTI,Haiti,2.0,0.981,0.842,in line,in line
+uk,HUN,Hungary,0.0,-0.201,-0.21,in line,in line
+uk,IDN,Indonesia,0.0,-0.224,-0.236,in line,in line
+uk,IND,India,1.0,0.717,0.703,in line,in line
+uk,IRL,Ireland,0.0,-0.168,-0.169,in line,in line
+uk,IRN,"Iran, Islamic Rep.",2.0,1.553,1.47,"above harm, in line with stability","above harm, in line with stability"
+uk,IRQ,Iraq,1.0,0.331,0.439,in line,in line
+uk,ISL,Iceland,0.0,-0.148,-0.155,in line,in line
+uk,ISR,Israel,1.0,0.517,0.756,in line,in line
+uk,ITA,Italy,0.0,-0.181,-0.188,in line,in line
+uk,JAM,Jamaica,0.0,-0.533,-0.642,in line,in line
+uk,JOR,Jordan,1.0,0.745,0.724,in line,in line
+uk,JPN,Japan,0.0,-0.157,-0.168,in line,in line
+uk,KAZ,Kazakhstan,0.0,-0.247,-0.257,in line,in line
+uk,KEN,Kenya,1.0,0.489,0.488,in line,in line
+uk,KGZ,Kyrgyz Republic,0.0,-0.299,-0.247,in line,in line
+uk,KHM,Cambodia,1.0,0.5,0.404,in line,in line
+uk,KIR,Kiribati,0.0,-0.095,-0.094,in line,in line
+uk,KNA,St. Kitts and Nevis,0.0,-0.017,-0.017,in line,in line
+uk,KOR,"Korea, Rep.",0.0,-0.189,-0.198,in line,in line
+uk,KWT,Kuwait,0.0,-0.271,-0.285,in line,in line
+uk,LAO,Lao PDR,1.0,0.586,0.557,in line,in line
+uk,LBN,Lebanon,1.0,-0.296,-0.549,in line,in line
+uk,LBR,Liberia,0.0,-0.843,-0.893,in line,in line
+uk,LBY,Libya,1.0,0.523,0.514,in line,in line
+uk,LCA,St. Lucia,0.0,-0.284,-0.298,in line,in line
+uk,LIE,Liechtenstein,0.0,-0.01,-0.01,in line,in line
+uk,LKA,Sri Lanka,0.0,-0.336,-0.354,in line,in line
+uk,LSO,Lesotho,0.0,-0.653,-0.689,in line,in line
+uk,LTU,Lithuania,0.0,-0.213,-0.221,in line,in line
+uk,LUX,Luxembourg,0.0,-0.157,-0.164,in line,in line
+uk,LVA,Latvia,0.0,-0.211,-0.221,in line,in line
+uk,MAC,"Macao SAR, China",0.0,-0.028,-0.03,in line,in line
+uk,MAR,Morocco,0.0,-0.31,-0.323,in line,in line
+uk,MDA,Moldova,1.0,0.814,0.808,in line,in line
+uk,MDG,Madagascar,0.0,-0.617,-0.647,in line,in line
+uk,MDV,Maldives,0.0,-0.142,-0.139,in line,in line
+uk,MEX,Mexico,1.0,-0.1,-0.009,in line,in line
+uk,MHL,Marshall Islands,0.0,-0.106,-0.107,in line,in line
+uk,MKD,North Macedonia,0.0,-0.183,-0.186,in line,in line
+uk,MLI,Mali,2.0,0.63,0.618,in line,in line
+uk,MLT,Malta,0.0,-0.162,-0.169,in line,in line
+uk,MMR,Myanmar,1.0,0.168,0.195,in line,in line
+uk,MNE,Montenegro,0.0,-0.202,-0.21,in line,in line
+uk,MNG,Mongolia,0.0,-0.373,-0.397,in line,in line
+uk,MOZ,Mozambique,1.0,-0.014,0.05,in line,in line
+uk,MRT,Mauritania,1.0,0.652,0.635,in line,in line
+uk,MSR,Montserrat,0.0,-0.004,-0.004,insufficient evidence,insufficient evidence
+uk,MTQ,Martinique,0.0,-0.005,-0.005,insufficient evidence,insufficient evidence
+uk,MUS,Mauritius,0.0,-0.237,-0.249,in line,in line
+uk,MWI,Malawi,0.0,-0.684,-0.722,in line,in line
+uk,MYS,Malaysia,1.0,0.677,0.663,in line,in line
+uk,NAM,Namibia,0.0,-0.623,-0.648,in line,in line
+uk,NCL,New Caledonia,0.0,-0.016,-0.017,insufficient evidence,insufficient evidence
+uk,NER,Niger,2.0,0.992,0.933,in line,in line
+uk,NGA,Nigeria,1.0,0.299,0.299,in line,in line
+uk,NIC,Nicaragua,0.0,-0.322,-0.341,in line,in line
+uk,NLD,Netherlands,0.0,-0.151,-0.158,in line,in line
+uk,NOR,Norway,0.0,-0.163,-0.17,in line,in line
+uk,NPL,Nepal,0.0,-0.29,-0.305,in line,in line
+uk,NRU,Naoero,0.0,-0.017,-0.017,insufficient evidence,insufficient evidence
+uk,NZL,New Zealand,0.0,-0.211,-0.216,in line,in line
+uk,OMN,Oman,0.0,-0.234,-0.251,in line,in line
+uk,PAK,Pakistan,1.0,0.612,0.535,in line,in line
+uk,PAN,Panama,0.0,-0.322,-0.334,in line,in line
+uk,PER,Peru,1.0,0.722,0.717,in line,in line
+uk,PHL,Philippines,1.0,0.71,0.711,in line,in line
+uk,PLW,Palau,0.0,-0.071,-0.07,in line,in line
+uk,PNG,Papua New Guinea,1.0,0.551,0.555,in line,in line
+uk,POL,Poland,0.0,-0.204,-0.212,in line,in line
+uk,PRK,"Korea, Dem. People's Rep.",2.0,1.546,1.504,above harm and stability,above harm and stability
+uk,PRT,Portugal,0.0,-0.197,-0.206,in line,in line
+uk,PRY,Paraguay,0.0,-0.39,-0.413,in line,in line
+uk,PSE,West Bank and Gaza,1.0,-0.913,-0.921,"below harm, in line with stability","below harm, in line with stability"
+uk,PYF,French Polynesia,0.0,-0.014,-0.014,insufficient evidence,insufficient evidence
+uk,QAT,Qatar,0.0,-0.192,-0.22,in line,in line
+uk,ROU,Romania,0.0,-0.226,-0.236,in line,in line
+uk,RUS,Russian Federation,2.0,1.442,1.253,above harm and stability,above harm and stability
+uk,RWA,Rwanda,1.0,0.494,0.453,in line,in line
+uk,SAU,Saudi Arabia,1.0,0.557,0.517,in line,in line
+uk,SDN,Sudan,1.0,-0.822,-0.909,in line,below harm and stability
+uk,SEN,Senegal,0.0,-0.307,-0.32,in line,in line
+uk,SGP,Singapore,0.0,-0.146,-0.156,in line,in line
+uk,SLB,Solomon Islands,0.0,-0.207,-0.216,in line,in line
+uk,SLE,Sierra Leone,0.0,-0.573,-0.597,in line,in line
+uk,SLV,El Salvador,0.0,-0.446,-0.394,in line,in line
+uk,SOM,"Somalia, Fed. Rep.",1.0,-0.517,-0.5,in line,in line
+uk,SRB,Serbia,0.0,-0.195,-0.2,in line,in line
+uk,SSD,South Sudan,2.0,1.116,1.112,in line,in line
+uk,STP,Sao Tome and Principe,0.0,-0.295,-0.31,in line,in line
+uk,SUR,Suriname,0.0,-0.109,-0.114,in line,in line
+uk,SVK,Slovak Republic,0.0,-0.179,-0.188,in line,in line
+uk,SVN,Slovenia,0.0,-0.179,-0.187,in line,in line
+uk,SWE,Sweden,0.0,-0.159,-0.163,in line,in line
+uk,SWZ,Eswatini,0.0,-0.788,-0.644,in line,in line
+uk,SXM,Sint Maarten (Dutch part),0.0,-0.014,-0.013,insufficient evidence,insufficient evidence
+uk,SYC,Seychelles,0.0,-0.094,-0.095,in line,in line
+uk,SYR,Syrian Arab Republic,2.0,0.82,0.764,in line,in line
+uk,TCA,Turks and Caicos Islands,0.0,-0.015,-0.015,insufficient evidence,insufficient evidence
+uk,TCD,Chad,1.0,0.072,0.113,in line,in line
+uk,TGO,Togo,1.0,0.234,0.173,in line,in line
+uk,THA,Thailand,1.0,0.33,0.266,in line,in line
+uk,TJK,Tajikistan,0.0,-0.37,-0.343,in line,in line
+uk,TKM,Turkmenistan,0.0,-0.086,-0.09,in line,in line
+uk,TLS,Timor-Leste,0.0,-0.091,-0.093,in line,in line
+uk,TON,Tonga,0.0,-0.2,-0.212,in line,in line
+uk,TTO,Trinidad and Tobago,0.0,-0.368,-0.373,in line,in line
+uk,TUN,Tunisia,1.0,0.689,0.686,in line,in line
+uk,TUR,Turkiye,1.0,0.801,0.804,in line,in line
+uk,TUV,Tuvalu,0.0,-0.014,-0.015,insufficient evidence,insufficient evidence
+uk,TWN,Taiwan,0.0,-0.024,-0.027,insufficient evidence,insufficient evidence
+uk,TZA,Tanzania,1.0,0.457,0.336,in line,in line
+uk,UGA,Uganda,0.0,-0.524,-0.547,in line,in line
+uk,UKR,Ukraine,1.0,-0.912,-0.903,"below harm, in line with stability","below harm, in line with stability"
+uk,URY,Uruguay,0.0,-0.3,-0.318,in line,in line
+uk,UZB,Uzbekistan,0.0,-0.276,-0.293,in line,in line
+uk,VCT,St. Vincent and the Grenadines,0.0,-0.125,-0.125,in line,in line
+uk,VEN,"Venezuela, RB",1.0,0.389,0.36,in line,in line
+uk,VGB,British Virgin Islands,0.0,-0.016,-0.016,insufficient evidence,insufficient evidence
+uk,VNM,Viet Nam,0.0,-0.691,-0.737,in line,in line
+uk,VUT,Vanuatu,0.0,-0.061,-0.062,in line,in line
+uk,WSM,Samoa,0.0,-0.102,-0.105,in line,in line
+uk,XKX,Kosovo,0.0,-0.031,-0.032,in line,in line
+uk,YEM,"Yemen, Rep.",2.0,0.68,1.115,in line,in line
+uk,ZAF,South Africa,0.0,-0.541,-0.551,in line,in line
+uk,ZMB,Zambia,0.0,-0.323,-0.333,in line,in line
+uk,ZWE,Zimbabwe,0.0,-0.649,-0.698,in line,in line
+us,ABW,Aruba,0.0,-0.25,-0.274,in line,in line
+us,AFG,Afghanistan,3.0,0.179,1.732,in line,"above harm, in line with stability"
+us,AGO,Angola,1.0,-0.093,-0.127,in line,in line
+us,AIA,Anguilla,0.0,-0.079,-0.08,insufficient evidence,insufficient evidence
+us,ALB,Albania,1.0,0.309,0.303,in line,in line
+us,AND,Andorra,0.0,-0.666,-0.655,in line,in line
+us,ARE,United Arab Emirates,2.0,1.434,1.433,above harm and stability,above harm and stability
+us,ARG,Argentina,0.0,-0.869,-0.881,in line,in line
+us,ARM,Armenia,1.0,-0.525,0.113,in line,in line
+us,ATA,Antarctica,1.0,0.987,0.987,insufficient evidence,insufficient evidence
+us,ATG,Antigua and Barbuda,0.0,-0.226,-0.213,in line,in line
+us,AUS,Australia,0.0,-0.52,-0.523,in line,in line
+us,AUT,Austria,0.0,-0.522,-0.533,in line,in line
+us,AZE,Azerbaijan,2.0,0.854,1.397,in line,"above harm, in line with stability"
+us,BDI,Burundi,2.0,0.884,0.87,in line,in line
+us,BEL,Belgium,1.0,0.44,0.418,in line,in line
+us,BEN,Benin,1.0,-0.253,-0.542,in line,in line
+us,BES,Bonaire,0.0,-0.168,-0.168,insufficient evidence,insufficient evidence
+us,BFA,Burkina Faso,3.0,0.132,0.052,in line,in line
+us,BGD,Bangladesh,1.0,0.187,0.116,in line,in line
+us,BGR,Bulgaria,0.0,-0.638,-0.655,in line,in line
+us,BHR,Bahrain,2.0,1.526,1.509,"above harm, in line with stability","above harm, in line with stability"
+us,BHS,"Bahamas, The",1.0,0.296,0.334,in line,in line
+us,BIH,Bosnia and Herzegovina,1.0,0.284,0.27,in line,in line
+us,BLR,Belarus,3.0,2.394,2.391,above harm and stability,above harm and stability
+us,BLZ,Belize,1.0,-0.162,-0.111,in line,in line
+us,BMU,Bermuda,0.0,-0.255,-0.267,in line,in line
+us,BOL,Bolivia,1.0,0.046,0.042,in line,in line
+us,BRA,Brazil,1.0,-0.467,-0.309,in line,in line
+us,BRB,Barbados,0.0,-0.704,-0.683,in line,in line
+us,BRN,Brunei Darussalam,0.0,-0.575,-0.599,in line,in line
+us,BTN,Bhutan,0.0,-0.42,-0.444,in line,in line
+us,BWA,Botswana,1.0,-0.155,-0.146,in line,in line
+us,CAF,Central African Republic,3.0,0.301,0.285,in line,in line
+us,CHE,Switzerland,0.0,-0.463,-0.48,in line,in line
+us,CHL,Chile,1.0,0.128,0.14,in line,in line
+us,CHN,China,1.0,0.219,0.183,in line,in line
+us,CIV,Cote d'Ivoire,1.0,-0.088,-0.068,in line,in line
+us,CMR,Cameroon,1.0,-1.239,-1.096,below the full model only,below the full model only
+us,COD,"Congo, Dem. Rep.",3.0,0.312,0.157,in line,in line
+us,COG,"Congo, Rep.",1.0,-0.253,-0.235,in line,in line
+us,COL,Colombia,2.0,0.373,0.107,in line,in line
+us,COM,Comoros,1.0,-0.166,-0.137,in line,in line
+us,CPV,Cabo Verde,0.0,-0.708,-0.722,in line,in line
+us,CRI,Costa Rica,1.0,-0.321,-0.852,in line,in line
+us,CUB,Cuba,1.0,0.338,0.338,in line,in line
+us,CUW,Curacao,0.0,-0.325,-0.32,insufficient evidence,insufficient evidence
+us,CYM,Cayman Islands,0.0,-0.68,-0.678,in line,in line
+us,CYP,Cyprus,0.0,-0.545,-0.554,in line,in line
+us,CZE,Czechia,0.0,-0.536,-0.551,in line,in line
+us,DEU,Germany,1.0,0.484,0.479,in line,in line
+us,DJI,Djibouti,1.0,0.398,0.447,in line,in line
+us,DMA,Dominica,0.0,-0.429,-0.395,in line,in line
+us,DNK,Denmark,1.0,0.497,0.496,in line,in line
+us,DOM,Dominican Republic,1.0,-1.426,-1.475,in line,in line
+us,DZA,Algeria,1.0,0.116,0.088,in line,in line
+us,ECU,Ecuador,1.0,-0.987,-1.141,in line,in line
+us,EGY,"Egypt, Arab Rep.",1.0,0.309,0.341,in line,in line
+us,ERI,Eritrea,1.0,0.08,0.097,in line,in line
+us,ESP,Spain,1.0,0.492,0.479,in line,in line
+us,EST,Estonia,0.0,-0.57,-0.58,in line,in line
+us,ETH,Ethiopia,2.0,-0.997,-0.616,below harm and stability,in line
+us,FIN,Finland,0.0,-0.511,-0.524,in line,in line
+us,FJI,Fiji,0.0,-0.747,-0.774,in line,in line
+us,FRA,France,1.0,0.454,0.448,in line,in line
+us,FSM,"Micronesia, Fed. Sts.",0.0,-0.169,-0.182,in line,in line
+us,GAB,Gabon,1.0,-0.06,-0.051,in line,in line
+us,GEO,Georgia,0.0,-0.727,-0.732,in line,in line
+us,GHA,Ghana,1.0,-0.093,-0.212,in line,in line
+us,GIN,Guinea,1.0,-0.225,-0.207,in line,in line
+us,GLP,Guadeloupe,0.0,-0.121,-0.12,insufficient evidence,insufficient evidence
+us,GMB,"Gambia, The",1.0,-0.237,-0.241,in line,in line
+us,GNB,Guinea-Bissau,2.0,1.448,1.402,"above harm, in line with stability","above harm, in line with stability"
+us,GNQ,Equatorial Guinea,1.0,0.372,0.381,in line,in line
+us,GRC,Greece,0.0,-0.609,-0.623,in line,in line
+us,GRD,Grenada,1.0,0.671,0.689,in line,in line
+us,GTM,Guatemala,2.0,0.776,0.724,in line,in line
+us,GUF,French Guiana,0.0,-0.107,-0.107,insufficient evidence,insufficient evidence
+us,GUY,Guyana,2.0,0.955,0.984,in line,in line
+us,HKG,"Hong Kong SAR, China",1.0,0.535,0.506,in line,in line
+us,HND,Honduras,2.0,0.835,0.988,in line,in line
+us,HRV,Croatia,0.0,-0.564,-0.581,in line,in line
+us,HTI,Haiti,3.0,0.28,0.067,in line,in line
+us,HUN,Hungary,0.0,-0.56,-0.577,in line,in line
+us,IDN,Indonesia,1.0,0.371,0.331,in line,in line
+us,IND,India,1.0,0.169,0.16,in line,in line
+us,IRL,Ireland,0.0,-0.495,-0.505,in line,in line
+us,IRN,"Iran, Islamic Rep.",3.0,1.829,1.546,"above harm, in line with stability",in line
+us,IRQ,Iraq,3.0,1.091,1.355,in line,in line
+us,ISL,Iceland,0.0,-0.471,-0.473,in line,in line
+us,ISR,Israel,2.0,0.536,1.149,in line,in line
+us,ITA,Italy,1.0,0.498,0.496,in line,in line
+us,JAM,Jamaica,1.0,-0.263,-0.582,in line,in line
+us,JOR,Jordan,2.0,1.241,1.213,in line,in line
+us,JPN,Japan,0.0,-0.498,-0.517,in line,in line
+us,KAZ,Kazakhstan,0.0,-0.734,-0.737,in line,in line
+us,KEN,Kenya,2.0,0.681,0.687,in line,in line
+us,KGZ,Kyrgyz Republic,0.0,-0.894,-0.731,in line,in line
+us,KHM,Cambodia,1.0,-0.024,-0.223,in line,in line
+us,KIR,Kiribati,0.0,-0.27,-0.249,in line,in line
+us,KNA,St. Kitts and Nevis,0.0,-0.476,-0.447,in line,in line
+us,KOR,"Korea, Rep.",0.0,-0.576,-0.594,in line,in line
+us,KWT,Kuwait,2.0,1.33,1.295,above harm and stability,above the full model only
+us,LAO,Lao PDR,1.0,0.111,0.134,in line,in line
+us,LBN,Lebanon,3.0,0.148,0.013,in line,in line
+us,LBR,Liberia,1.0,-0.573,-0.575,in line,in line
+us,LBY,Libya,3.0,2.001,2.068,"above harm, in line with stability","above harm, in line with stability"
+us,LCA,St. Lucia,1.0,0.159,0.176,in line,in line
+us,LIE,Liechtenstein,0.0,-0.322,-0.337,in line,in line
+us,LKA,Sri Lanka,1.0,0.076,0.066,in line,in line
+us,LSO,Lesotho,1.0,-0.315,-0.296,in line,in line
+us,LTU,Lithuania,0.0,-0.64,-0.642,in line,in line
+us,LUX,Luxembourg,0.0,-0.538,-0.548,in line,in line
+us,LVA,Latvia,0.0,-0.652,-0.661,in line,in line
+us,MAC,"Macao SAR, China",2.0,1.624,1.604,above harm and stability,above harm and stability
+us,MAR,Morocco,1.0,0.192,0.167,in line,in line
+us,MDA,Moldova,1.0,0.37,0.371,in line,in line
+us,MDG,Madagascar,1.0,-0.183,-0.182,in line,in line
+us,MDV,Maldives,1.0,0.554,0.544,in line,in line
+us,MEX,Mexico,1.0,-1.705,-1.714,"below harm, in line with stability","below harm, in line with stability"
+us,MHL,Marshall Islands,0.0,-0.316,-0.299,in line,in line
+us,MKD,North Macedonia,0.0,-0.561,-0.556,in line,in line
+us,MLI,Mali,3.0,0.262,0.192,in line,in line
+us,MLT,Malta,0.0,-0.512,-0.526,in line,in line
+us,MMR,Myanmar,3.0,0.711,0.542,in line,in line
+us,MNE,Montenegro,0.0,-0.59,-0.606,in line,in line
+us,MNG,Mongolia,0.0,-1.012,-1.018,in line,in line
+us,MOZ,Mozambique,1.0,-1.304,-1.158,in line,in line
+us,MRT,Mauritania,2.0,1.006,0.979,in line,in line
+us,MSR,Montserrat,0.0,-0.129,-0.13,insufficient evidence,insufficient evidence
+us,MTQ,Martinique,0.0,-0.102,-0.102,insufficient evidence,insufficient evidence
+us,MUS,Mauritius,1.0,0.265,0.25,in line,in line
+us,MWI,Malawi,1.0,-0.293,-0.29,in line,in line
+us,MYS,Malaysia,0.0,-0.939,-0.971,in line,in line
+us,NAM,Namibia,1.0,-0.385,-0.384,in line,in line
+us,NCL,New Caledonia,1.0,0.778,0.783,insufficient evidence,insufficient evidence
+us,NER,Niger,3.0,0.618,0.421,in line,in line
+us,NGA,Nigeria,2.0,0.28,0.169,in line,in line
+us,NIC,Nicaragua,2.0,1.087,1.097,in line,in line
+us,NLD,Netherlands,1.0,0.515,0.506,in line,in line
+us,NOR,Norway,0.0,-0.455,-0.473,in line,in line
+us,NPL,Nepal,1.0,0.206,0.192,in line,in line
+us,NRU,Naoero,0.0,-0.318,-0.311,insufficient evidence,insufficient evidence
+us,NZL,New Zealand,0.0,-0.665,-0.669,in line,in line
+us,OMN,Oman,2.0,1.417,1.394,above harm and stability,above harm and stability
+us,PAK,Pakistan,2.0,0.924,0.673,in line,in line
+us,PAN,Panama,1.0,0.095,0.123,in line,in line
+us,PER,Peru,1.0,0.152,0.195,in line,in line
+us,PHL,Philippines,1.0,0.112,0.125,in line,in line
+us,PLW,Palau,0.0,-0.289,-0.293,in line,in line
+us,PNG,Papua New Guinea,2.0,0.883,0.857,in line,in line
+us,POL,Poland,0.0,-0.622,-0.631,in line,in line
+us,PRK,"Korea, Dem. People's Rep.",3.0,2.06,2.087,above harm and stability,above harm and stability
+us,PRT,Portugal,0.0,-0.57,-0.583,in line,in line
+us,PRY,Paraguay,0.0,-1.034,-1.013,in line,in line
+us,PSE,West Bank and Gaza,3.0,0.001,0.0,in line,in line
+us,PYF,French Polynesia,0.0,-0.325,-0.321,insufficient evidence,insufficient evidence
+us,QAT,Qatar,2.0,1.405,1.334,above harm and stability,above harm and stability
+us,ROU,Romania,0.0,-0.647,-0.669,in line,in line
+us,RUS,Russian Federation,3.0,1.325,0.648,in line,in line
+us,RWA,Rwanda,2.0,0.879,0.868,in line,in line
+us,SAU,Saudi Arabia,2.0,0.843,0.81,in line,in line
+us,SDN,Sudan,3.0,0.031,0.003,in line,in line
+us,SEN,Senegal,0.0,-0.953,-0.996,in line,in line
+us,SGP,Singapore,0.0,-0.431,-0.457,in line,in line
+us,SLB,Solomon Islands,1.0,0.556,0.567,in line,in line
+us,SLE,Sierra Leone,1.0,-0.218,-0.264,in line,in line
+us,SLV,El Salvador,0.0,-1.241,-1.046,in line,in line
+us,SOM,"Somalia, Fed. Rep.",3.0,0.09,0.047,in line,in line
+us,SRB,Serbia,1.0,0.402,0.386,in line,in line
+us,SSD,South Sudan,3.0,0.703,0.487,in line,in line
+us,STP,Sao Tome and Principe,1.0,0.332,0.346,in line,in line
+us,SUR,Suriname,0.0,-0.387,-0.385,in line,in line
+us,SVK,Slovak Republic,0.0,-0.569,-0.579,in line,in line
+us,SVN,Slovenia,0.0,-0.513,-0.525,in line,in line
+us,SWE,Sweden,1.0,0.514,0.508,in line,in line
+us,SWZ,Eswatini,1.0,-0.905,-0.377,in line,in line
+us,SXM,Sint Maarten (Dutch part),0.0,-0.273,-0.265,insufficient evidence,insufficient evidence
+us,SYC,Seychelles,0.0,-0.363,-0.361,in line,in line
+us,SYR,Syrian Arab Republic,3.0,0.352,0.13,in line,in line
+us,TCA,Turks and Caicos Islands,1.0,0.707,0.732,insufficient evidence,insufficient evidence
+us,TCD,Chad,3.0,1.069,1.17,in line,in line
+us,TGO,Togo,1.0,-0.625,-0.746,in line,in line
+us,THA,Thailand,0.0,-1.45,-1.46,below the full model only,below the full model only
+us,TJK,Tajikistan,1.0,0.138,0.245,in line,in line
+us,TKM,Turkmenistan,0.0,-0.317,-0.345,in line,in line
+us,TLS,Timor-Leste,1.0,0.674,0.664,in line,in line
+us,TON,Tonga,0.0,-0.752,-0.801,in line,in line
+us,TTO,Trinidad and Tobago,2.0,1.26,1.325,above the full model only,above harm and stability
+us,TUN,Tunisia,1.0,0.099,0.133,in line,in line
+us,TUR,Turkiye,1.0,0.313,0.352,in line,in line
+us,TUV,Tuvalu,0.0,-0.282,-0.276,insufficient evidence,insufficient evidence
+us,TWN,Taiwan,0.0,-0.369,-0.362,insufficient evidence,insufficient evidence
+us,TZA,Tanzania,1.0,-0.449,-0.777,in line,in line
+us,UGA,Uganda,3.0,1.772,1.799,"above harm, in line with stability","above harm, in line with stability"
+us,UKR,Ukraine,3.0,0.001,0.0,in line,in line
+us,URY,Uruguay,1.0,0.124,0.137,in line,in line
+us,UZB,Uzbekistan,0.0,-0.659,-0.668,in line,in line
+us,VCT,St. Vincent and the Grenadines,0.0,-0.469,-0.453,in line,in line
+us,VEN,"Venezuela, RB",2.0,0.371,0.408,in line,in line
+us,VGB,British Virgin Islands,0.0,-0.298,-0.295,insufficient evidence,insufficient evidence
+us,VNM,Viet Nam,0.0,-1.364,-1.333,in line,in line
+us,VUT,Vanuatu,0.0,-0.314,-0.342,in line,in line
+us,WSM,Samoa,0.0,-0.376,-0.382,in line,in line
+us,XKX,Kosovo,1.0,0.536,0.523,in line,in line
+us,YEM,"Yemen, Rep.",3.0,0.09,0.499,in line,in line
+us,ZAF,South Africa,1.0,-0.239,-0.202,in line,in line
+us,ZMB,Zambia,0.0,-0.974,-0.979,in line,in line
+us,ZWE,Zimbabwe,1.0,-0.491,-0.513,in line,in line

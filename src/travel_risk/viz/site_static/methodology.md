@@ -200,6 +200,12 @@ measured harm supports, by 0.3-0.7 of a level.
 - The Dominican Republic's flag depends entirely on one extreme road-death estimate, so it
   is not counted.
 
+**Recent conflict.** War deaths are averaged over 2021-2025 because they swing from year to
+year, but an average dilutes a recent escalation. Re-running this phase with 2024-2025
+alone shrinks Russia's gap (for the US, from 1.3 to 0.6 levels) and changes 13 of 627
+results in both directions. The regional findings hold (see *What this analysis cannot
+tell you*).
+
 **Places rated by only one or two governments** (Canada, the US and the UK themselves,
 Greenland, Puerto Rico, Monaco...) are shown on the globe with the ratings they have. The
 ten with enough data get full profiles: their gaps are *estimated* with the same models,
@@ -340,8 +346,20 @@ and busy, tourist-friendly places with high crime warned less?
 - **Shared judgment.** The political-stability score that best predicts warnings is
   itself an expert judgment, so part of the match may be experts and governments reading
   the same news.
-- **Timing.** Warnings are a November 2026 snapshot; most measures cover several earlier
-  years. Recent events reach the warnings first.
+- **Timing.** Warnings are a November 2026 snapshot, but the measures lag:
+  - war deaths run to the end of 2025, averaged over 2021-2025;
+  - murder rates are mostly from 2023, some much older (Iran's is from 2014);
+  - road deaths are mostly 2019 estimates.
+
+  Recent wars therefore reach the warnings before the data, and anything in 2026 is not in
+  the data at all. A check using only 2024-2025 war deaths changes the result for 13 of
+  627 government-place pairs, in both directions:
+  - Russia's over-warning shrinks;
+  - Afghanistan, where fighting largely stopped after 2021, becomes over-warned;
+  - Ethiopia, after the Tigray war ended, is no longer under-warned.
+
+  The overall findings do not change, and the Middle East over-warning gets slightly
+  larger. Profiles flag places where the conflict has recently escalated or eased.
 - **Who the US deaths are.** The US records include residents and dual nationals, who live
   more like locals than tourists.
 

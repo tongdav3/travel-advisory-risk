@@ -47,6 +47,8 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
     div = _divergence() if div is None else div
     pop = _population()
     med = train.load()[["ind_homicide", "ind_road_deaths"]].median()   # typical among the common set
+    from travel_risk.models.interpret import recent_conflict
+    recent = recent_conflict()                                    # 2024-2025 only
     tag = lambda iso, t: bool(a.at[iso, f"us_tag_{t}"]) if pd.notna(a.at[iso, f"us_tag_{t}"]) else False
     out = {}
     for iso, g in div.groupby("iso3"):
@@ -65,6 +67,13 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
         conflict, onesided = r["ind_conflict_total"], r["ind_conflict_onesided"]
 
         if over:
+            rc = recent.get(iso, np.nan)
+            if pd.notna(conflict) and pd.notna(rc) and rc >= 0.5 and rc >= 1.5 * conflict:
+                outside.append(f"<b>Recent escalation.</b> War and political-violence deaths here "
+                               f"averaged {rc:.1f} per 100,000 a year in 2024-2025, against {conflict:.1f} "
+                               "over 2021-2025, the period this analysis uses. Fighting in 2026 is not "
+                               "yet in the data (it runs to the end of 2025). Part of the extra warning "
+                               "may reflect this.")
             if tag(iso, "wrongful_detention"):
                 outside.append("<b>Wrongful detention.</b> The US State Department warns that "
                                "foreigners risk arbitrary or wrongful detention here. No death "
@@ -140,6 +149,12 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
                 outside.append("<b>The UK scale.</b> The UK warns against all or most travel to "
                                "parts of the country, but its whole-country level counts any "
                                "regional warning as 1.")
+            rc = recent.get(iso, np.nan)
+            if pd.notna(conflict) and pd.notna(rc) and conflict >= 0.5 and rc <= 0.5 * conflict:
+                outside.append(f"<b>Conflict has eased.</b> War and political-violence deaths fell to "
+                               f"{rc:.1f} per 100,000 a year in 2024-2025, from an average of {conflict:.1f} "
+                               "over 2021-2025. The measured danger used here leans on earlier "
+                               "fighting, so part of this gap may be the data lagging, not the warning.")
             if pd.isna(r["ind_homicide"]):
                 outside.append("<b>Missing murder rate.</b> No recent figure is available, so the "
                                "expected level rests on road deaths, conflict deaths and perceived "
@@ -426,6 +441,7 @@ def kinds() -> dict:
     con = con[con["sample"] == "all"]
     pop = _population()
     j = a.join(ar["archetype"]).join(X.add_prefix("z_"))
+    mu, sd = (-a["ind_political_stability"]).mean(), a["ind_political_stability"].std()
     out = []
     for name in _KIND_ORDER:
         m = j[j["archetype"] == name]
@@ -444,7 +460,8 @@ def kinds() -> dict:
             "examples": [[i, vd.display_name(a.at[i, "name"])] for i in ex],
             "levels": {k: round(float(prof.at[name, c]), 2) for k, c in
                        [("canada", "ca_level"), ("us", "us_level"), ("uk", "uk_level")]},
-            "stability": round(float(prof.at[name, "political_stability"]), 2),
+            "stability": round(float(m["ind_political_stability"].mean()), 2),
+            "instability_z": round(float(((-m["ind_political_stability"] - mu) / sd).mean()), 2),
             "vs_middling": diff,
         })
     overall = {"homicide": round(float(a["ind_homicide"].median()), 1),

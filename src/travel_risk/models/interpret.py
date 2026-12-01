@@ -36,11 +36,11 @@ def shap_importance(model, X: pd.DataFrame) -> pd.Series:
     return pd.Series(np.abs(sv).mean(axis=(0, 1)), index=X.columns).sort_values(ascending=False)
 
 
-def residuals(model: str = "logit") -> pd.DataFrame:
+def residuals(model: str = "logit", a: pd.DataFrame | None = None) -> pd.DataFrame:
     """Out-of-fold expected level per issuer, lens and place (unweighted model), with the
     residual (actual - expected) and the two tail probabilities P(Y >= actual), P(Y <=
     actual). model='xgboost' runs the same with XGBoost as a model-dependence check."""
-    a = t.load()
+    a = t.load() if a is None else a
     rows = []
     for issuer in t.MCFG["targets"]:
         y = t.target(a, issuer)
@@ -405,3 +405,30 @@ def outside_sensitivity() -> pd.DataFrame:
             rec["mena_resid"] = round(float(resid[mena].mean()), 2)
             rows.append(rec)
     return pd.DataFrame(rows)
+
+
+def recent_conflict(years: tuple[int, int] = (2024, 2025)) -> pd.Series:
+    """Conflict deaths per 100k averaged over `years` only (the Phase 2 feature averages
+    the whole configured window), for a recency check."""
+    from travel_risk.data.ingest import read_tidy
+    y0, y1 = years
+    pop = (read_tidy("indicator_population").dropna(subset=["iso3", "value"])
+           .sort_values("year").groupby("iso3")["value"].last())
+    ev = read_tidy("indicator_conflict").dropna(subset=["iso3"])
+    ev = ev[ev["year"].between(y0, y1)]
+    d = ev.groupby("iso3")["deaths"].sum().reindex(pop.index).fillna(0) / (y1 - y0 + 1)
+    return (d / pop * 1e5).rename("ind_conflict_total")
+
+
+def recency_check(years: tuple[int, int] = (2024, 2025)) -> pd.DataFrame:
+    """Phase 9 labels with conflict deaths from the latest years only, against the
+    standard labels: one row per issuer and place whose label changes."""
+    a = t.load().copy()
+    rc = recent_conflict(years).reindex(a.index)
+    a["ind_conflict_total"] = rc
+    a["ind_conflict_total_log"] = np.log1p(rc)
+    new = divergence(residuals(a=a), save=False)
+    old = pd.read_csv(DIVERGENCE, keep_default_na=False, na_values=[""])
+    m = old.merge(new, on=["issuer", "iso3"], suffixes=("", "_recent"))
+    cols = ["issuer", "iso3", "name", "actual", "resid_harm", "resid_harm_recent", "label", "label_recent"]
+    return m[cols]
