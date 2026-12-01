@@ -1,0 +1,16 @@
+issuer,category,n,rho,p
+canada,road,100,-0.115,0.2532
+canada,violence,100,0.228,0.0226
+canada,terrorism_conflict,100,0.704,0.0
+canada,drowning,100,0.417,0.0
+canada,disaster,100,0.204,0.0416
+uk,road,100,0.194,0.0536
+uk,violence,100,0.153,0.1273
+uk,terrorism_conflict,100,0.659,0.0
+uk,drowning,100,0.307,0.0019
+uk,disaster,100,0.263,0.0083
+us,road,79,-0.124,0.2761
+us,violence,79,-0.02,0.8617
+us,terrorism_conflict,79,0.642,0.0
+us,drowning,79,0.126,0.2697
+us,disaster,79,-0.084,0.4606

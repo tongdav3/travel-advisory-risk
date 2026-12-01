@@ -1,0 +1,10 @@
+A vs B,issuer,places,deaths: A > B,"of those, text: B > A",deaths: B > A,"of those, text: A > B"
+road vs terrorism_conflict,canada,100,91,32,9,2
+road vs terrorism_conflict,uk,100,91,36,9,1
+road vs terrorism_conflict,us,79,71,43,8,0
+road vs violence,canada,100,79,63,21,3
+road vs violence,uk,100,79,40,21,1
+road vs violence,us,79,60,38,19,0
+violence vs terrorism_conflict,canada,100,77,12,23,11
+violence vs terrorism_conflict,uk,100,77,25,23,6
+violence vs terrorism_conflict,us,79,58,28,21,4

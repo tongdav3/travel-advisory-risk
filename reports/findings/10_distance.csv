@@ -1,0 +1,280 @@
+issuer,iso3,tv_distance,most_overweighted,overweight,most_underweighted,underweight,name
+canada,ABW,0.571,disaster,0.429,drowning,-0.514,Aruba
+canada,AFG,0.312,road,0.137,terrorism_conflict,-0.312,Afghanistan
+canada,ARE,0.595,disaster,0.278,road,-0.548,United Arab Emirates
+canada,ARG,0.764,violence,0.582,road,-0.459,Argentina
+canada,AUS,0.759,disaster,0.596,road,-0.583,Australia
+canada,AUT,0.533,violence,0.333,road,-0.533,Austria
+canada,BES,0.733,disaster,0.5,drowning,-0.733,Bonaire
+canada,BGD,0.497,terrorism_conflict,0.201,drowning,-0.27,Bangladesh
+canada,BGR,0.492,disaster,0.262,road,-0.278,Bulgaria
+canada,BHS,0.639,violence,0.283,drowning,-0.639,"Bahamas, The"
+canada,BLZ,0.36,terrorism_conflict,0.2,drowning,-0.305,Belize
+canada,BMU,0.6,violence,0.4,road,-0.415,Bermuda
+canada,BOL,0.443,disaster,0.207,road,-0.438,Bolivia
+canada,BRA,0.462,violence,0.246,road,-0.276,Brazil
+canada,BRB,0.595,disaster,0.31,drowning,-0.579,Barbados
+canada,CHL,0.567,disaster,0.35,road,-0.392,Chile
+canada,CHN,0.713,disaster,0.387,road,-0.567,China
+canada,CMR,0.481,terrorism_conflict,0.407,road,-0.278,Cameroon
+canada,COL,0.304,disaster,0.189,violence,-0.216,Colombia
+canada,CRI,0.58,violence,0.341,drowning,-0.453,Costa Rica
+canada,CUB,0.602,violence,0.356,road,-0.602,Cuba
+canada,CYM,0.633,violence,0.411,drowning,-0.611,Cayman Islands
+canada,CZE,0.6,violence,0.2,road,-0.6,Czechia
+canada,DEU,0.779,disaster,0.455,road,-0.779,Germany
+canada,DOM,0.189,disaster,0.179,road,-0.176,Dominican Republic
+canada,ECU,0.554,disaster,0.228,road,-0.38,Ecuador
+canada,EGY,0.373,terrorism_conflict,0.168,road,-0.198,"Egypt, Arab Rep."
+canada,ESP,0.603,violence,0.256,road,-0.489,Spain
+canada,ETH,0.591,terrorism_conflict,0.477,road,-0.432,Ethiopia
+canada,FJI,0.641,disaster,0.263,drowning,-0.641,Fiji
+canada,FRA,0.638,violence,0.256,road,-0.494,France
+canada,FSM,0.5,disaster,0.375,drowning,-0.386,"Micronesia, Fed. Sts."
+canada,GBR,0.675,violence,0.255,road,-0.675,
+canada,GEO,0.444,terrorism_conflict,0.333,road,-0.414,Georgia
+canada,GHA,0.517,violence,0.22,road,-0.341,Ghana
+canada,GRC,0.623,disaster,0.417,road,-0.37,Greece
+canada,GTM,0.333,disaster,0.217,violence,-0.183,Guatemala
+canada,GUY,0.133,disaster,0.078,violence,-0.067,Guyana
+canada,HKG,0.425,disaster,0.375,drowning,-0.4,"Hong Kong SAR, China"
+canada,HND,0.375,disaster,0.25,violence,-0.154,Honduras
+canada,HRV,0.669,disaster,0.385,road,-0.423,Croatia
+canada,HTI,0.284,terrorism_conflict,0.167,disaster,-0.284,Haiti
+canada,HUN,0.833,violence,0.5,road,-0.826,Hungary
+canada,IDN,0.544,disaster,0.296,drowning,-0.446,Indonesia
+canada,IND,0.625,disaster,0.267,road,-0.576,India
+canada,IRL,0.947,violence,0.584,road,-0.895,Ireland
+canada,IRQ,0.364,violence,0.162,terrorism_conflict,-0.364,Iraq
+canada,ISR,0.359,terrorism_conflict,0.264,road,-0.161,Israel
+canada,ITA,0.651,disaster,0.424,road,-0.626,Italy
+canada,JAM,0.434,disaster,0.172,road,-0.224,Jamaica
+canada,JOR,0.57,terrorism_conflict,0.459,road,-0.42,Jordan
+canada,JPN,0.808,disaster,0.569,road,-0.484,Japan
+canada,KEN,0.319,terrorism_conflict,0.135,road,-0.319,Kenya
+canada,KHM,0.475,violence,0.258,road,-0.362,Cambodia
+canada,KOR,0.58,disaster,0.266,road,-0.349,"Korea, Rep."
+canada,KWT,0.602,violence,0.221,road,-0.602,Kuwait
+canada,LAO,0.706,violence,0.412,road,-0.445,Lao PDR
+canada,LBN,0.589,terrorism_conflict,0.452,road,-0.487,Lebanon
+canada,LBR,0.524,disaster,0.214,drowning,-0.524,Liberia
+canada,LKA,0.294,violence,0.176,disaster,-0.176,Sri Lanka
+canada,MAR,0.507,terrorism_conflict,0.261,road,-0.507,Morocco
+canada,MEX,0.438,disaster,0.207,road,-0.329,Mexico
+canada,MKD,0.616,disaster,0.444,road,-0.616,North Macedonia
+canada,MLI,0.618,terrorism_conflict,0.376,drowning,-0.455,Mali
+canada,MYS,0.425,violence,0.15,road,-0.425,Malaysia
+canada,NAM,0.611,violence,0.333,road,-0.449,Namibia
+canada,NGA,0.226,terrorism_conflict,0.161,road,-0.121,Nigeria
+canada,NIC,0.402,disaster,0.345,drowning,-0.264,Nicaragua
+canada,NLD,0.857,violence,0.524,drowning,-0.6,Netherlands
+canada,NOR,0.917,disaster,0.778,road,-0.75,Norway
+canada,NPL,0.306,violence,0.235,road,-0.224,Nepal
+canada,NZL,0.592,disaster,0.435,road,-0.592,New Zealand
+canada,PAK,0.61,terrorism_conflict,0.416,violence,-0.431,Pakistan
+canada,PAN,0.581,disaster,0.333,road,-0.29,Panama
+canada,PER,0.503,disaster,0.205,road,-0.44,Peru
+canada,PHL,0.482,terrorism_conflict,0.225,violence,-0.341,Philippines
+canada,POL,0.684,violence,0.295,road,-0.615,Poland
+canada,PRT,0.611,disaster,0.194,road,-0.611,Portugal
+canada,PSE,0.143,disaster,0.095,terrorism_conflict,-0.107,West Bank and Gaza
+canada,QAT,0.361,disaster,0.188,road,-0.288,Qatar
+canada,ROU,0.747,disaster,0.357,road,-0.747,Romania
+canada,RUS,0.475,terrorism_conflict,0.327,road,-0.411,Russian Federation
+canada,SAU,0.447,terrorism_conflict,0.219,road,-0.398,Saudi Arabia
+canada,SDN,0.622,terrorism_conflict,0.511,violence,-0.344,Sudan
+canada,SLV,0.3,disaster,0.3,drowning,-0.248,El Salvador
+canada,SYR,0.403,disaster,0.235,road,-0.403,Syrian Arab Republic
+canada,TCA,0.846,violence,0.462,drowning,-0.846,Turks and Caicos Islands
+canada,THA,0.564,terrorism_conflict,0.25,road,-0.564,Thailand
+canada,TTO,0.318,terrorism_conflict,0.182,drowning,-0.115,Trinidad and Tobago
+canada,TUR,0.365,terrorism_conflict,0.337,road,-0.21,Turkiye
+canada,TWN,0.857,disaster,0.571,road,-0.762,Taiwan
+canada,TZA,0.456,terrorism_conflict,0.205,road,-0.296,Tanzania
+canada,UGA,0.744,violence,0.333,road,-0.744,Uganda
+canada,UKR,0.244,disaster,0.1,road,-0.2,Ukraine
+canada,URY,0.389,violence,0.222,road,-0.306,Uruguay
+canada,VEN,0.224,disaster,0.13,road,-0.146,"Venezuela, RB"
+canada,VNM,0.598,disaster,0.257,road,-0.598,Viet Nam
+canada,YEM,0.515,terrorism_conflict,0.411,violence,-0.346,"Yemen, Rep."
+canada,ZAF,0.402,violence,0.168,road,-0.402,South Africa
+canada,ZMB,0.38,violence,0.217,road,-0.38,Zambia
+uk,ABW,0.8,violence,0.25,drowning,-0.8,Aruba
+uk,AFG,0.151,disaster,0.109,terrorism_conflict,-0.151,Afghanistan
+uk,ARE,0.372,terrorism_conflict,0.222,road,-0.326,United Arab Emirates
+uk,ARG,0.733,violence,0.456,road,-0.383,Argentina
+uk,AUS,0.439,disaster,0.314,road,-0.249,Australia
+uk,AUT,0.857,violence,0.429,road,-0.7,Austria
+uk,BES,0.95,terrorism_conflict,0.333,drowning,-0.9,Bonaire
+uk,BGD,0.646,terrorism_conflict,0.229,drowning,-0.333,Bangladesh
+uk,BGR,0.339,violence,0.223,road,-0.25,Bulgaria
+uk,BHS,0.569,disaster,0.267,drowning,-0.515,"Bahamas, The"
+uk,BLZ,0.509,terrorism_conflict,0.267,drowning,-0.398,Belize
+uk,BMU,0.714,violence,0.286,road,-0.473,Bermuda
+uk,BOL,0.504,disaster,0.235,road,-0.42,Bolivia
+uk,BRA,0.419,violence,0.222,road,-0.342,Brazil
+uk,BRB,0.679,disaster,0.476,drowning,-0.44,Barbados
+uk,CAN,0.624,disaster,0.466,road,-0.371,
+uk,CHL,0.685,violence,0.367,road,-0.385,Chile
+uk,CHN,0.68,disaster,0.251,road,-0.577,China
+uk,CMR,0.444,terrorism_conflict,0.407,road,-0.204,Cameroon
+uk,COL,0.573,terrorism_conflict,0.315,violence,-0.423,Colombia
+uk,CRI,0.412,disaster,0.315,drowning,-0.386,Costa Rica
+uk,CUB,0.626,violence,0.395,road,-0.448,Cuba
+uk,CYM,0.667,disaster,0.333,drowning,-0.667,Cayman Islands
+uk,CZE,0.533,violence,0.367,road,-0.533,Czechia
+uk,DEU,0.846,terrorism_conflict,0.481,road,-0.779,Germany
+uk,DOM,0.327,terrorism_conflict,0.158,drowning,-0.172,Dominican Republic
+uk,ECU,0.498,disaster,0.383,road,-0.384,Ecuador
+uk,EGY,0.354,terrorism_conflict,0.33,road,-0.339,"Egypt, Arab Rep."
+uk,ESP,0.506,disaster,0.238,road,-0.506,Spain
+uk,ETH,0.615,terrorism_conflict,0.596,road,-0.47,Ethiopia
+uk,FJI,0.544,disaster,0.308,drowning,-0.544,Fiji
+uk,FRA,0.496,disaster,0.3,road,-0.427,France
+uk,FSM,0.571,terrorism_conflict,0.286,drowning,-0.494,"Micronesia, Fed. Sts."
+uk,GEO,0.571,terrorism_conflict,0.357,road,-0.351,Georgia
+uk,GHA,0.589,terrorism_conflict,0.261,road,-0.383,Ghana
+uk,GRC,0.4,disaster,0.35,road,-0.203,Greece
+uk,GTM,0.264,disaster,0.214,drowning,-0.15,Guatemala
+uk,GUY,0.11,terrorism_conflict,0.071,violence,-0.067,Guyana
+uk,HKG,0.8,violence,0.467,road,-0.4,"Hong Kong SAR, China"
+uk,HND,0.284,disaster,0.158,drowning,-0.176,Honduras
+uk,HRV,0.633,disaster,0.333,road,-0.367,Croatia
+uk,HTI,0.239,violence,0.128,disaster,-0.195,Haiti
+uk,HUN,0.75,violence,0.75,road,-0.576,Hungary
+uk,IDN,0.668,disaster,0.31,drowning,-0.417,Indonesia
+uk,IND,0.658,terrorism_conflict,0.355,road,-0.549,India
+uk,IRL,0.947,violence,0.947,road,-0.895,Ireland
+uk,IRQ,0.161,disaster,0.125,terrorism_conflict,-0.098,Iraq
+uk,ISR,0.354,terrorism_conflict,0.321,road,-0.178,Israel
+uk,ITA,0.656,disaster,0.455,road,-0.656,Italy
+uk,JAM,0.345,terrorism_conflict,0.2,drowning,-0.169,Jamaica
+uk,JOR,0.393,terrorism_conflict,0.257,road,-0.314,Jordan
+uk,JPN,0.64,disaster,0.439,drowning,-0.391,Japan
+uk,KEN,0.469,terrorism_conflict,0.381,road,-0.398,Kenya
+uk,KHM,0.547,terrorism_conflict,0.24,road,-0.547,Cambodia
+uk,KOR,0.708,disaster,0.435,road,-0.544,"Korea, Rep."
+uk,KWT,0.481,terrorism_conflict,0.356,road,-0.453,Kuwait
+uk,LAO,0.578,violence,0.24,road,-0.322,Lao PDR
+uk,LBN,0.734,terrorism_conflict,0.671,road,-0.589,Lebanon
+uk,LBR,0.583,violence,0.25,drowning,-0.583,Liberia
+uk,LKA,0.356,violence,0.141,disaster,-0.271,Sri Lanka
+uk,MAR,0.446,disaster,0.222,road,-0.446,Morocco
+uk,MEX,0.411,terrorism_conflict,0.306,road,-0.29,Mexico
+uk,MKD,0.444,disaster,0.333,road,-0.283,North Macedonia
+uk,MLI,0.711,terrorism_conflict,0.623,drowning,-0.455,Mali
+uk,MYS,0.53,terrorism_conflict,0.333,road,-0.53,Malaysia
+uk,NAM,0.5,violence,0.5,drowning,-0.273,Namibia
+uk,NGA,0.464,terrorism_conflict,0.429,road,-0.233,Nigeria
+uk,NIC,0.359,disaster,0.294,road,-0.202,Nicaragua
+uk,NLD,0.6,terrorism_conflict,0.333,drowning,-0.6,Netherlands
+uk,NOR,0.583,disaster,0.556,road,-0.417,Norway
+uk,NPL,0.417,violence,0.25,drowning,-0.2,Nepal
+uk,NZL,0.636,disaster,0.409,road,-0.5,New Zealand
+uk,PAK,0.528,terrorism_conflict,0.435,violence,-0.374,Pakistan
+uk,PAN,0.437,terrorism_conflict,0.222,drowning,-0.302,Panama
+uk,PER,0.506,violence,0.175,road,-0.456,Peru
+uk,PHL,0.791,terrorism_conflict,0.396,violence,-0.461,Philippines
+uk,POL,0.781,terrorism_conflict,0.375,road,-0.656,Poland
+uk,PRT,0.667,disaster,0.317,road,-0.667,Portugal
+uk,PSE,0.067,drowning,0.033,terrorism_conflict,-0.05,West Bank and Gaza
+uk,QAT,0.214,terrorism_conflict,0.214,violence,-0.17,Qatar
+uk,ROU,0.568,terrorism_conflict,0.25,road,-0.568,Romania
+uk,RUS,0.677,terrorism_conflict,0.597,road,-0.442,Russian Federation
+uk,SAU,0.518,terrorism_conflict,0.451,road,-0.482,Saudi Arabia
+uk,SDN,0.547,terrorism_conflict,0.429,violence,-0.282,Sudan
+uk,SLV,0.45,disaster,0.3,drowning,-0.265,El Salvador
+uk,SYR,0.427,terrorism_conflict,0.372,road,-0.406,Syrian Arab Republic
+uk,TCA,0.769,violence,0.308,drowning,-0.769,Turks and Caicos Islands
+uk,THA,0.567,terrorism_conflict,0.326,road,-0.567,Thailand
+uk,TTO,0.382,terrorism_conflict,0.188,drowning,-0.297,Trinidad and Tobago
+uk,TUR,0.411,terrorism_conflict,0.347,road,-0.226,Turkiye
+uk,TWN,0.75,disaster,0.75,road,-0.655,Taiwan
+uk,TZA,0.504,violence,0.235,road,-0.312,Tanzania
+uk,UGA,0.786,terrorism_conflict,0.319,road,-0.786,Uganda
+uk,UKR,0.324,terrorism_conflict,0.282,road,-0.167,Ukraine
+uk,URY,0.267,disaster,0.267,road,-0.222,Uruguay
+uk,VEN,0.542,disaster,0.292,violence,-0.307,"Venezuela, RB"
+uk,VNM,0.593,violence,0.234,road,-0.535,Viet Nam
+uk,YEM,0.863,terrorism_conflict,0.813,violence,-0.469,"Yemen, Rep."
+uk,ZAF,0.389,violence,0.235,road,-0.353,South Africa
+uk,ZMB,0.471,violence,0.298,road,-0.24,Zambia
+us,ABW,1.0,violence,1.0,drowning,-0.8,Aruba
+us,AFG,0.152,disaster,0.116,terrorism_conflict,-0.107,Afghanistan
+us,ARE,1.0,terrorism_conflict,1.0,road,-0.66,United Arab Emirates
+us,ARG,0.9,violence,0.9,road,-0.55,Argentina
+us,BES,0.95,violence,0.95,drowning,-0.9,Bonaire
+us,BGD,0.812,terrorism_conflict,0.688,road,-0.438,Bangladesh
+us,BHS,0.474,disaster,0.286,drowning,-0.353,"Bahamas, The"
+us,BLZ,0.465,violence,0.44,drowning,-0.465,Belize
+us,BOL,0.857,violence,0.857,road,-0.714,Bolivia
+us,BRA,0.522,violence,0.522,road,-0.267,Brazil
+us,BRB,0.952,violence,0.952,drowning,-0.69,Barbados
+us,CAN,0.928,violence,0.928,road,-0.601,
+us,CHL,0.867,violence,0.867,road,-0.567,Chile
+us,CMR,0.714,terrorism_conflict,0.714,road,-0.5,Cameroon
+us,COL,0.849,terrorism_conflict,0.706,violence,-0.506,Colombia
+us,CRI,0.824,violence,0.824,drowning,-0.522,Costa Rica
+us,CUB,0.933,violence,0.933,road,-0.756,Cuba
+us,DEU,0.981,terrorism_conflict,0.981,road,-0.779,Germany
+us,DOM,0.646,violence,0.646,road,-0.419,Dominican Republic
+us,ECU,0.73,terrorism_conflict,0.667,road,-0.486,Ecuador
+us,EGY,0.754,terrorism_conflict,0.53,road,-0.579,"Egypt, Arab Rep."
+us,ESP,0.987,terrorism_conflict,0.987,road,-0.649,Spain
+us,ETH,0.818,terrorism_conflict,0.778,road,-0.682,Ethiopia
+us,FJI,0.926,violence,0.926,drowning,-0.852,Fiji
+us,FRA,0.846,violence,0.423,road,-0.577,France
+us,GBR,0.873,terrorism_conflict,0.635,road,-0.825,
+us,GEO,1.0,terrorism_conflict,1.0,road,-0.636,Georgia
+us,GHA,0.85,violence,0.85,road,-0.6,Ghana
+us,GTM,0.792,terrorism_conflict,0.792,violence,-0.358,Guatemala
+us,GUY,0.433,violence,0.433,road,-0.233,Guyana
+us,HKG,0.55,violence,0.3,drowning,-0.4,"Hong Kong SAR, China"
+us,HND,0.444,terrorism_conflict,0.444,road,-0.184,Honduras
+us,HTI,0.572,terrorism_conflict,0.5,disaster,-0.417,Haiti
+us,HUN,1.0,violence,1.0,road,-0.826,Hungary
+us,IDN,0.86,disaster,0.5,drowning,-0.52,Indonesia
+us,IND,0.858,terrorism_conflict,0.455,road,-0.709,India
+us,IRQ,0.236,terrorism_conflict,0.236,road,-0.118,Iraq
+us,ISR,0.621,terrorism_conflict,0.621,road,-0.328,Israel
+us,ITA,0.924,terrorism_conflict,0.667,road,-0.747,Italy
+us,JAM,0.473,violence,0.473,drowning,-0.269,Jamaica
+us,JOR,0.848,terrorism_conflict,0.848,road,-0.587,Jordan
+us,KEN,0.326,terrorism_conflict,0.314,road,-0.265,Kenya
+us,KHM,0.867,terrorism_conflict,0.5,road,-0.667,Cambodia
+us,KWT,0.943,terrorism_conflict,0.638,road,-0.914,Kuwait
+us,LAO,1.0,terrorism_conflict,0.667,road,-0.562,Lao PDR
+us,LBN,0.952,terrorism_conflict,0.952,road,-0.714,Lebanon
+us,LBR,0.667,violence,0.5,drowning,-0.667,Liberia
+us,LKA,0.765,terrorism_conflict,0.765,disaster,-0.471,Sri Lanka
+us,MAR,1.0,terrorism_conflict,1.0,road,-0.724,Morocco
+us,MEX,0.3,terrorism_conflict,0.246,drowning,-0.155,Mexico
+us,MLI,0.818,terrorism_conflict,0.742,drowning,-0.455,Mali
+us,NAM,1.0,violence,1.0,road,-0.727,Namibia
+us,NGA,0.714,terrorism_conflict,0.714,road,-0.412,Nigeria
+us,NIC,0.25,disaster,0.25,road,-0.129,Nicaragua
+us,NLD,0.857,terrorism_conflict,0.667,drowning,-0.6,Netherlands
+us,NOR,1.0,disaster,1.0,road,-0.75,Norway
+us,NPL,0.6,disaster,0.6,road,-0.4,Nepal
+us,PAK,0.7,terrorism_conflict,0.7,violence,-0.36,Pakistan
+us,PAN,0.714,violence,0.714,road,-0.357,Panama
+us,PER,0.613,terrorism_conflict,0.571,road,-0.443,Peru
+us,PHL,0.746,terrorism_conflict,0.746,road,-0.37,Philippines
+us,PSE,0.25,terrorism_conflict,0.25,road,-0.167,West Bank and Gaza
+us,QAT,1.0,terrorism_conflict,1.0,road,-0.538,Qatar
+us,RUS,0.957,terrorism_conflict,0.957,road,-0.522,Russian Federation
+us,SAU,0.785,terrorism_conflict,0.785,road,-0.615,Saudi Arabia
+us,SDN,0.733,terrorism_conflict,0.733,road,-0.5,Sudan
+us,SYR,0.462,terrorism_conflict,0.413,road,-0.462,Syrian Arab Republic
+us,TCA,1.0,violence,0.75,drowning,-1.0,Turks and Caicos Islands
+us,THA,0.993,terrorism_conflict,0.993,road,-0.678,Thailand
+us,TTO,0.541,terrorism_conflict,0.5,drowning,-0.297,Trinidad and Tobago
+us,TUR,0.956,terrorism_conflict,0.956,road,-0.4,Turkiye
+us,TWN,1.0,disaster,1.0,road,-0.905,Taiwan
+us,TZA,0.842,terrorism_conflict,0.667,road,-0.526,Tanzania
+us,UGA,0.952,violence,0.5,road,-0.952,Uganda
+us,UKR,0.615,terrorism_conflict,0.615,road,-0.333,Ukraine
+us,URY,0.722,violence,0.722,road,-0.556,Uruguay
+us,VEN,0.5,terrorism_conflict,0.4,road,-0.364,"Venezuela, RB"
+us,YEM,0.872,terrorism_conflict,0.872,violence,-0.428,"Yemen, Rep."
+us,ZAF,0.588,terrorism_conflict,0.5,road,-0.475,South Africa

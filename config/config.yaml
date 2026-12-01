@@ -135,6 +135,20 @@ divergence:
   max_missing: 2       # of the 5 risk features; more missing = 'insufficient evidence' (16 places)
   isolation_forest: {n_estimators: 1000, flag_share: 0.10}
 
+harm_mix:
+  # Phase 10: the US cause-of-death MIX vs what each advisory's text emphasizes, over the
+  # same fatal categories, both renormalized to sum to 1 (no denominator needed).
+  # category: [US death causes], [Phase 7 text labels]  (a chunk tagged with either
+  # terrorism or armed conflict counts once for terrorism_conflict)
+  categories:
+    road: [[road], [road safety]]
+    violence: [[homicide], [crime]]
+    terrorism_conflict: [[terrorism_conflict], [terrorism, armed conflict]]
+    drowning: [[drowning], [water safety]]
+    disaster: [[disaster], [natural hazard]]
+  min_deaths: 10          # deaths in these five causes; robustness at 30
+  robust_min_deaths: 30
+
 text:
   # Phase 7. Candidate models are compared on the tuning set; the winner goes in `model`.
   candidate_models: [facebook/bart-large-mnli, MoritzLaurer/deberta-v3-base-zeroshot-v2.0]
