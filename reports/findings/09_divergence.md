@@ -241,3 +241,13 @@ advisory text under-weights too. The proxies do not touch that gap.
 - Several under-rated places (Vietnam, Thailand, Ethiopia, Mozambique) lack a recent
   homicide value; their expectation rests on roads, conflict and perception.
 - Rated places only (209); 16 with insufficient evidence are not judged.
+
+
+## Addendum: places outside the common set (display only)
+
+`interpret.outside_gaps()` scores places rated by one or two issuers (not all three) with
+each rating issuer's unweighted logit, fitted on all 209 common places (harm and full
+lenses, same tail rule; places missing more than 2 risk features skipped). 16 issuer-place
+pairs qualify (e.g. the US: Canada -0.64, UK -0.27; Canada: US -0.57, UK -0.18); none is
+flagged. These estimates appear only on the site's globe and profiles. They are excluded
+from every table, leaderboard and bias test above, which stay on the common set.

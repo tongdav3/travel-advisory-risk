@@ -341,7 +341,10 @@ _UNRATED_NAMES = {
 def unrated(rated: set) -> dict:
     """Every place not compared on this site (not rated by all three governments): name,
     which governments do rate it, why it is out, and the measured figures that exist."""
+    from travel_risk.models.interpret import outside_gaps
     t = pd.read_csv(vd.PROCESSED / "country_table.csv").set_index("iso3")
+    og = outside_gaps()
+    gaps = {iso: {r.issuer: round(float(r.resid_harm), 2) for r in g.itertuples()} for iso, g in og.groupby("iso3")}
     codes = (set(t.index) | set(_UNRATED_CONTEXT)) - set(rated)
     who = {"canada": "Canada", "us": "the US", "uk": "the UK"}
     col = {"canada": "ca_level", "us": "us_level", "uk": "uk_level"}
@@ -376,5 +379,6 @@ def unrated(rated: set) -> dict:
                     "level_text": {k: (vd.LEVEL_TEXT[k][levels[k]] if levels[k] is not None else "No separate advisory")
                                    for k in col},
                     "context": _UNRATED_CONTEXT.get(iso, ""), "status": status, "figures": figs,
+                    "n_rated": len(has), "gaps": gaps.get(iso),
                     "region": (row["region"].strip() if row is not None and isinstance(row.get("region"), str) else "")}
     return out

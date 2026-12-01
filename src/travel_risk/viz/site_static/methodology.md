@@ -200,6 +200,11 @@ measured harm supports, by 0.3-0.7 of a level.
 - The Dominican Republic's flag depends entirely on one extreme road-death estimate, so it
   is not counted.
 
+**Places rated by only one or two governments** (Canada, the US and the UK themselves,
+Greenland, Puerto Rico, Monaco...) are shown on the globe with the ratings they have. Where
+the data allow, their gap is *estimated* with the same models, fitted on the 209 places
+all three rate. They are left out of every statistic, leaderboard and comparison.
+
 ### Phase 10 - What kills travelers vs. what the warnings say
 
 **How:** for each country, compared two mixes over the same five causes (road crashes,

@@ -69,6 +69,18 @@
   const REL = D.reliability.by_country;
   const U = D.unrated;                       // places outside the comparison
   const known = (code) => Boolean(C[code] || U[code]);
+  // Estimated gaps for places rated by one or two governments: shown on the globe and their
+  // profiles only, never in the leaderboards or statistics.
+  const OGAP = { canada: {}, us: {}, uk: {}, all: {} };
+  for (const [code, u] of Object.entries(U)) {
+    if (!u.gaps) continue;
+    const v = Object.entries(u.gaps);
+    v.forEach(([k, g]) => { OGAP[k][code] = [g]; });
+    OGAP.all[code] = [v.reduce((a, [, g]) => a + g, 0) / v.length];
+  }
+  const gapOf = (k, code) => GAP[k][code] || OGAP[k][code];
+  const placeOf = (code) => C[code] || U[code];
+  const ISSUER_NAME = { canada: "Canada", us: "the US", uk: "the UK" };
   const TOUR = D.tourism.by_country;
   let page = "home";
   let iso = "VNM";
@@ -100,13 +112,13 @@
 
   function globeFigure() {
     const p = P();
-    const isos = D.order.map(([c]) => c);
+    const isos = [...D.order.map(([c]) => c), ...Object.keys(U)];
     let z, scale, zmin, zmax;
     if (gMode === "gap") {
-      z = isos.map((c) => (GAP.all[c] ? Math.max(-2, Math.min(2, GAP.all[c][0])) : null));
+      z = isos.map((c) => { const g = gapOf("all", c); return g ? Math.max(-2, Math.min(2, g[0])) : null; });
       scale = [[0, p.less], [0.5, p.mid], [1, p.more]]; zmin = -2; zmax = 2;
     } else {
-      z = isos.map((c) => C[c].levels[gMode]);
+      z = isos.map((c) => placeOf(c).levels[gMode]);
       const l = p.lv;
       scale = [[0, l[0]], [0.25, l[0]], [0.25, l[1]], [0.5, l[1]], [0.5, l[2]], [0.75, l[2]], [0.75, l[3]], [1, l[3]]]; zmin = -0.5; zmax = 3.5;
     }
@@ -114,16 +126,22 @@
     const loc = isos.filter((_, i) => keep[i]);
     gLoc = loc;
     const cd = loc.map((c) => {
-      const lv = ISSUERS.map(([k]) => (C[c].levels[k] ?? "–")).join(" / ");
-      const g = GAP.all[c] ? `Gap vs. data: ${signed(GAP.all[c][0])}` : "Not enough data to judge the gap";
-      return [C[c].name, lv, g];
+      const pl = placeOf(c), g = gapOf("all", c);
+      const lv = ISSUERS.map(([k]) => (pl.levels[k] ?? "–")).join(" / ");
+      const gt = g ? `Gap vs. data: ${signed(g[0])}${U[c] ? " (estimated; not rated by all three)" : ""}`
+                   : (U[c] ? "Not rated by all three governments" : "Not enough data to judge the gap");
+      return [pl.name, lv, gt];
     });
     // Everything else on the map (no advisory from all three, or too little data in this
     // view) is drawn as plain land but stays hoverable and selectable.
-    const rest = [...isos.filter((_, i) => !keep[i]), ...Object.keys(U)];
+    const rest = isos.filter((_, i) => !keep[i]);
     gRest = rest;
-    const rcd = rest.map((c) => (U[c] ? [U[c].name, "Not compared: no advisory from all three governments"]
-                                        : [C[c].name, "Not enough data to judge the gap"]));
+    const why = (c) => {
+      if (!U[c]) return "Not enough data to judge the gap";
+      if (gMode !== "gap") return `No separate advisory from ${ISSUER_NAME[gMode]}`;
+      return U[c].n_rated ? "Too little measured data to estimate the gap" : "No separate advisory from any of the three";
+    };
+    const rcd = rest.map((c) => [placeOf(c).name, why(c)]);
     return {
       data: [{
         type: "choropleth", locations: loc, z: z.filter((_, i) => keep[i]), customdata: cd,
@@ -180,10 +198,10 @@
   function legend() {
     const p = P();
     if (gMode === "gap") {
-      $("globe-legend").innerHTML = `<span>Warned less</span><span class="ramp" style="background:linear-gradient(90deg, ${p.less}, ${p.mid}, ${p.more})"></span><span>Warned more than the data suggest</span><span><i class="sw" style="background:${p.land}"></i>not rated by all three, or too little data (hover or click to see why)</span>`;
+      $("globe-legend").innerHTML = `<span>Warned less</span><span class="ramp" style="background:linear-gradient(90deg, ${p.less}, ${p.mid}, ${p.more})"></span><span>Warned more than the data suggest</span><span><i class="sw" style="background:${p.land}"></i>no rating, or too little data (hover or click to see why)</span>`;
     } else {
       $("globe-legend").innerHTML = [0, 1, 2, 3].map((l) => `<span><i class="sw" style="background:${p.lv[l]}"></i>${l} ${esc(LEVEL_GENERIC[l])}</span>`).join("")
-        + `<span><i class="sw" style="background:${p.land}"></i>not rated by all three (hover or click to see why)</span>`;
+        + `<span><i class="sw" style="background:${p.land}"></i>not rated by this government (hover or click to see why)</span>`;
     }
   }
   function spinStep() {
@@ -250,6 +268,14 @@
     const what = r.items.map((i) => i.measure.toLowerCase()).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).join(", ");
     return `<p class="sub">Data reliability: <span class="rel-badge ${r.rating}">${r.rating}</span>${what ? ` (weaker: ${esc(what)})` : ""}</p>`;
   }
+  function outsideGapLine(u) {
+    if (!u.gaps) return "";
+    const parts = ISSUERS.filter(([k]) => u.gaps[k] !== undefined).map(([k, n]) => {
+      const g = u.gaps[k];
+      return `${n} <b style="color:var(--${g > 0.5 ? "more" : g < -0.5 ? "less" : "text"})">${signed(g)}</b>`;
+    }).join(" · ");
+    return `<p class="gap-line">Gap vs. data (estimated): ${parts}</p>`;
+  }
   function unratedLevels(u) {
     return ISSUERS.map(([k, n]) => `<div class="lv-row"><span class="who">${n}</span>${badge(u.levels[k])}<span>${esc(u.level_text[k])}</span></div>`).join("");
   }
@@ -258,8 +284,9 @@
     if (code && !C[code] && U[code]) {
       const u = U[code];
       el.innerHTML = `<p class="eyebrow">${code === selected ? "Selected" : "Country"}</p><h2>${esc(u.name)}</h2>
-        <p class="sub">Not part of the comparison</p>
+        <p class="sub">Rated by ${u.n_rated} of the 3 governments</p>
         <div class="levels">${unratedLevels(u)}</div>
+        ${outsideGapLine(u)}
         <p class="why">${esc([u.context, u.status].filter(Boolean).join(" "))}</p>
         <p><a href="#profile/${code}">Open the profile</a></p>`;
       return;
@@ -452,16 +479,20 @@
     sel.value = "";
     document.title = `${u.name} · Travel warnings vs. measured risk`;
     $("c-name").textContent = u.name;
-    $("c-meta").textContent = [u.region, "not part of the comparison"].filter(Boolean).join(" · ");
+    $("c-meta").textContent = [u.region, `rated by ${u.n_rated} of the 3 governments`].filter(Boolean).join(" · ");
     $("c-tiles").innerHTML = ISSUERS.map(([k, name]) => `<div class="tile">${badge(u.levels[k])}<div><div class="who">${name}</div>` +
       `<div class="txt">${esc(u.level_text[k])}</div></div></div>`).join("");
     $("c-tags").textContent = "";
     const figs = u.figures.length
       ? `<h3>Measured figures that do exist</h3><table class="mini"><tbody>${u.figures.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="num">${esc(b)}</td></tr>`).join("")}</tbody></table>`
       : `<p class="note">None of the measures used on this site (murder, road and war deaths, political stability, perceived danger) is available here.</p>`;
-    $("c-unrated").innerHTML = `<h2>Why this place is not compared</h2>
+    const gap = u.gaps
+      ? `<h3>Warned more or less than the data suggest (estimated)</h3>${outsideGapLine(u)}
+         <p class="note">Each rating government's level minus the level its model, fitted on the 209 places all three rate, expects from the measured dangers. A gap within about half a level is ordinary.</p>`
+      : (u.n_rated ? `<p class="note">Too few of the measures are available here to estimate whether it is warned more or less than the data suggest.</p>` : "");
+    $("c-unrated").innerHTML = `<h2>Why this place is outside the main comparison</h2>
       <p>${esc([u.context, u.status].filter(Boolean).join(" "))}</p>
-      <p>This site compares places that Canada, the US and the UK all rate, so their warnings can be set side by side. Places with fewer than three ratings are shown on the globe but left out of the analysis.</p>${figs}`;
+      <p>The statistics, leaderboards and government comparisons on this site use the 209 places that Canada, the US and the UK all rate, so the three can be set side by side. Places with fewer ratings are shown on the globe with the ratings they have, but are left out of those figures.</p>${gap}${figs}`;
   }
   function renderProfile() {
     const unr = !C[iso] && U[iso];

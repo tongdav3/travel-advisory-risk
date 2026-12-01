@@ -320,3 +320,39 @@ def localization(div: pd.DataFrame, top: int = 15) -> pd.DataFrame:
                      "share_top": round(f[low].mean(), 2), "share_all": round(f.mean(), 2),
                      "places": ", ".join(a.loc[low[f[low]], "name"].str.slice(0, 20))})
     return pd.DataFrame(rows)
+
+
+def outside_gaps() -> pd.DataFrame:
+    """Places outside the comparison (rated by one or two issuers, not all three): each
+    rating issuer's harm and full residuals, predicted by that issuer's unweighted logit
+    fitted on all places all three rate. Display only (globe and profiles); never part
+    of the statistics, leaderboards or bias tests, which stay on the common set. Places
+    missing more than `max_missing` risk features are left out, as in Phase 9."""
+    from travel_risk.features import build
+    kw = dict(index_col="iso3", keep_default_na=False, na_values=[""])
+    allp = pd.read_csv(build.FEATURES, **kw).join(pd.read_csv(build.INDICES, **kw))
+    rated = t.load()
+    out = allp[~allp.index.isin(rated.index)]
+    out = out[t.design(out, "risk").isna().sum(axis=1) <= DCFG["max_missing"]]
+    rows = []
+    for issuer, col in t.MCFG["targets"].items():
+        o = out[out[col].notna()]
+        if o.empty:
+            continue
+        y = t.target(rated, issuer)
+        merge = {int(k): v for k, v in t.MCFG.get("merge_levels", {}).get(issuer, {}).items()}
+        act = o[col].astype(int).replace(merge).to_numpy()
+        rec = {"issuer": issuer, "iso3": o.index, "actual": act}
+        for lens in ("harm", "full"):
+            spec = DCFG["lenses"][lens]
+            m = t.ordinal_logit().fit(t.design(rated, spec), y)
+            P = m.predict_proba(t.design(o, spec))
+            cls = np.asarray(m.classes_)
+            rec[f"expected_{lens}"] = P @ cls
+            rec[f"resid_{lens}"] = act - P @ cls
+            rec[f"p_at_least_{lens}"] = [P[i, cls >= v].sum() for i, v in enumerate(act)]
+            rec[f"p_at_most_{lens}"] = [P[i, cls <= v].sum() for i, v in enumerate(act)]
+        rows.append(pd.DataFrame(rec))
+    r = pd.concat(rows, ignore_index=True)
+    r["label"] = r.apply(_label, axis=1, tail=DCFG["tail"])
+    return r.round(3)
