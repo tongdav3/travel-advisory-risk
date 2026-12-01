@@ -74,6 +74,13 @@ sources:
       nearby_km: 1000
       nearby_km_sensitivity: [500, 1500]
       capital_override: {PSE: [31.90, 35.20]}   # World Bank lists no capital coordinates (Ramallah)
+    ucdp_candidate:
+      # UCDP Candidate Events: provisional monthly GED-style events for the current year
+      # (at most a month's lag). Used only for the recency check and profile caveats, never
+      # in the main conflict feature, which uses final GED data.
+      files:
+        - {url: "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_01_26_09.csv", covers: "2026-01 to 2026-09", version: "26.01.26.09"}
+        - {url: "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_10.csv", covers: "2026-10", version: "26.0.10"}
       # global coverage: a country with no events had zero recorded deaths, not missing data
   perception:
     gallup:

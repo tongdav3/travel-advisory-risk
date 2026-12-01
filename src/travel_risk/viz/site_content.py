@@ -48,7 +48,10 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
     pop = _population()
     med = train.load()[["ind_homicide", "ind_road_deaths"]].median()   # typical among the common set
     from travel_risk.models.interpret import recent_conflict
-    recent = recent_conflict()                                    # 2024-2025 only
+    recent = recent_conflict()            # 2025 final + Jan-Oct 2026 provisional, annualized
+    rec = _recency_table().set_index(["iso3", "issuer"])["resid_harm_recent"]
+    regap = lambda iso, issuers: "; ".join(
+        f"{ISSUER_NAME[i]} {rec[(iso, i)]:+.2f}" for i in issuers if (iso, i) in rec.index)
     tag = lambda iso, t: bool(a.at[iso, f"us_tag_{t}"]) if pd.notna(a.at[iso, f"us_tag_{t}"]) else False
     out = {}
     for iso, g in div.groupby("iso3"):
@@ -70,10 +73,11 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
             rc = recent.get(iso, np.nan)
             if pd.notna(conflict) and pd.notna(rc) and rc >= 0.5 and rc >= 1.5 * conflict:
                 outside.append(f"<b>Recent escalation.</b> War and political-violence deaths here "
-                               f"averaged {rc:.1f} per 100,000 a year in 2024-2025, against {conflict:.1f} "
-                               "over 2021-2025, the period this analysis uses. Fighting in 2026 is not "
-                               "yet in the data (it runs to the end of 2025). Part of the extra warning "
-                               "may reflect this.")
+                               f"ran at {rc:.1f} per 100,000 a year from January 2025 to October 2026 "
+                               f"(2026 figures provisional), against {conflict:.1f} over 2021-2025, the "
+                               "period this analysis uses."
+                               + (f" Counting the recent figure instead, the gap becomes: {regap(iso, over)} "
+                                  "levels." if regap(iso, over) else ""))
             if tag(iso, "wrongful_detention"):
                 outside.append("<b>Wrongful detention.</b> The US State Department warns that "
                                "foreigners risk arbitrary or wrongful detention here. No death "
@@ -95,6 +99,13 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
                 if pd.notna(lv["uk"]) and lv["uk"] < min(lv["canada"], lv["us"]):
                     txt += " The UK rates it lower, so the governments read this threat differently."
                 outside.append(txt)
+            near = r.get("ind_conflict_nearby", np.nan)
+            if (pd.notna(near) and near >= 1000 and not any("Regional conflict" in x for x in outside)):
+                outside.append(f"<b>War next door.</b> Conflicts outside the country killed about "
+                               f"{near:,.0f} people a year within 1,000 km of its capital (2021-2025). "
+                               "Only deaths inside the country count as measured danger here, so "
+                               "cross-border risks (strikes, spillover, being caught up in a "
+                               "neighbour's war) are not captured.")
             if tag(iso, "kidnapping"):
                 outside.append("<b>Kidnapping.</b> Flagged by the US. Kidnappings are not part of "
                                "the death counts used here.")
@@ -152,9 +163,11 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
             rc = recent.get(iso, np.nan)
             if pd.notna(conflict) and pd.notna(rc) and conflict >= 0.5 and rc <= 0.5 * conflict:
                 outside.append(f"<b>Conflict has eased.</b> War and political-violence deaths fell to "
-                               f"{rc:.1f} per 100,000 a year in 2024-2025, from an average of {conflict:.1f} "
-                               "over 2021-2025. The measured danger used here leans on earlier "
-                               "fighting, so part of this gap may be the data lagging, not the warning.")
+                               f"{rc:.1f} per 100,000 a year from January 2025 to October 2026 (2026 "
+                               f"provisional), from an average of {conflict:.1f} over 2021-2025. The "
+                               "measured danger used here leans on earlier fighting."
+                               + (f" Counting the recent figure instead, the gap becomes: "
+                                  f"{regap(iso, under)} levels." if regap(iso, under) else ""))
             if pd.isna(r["ind_homicide"]):
                 outside.append("<b>Missing murder rate.</b> No recent figure is available, so the "
                                "expected level rests on road deaths, conflict deaths and perceived "
@@ -468,3 +481,21 @@ def kinds() -> dict:
                "road": round(float(a["ind_road_deaths"].median()), 1),
                "conflict": round(float(a["ind_conflict_total"].median()), 2)}
     return {"kinds": out, "overall": overall, "n_none": int(len(a) - sum(k["n"] for k in out))}
+
+
+
+def _recency_table() -> pd.DataFrame:
+    """Phase 9 harm residuals and labels re-run with current conflict deaths (2025 final +
+    January-October 2026 provisional), saved by interpret.recency_check()."""
+    return pd.read_csv(vd.REPORTS / "09_recency_check_current.csv", keep_default_na=False, na_values=[""])
+
+
+def recency() -> dict:
+    """iso3 -> issuer -> [gap with current conflict data, flagged now, flagged with it]."""
+    m = _recency_table()
+    fl = lambda s: s.str.startswith(("above harm", "below harm"))
+    m = m.assign(now=fl(m["label"]), cur=fl(m["label_recent"]))
+    out = {}
+    for r in m.itertuples():
+        out.setdefault(r.iso3, {})[r.issuer] = [round(float(r.resid_harm_recent), 2), bool(r.now), bool(r.cur)]
+    return out

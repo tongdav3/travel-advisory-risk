@@ -398,6 +398,12 @@
   }
 
   // ================================================================== leaderboards
+  function recencyChanges(code, issuer) {
+    const r = D.recency[code];
+    if (!r) return false;
+    const ks = issuer === "all" ? Object.keys(r) : [issuer];
+    return ks.some((k) => r[k] && r[k][1] !== r[k][2]);
+  }
   function boardHtml(issuer, n, link = true) {
     const rows = D.leaderboards[issuer];
     const list = (items, dir) => items.map((r, i) => {
@@ -406,7 +412,8 @@
       const marks = (cv ? `<i class="mk caveat" title="${esc((CAV[code].outside[0] || "").replace(/<[^>]+>/g, ""))}">i</i>` : "")
         + (!agrees ? '<i class="mk unsure" title="A second model disagrees">?</i>' : "")
         + ((issuer === "all" ? flag > 0 : flag) ? '<i class="mk flag" title="Statistically flagged">!</i>' : "")
-        + (REL[code] && REL[code].rating === "Low" ? '<i class="mk weak" title="Low data reliability: see the profile">△</i>' : "");
+        + (REL[code] && REL[code].rating === "Low" ? '<i class="mk weak" title="Low data reliability: see the profile">△</i>' : "")
+        + (recencyChanges(code, issuer) ? '<i class="mk recent" title="This result changes when 2025-2026 conflict deaths are counted: see the profile">↻</i>' : "");
       const w = Math.min(Math.abs(gap) / 2.4, 1) * 100;
       return `<li><a href="#profile/${code}"><span class="rk">${i + 1}</span><span class="nm">${esc(NAME[code])}${marks}</span>` +
         `<span><span class="bar" style="display:block;width:${w}%;background:var(--${dir})"></span></span><span class="gv ${dir}">${signed(gap)}</span></a></li>`;

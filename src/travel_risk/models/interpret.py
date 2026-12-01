@@ -407,22 +407,30 @@ def outside_sensitivity() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def recent_conflict(years: tuple[int, int] = (2024, 2025)) -> pd.Series:
-    """Conflict deaths per 100k averaged over `years` only (the Phase 2 feature averages
-    the whole configured window), for a recency check."""
+def recent_conflict(years: tuple[int, int] | None = None) -> pd.Series:
+    """Conflict deaths per 100k a year for a recency check. With `years`, final GED data
+    for those calendar years only. Without (the default), the most current window: final
+    GED for 2025 plus provisional UCDP Candidate events for 2026 (January-October),
+    annualized over the months covered."""
     from travel_risk.data.ingest import read_tidy
-    y0, y1 = years
     pop = (read_tidy("indicator_population").dropna(subset=["iso3", "value"])
            .sort_values("year").groupby("iso3")["value"].last())
     ev = read_tidy("indicator_conflict").dropna(subset=["iso3"])
-    ev = ev[ev["year"].between(y0, y1)]
-    d = ev.groupby("iso3")["deaths"].sum().reindex(pop.index).fillna(0) / (y1 - y0 + 1)
+    if years is not None:
+        y0, y1 = years
+        d = ev[ev["year"].between(y0, y1)].groupby("iso3")["deaths"].sum() / (y1 - y0 + 1)
+    else:
+        cand = read_tidy("indicator_conflict_candidate").dropna(subset=["iso3"])
+        months = 12 + cand[["year", "month"]].drop_duplicates().shape[0]
+        d = (ev[ev["year"] == 2025].groupby("iso3")["deaths"].sum()
+             .add(cand.groupby("iso3")["deaths"].sum(), fill_value=0)) / (months / 12)
+    d = d.reindex(pop.index).fillna(0)
     return (d / pop * 1e5).rename("ind_conflict_total")
 
 
-def recency_check(years: tuple[int, int] = (2024, 2025)) -> pd.DataFrame:
-    """Phase 9 labels with conflict deaths from the latest years only, against the
-    standard labels: one row per issuer and place whose label changes."""
+def recency_check(years: tuple[int, int] | None = None) -> pd.DataFrame:
+    """Phase 9 labels with conflict deaths from a recent window only (default: 2025 plus
+    provisional 2026, see recent_conflict), against the standard labels."""
     a = t.load().copy()
     rc = recent_conflict(years).reindex(a.index)
     a["ind_conflict_total"] = rc

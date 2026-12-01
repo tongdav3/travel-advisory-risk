@@ -200,11 +200,21 @@ measured harm supports, by 0.3-0.7 of a level.
 - The Dominican Republic's flag depends entirely on one extreme road-death estimate, so it
   is not counted.
 
-**Recent conflict.** War deaths are averaged over 2021-2025 because they swing from year to
-year, but an average dilutes a recent escalation. Re-running this phase with 2024-2025
-alone shrinks Russia's gap (for the US, from 1.3 to 0.6 levels) and changes 13 of 627
-results in both directions. The regional findings hold (see *What this analysis cannot
-tell you*).
+**Recent conflict.** War deaths are averaged over 2021-2025 (final UCDP data) because
+they swing from year to year, but an average dilutes a recent escalation and stops at the
+end of 2025. So this phase was re-run with the most current figures: 2025 plus UCDP's
+provisional monthly data for January-October 2026.
+
+- **Iran** is no longer over-warned by any government: about 23,700 conflict deaths were
+  recorded there in 2026, most in January.
+- **Russia** is unchanged: deaths on Russian territory fell in 2026. Its warnings follow
+  the war next door, detention and conscription, none of which counts as deaths inside
+  Russia.
+- **Others that change:** Mexico (US) and Ethiopia are no longer under-warned.
+- **Overall:** 17 of 627 results change, and the regional findings hold.
+
+The leaderboard marks places whose result changes (↻), and their profiles give the
+updated gap.
 
 **Places rated by only one or two governments** (Canada, the US and the UK themselves,
 Greenland, Puerto Rico, Monaco...) are shown on the globe with the ratings they have. The
@@ -346,20 +356,14 @@ and busy, tourist-friendly places with high crime warned less?
 - **Shared judgment.** The political-stability score that best predicts warnings is
   itself an expert judgment, so part of the match may be experts and governments reading
   the same news.
-- **Timing.** Warnings are a November 2026 snapshot, but the measures lag:
-  - war deaths run to the end of 2025, averaged over 2021-2025;
+- **Timing.** Warnings are a November 2026 snapshot, but most measures lag:
   - murder rates are mostly from 2023, some much older (Iran's is from 2014);
-  - road deaths are mostly 2019 estimates.
+  - road deaths are mostly 2019 estimates;
+  - final war-death data end in 2025.
 
-  Recent wars therefore reach the warnings before the data, and anything in 2026 is not in
-  the data at all. A check using only 2024-2025 war deaths changes the result for 13 of
-  627 government-place pairs, in both directions:
-  - Russia's over-warning shrinks;
-  - Afghanistan, where fighting largely stopped after 2021, becomes over-warned;
-  - Ethiopia, after the Tigray war ended, is no longer under-warned.
-
-  The overall findings do not change, and the Middle East over-warning gets slightly
-  larger. Profiles flag places where the conflict has recently escalated or eased.
+  Provisional war deaths for January-October 2026 are used to check how much this
+  matters (Phase 9). They change 17 of 627 results, including Iran's, but not the
+  overall findings.
 - **Who the US deaths are.** The US records include residents and dual nationals, who live
   more like locals than tourists.
 

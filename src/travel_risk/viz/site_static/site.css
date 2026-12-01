@@ -226,3 +226,4 @@ details summary { cursor: pointer; color: var(--muted); }
 .kind-card dt { color: var(--muted); }
 .kind-card dd { margin: 0; }
 .kind-card .ex a { white-space: nowrap; }
+.mk.recent { border-color: var(--muted); color: var(--muted); font-size: .7rem; }

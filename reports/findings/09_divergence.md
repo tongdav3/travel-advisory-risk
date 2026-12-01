@@ -294,3 +294,42 @@ Deaths on own territory by year:
   spiky. Profiles add a caveat where 2024-2025 deaths are at least 1.5x the window mean
   ("recent escalation", for over-warned places) or at most half of it ("conflict has
   eased", for under-warned places).
+
+### Update: current window with 2026 data (`09_recency_check_current.csv`)
+
+`ingest.fetch_conflict_candidate()` adds UCDP Candidate 26.01.26.09 (January-September
+2026) and 26.0.10 (October 2026). These are provisional monthly events, with vintage
+logged. `interpret.recent_conflict()` now defaults to 2025 (final GED) plus January-October
+2026 (Candidate), annualized over 22 months.
+
+Iran's 2026 deaths: 23,724, of which 19,880 in January are coded as one-sided violence,
+and about 3,560 in February-April as state-based conflict.
+
+Current-window rates per 100k a year:
+- Iran 14.8 (window mean 0.4);
+- Russia 1.9 (2.1);
+- Lebanon 46.4;
+- Ukraine 225;
+- Ethiopia 3.9 (45.3);
+- Mexico 4.3 (8.7).
+
+Changes in the harm residual:
+- **Iran** is no longer above harm for any issuer: Canada 1.98 -> 0.33, US 1.83 -> 0.09,
+  UK 1.55 -> 0.81.
+- **Russia** is unchanged (Canada 1.75 -> 1.79; Canada's label becomes "above harm, in
+  line with stability").
+- **No longer below harm:** Mexico (US), Ethiopia (Canada, US), Palestine and the
+  Dominican Republic (UK, Canada).
+- **Newly flagged:** Israel and Iraq (Canada), Afghanistan (UK), Azerbaijan and Uganda
+  (US), Sudan (UK, below).
+
+Overall:
+- 17 of 627 labels change, and flags go from 32 to 30.
+- The mean absolute residual change is 0.07.
+- Middle East mean residuals: Canada 0.67 -> 0.62, US 0.74 -> 0.70, UK 0.32 -> 0.31.
+
+The main measure stays on final GED 2021-2025. The site marks changed places on the
+leaderboard (↻) and gives the current-window gap in the profile caveats ("recent
+escalation" / "conflict has eased"). It also adds a "war next door" caveat for
+over-warned places with 1,000+ conflict deaths a year within 1,000 km of the capital
+(Russia, Belarus...), since only deaths inside a country count as measured danger.

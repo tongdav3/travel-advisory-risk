@@ -58,6 +58,7 @@ TIDY = {
     "indicator_tourism_receipts": RAW / "indicators_wb_tourism_receipts.csv",
     "indicator_conflict": RAW / "indicators_ucdp_ged.csv",
     "indicator_conflict_events": RAW / "indicators_ucdp_ged_events.csv",
+    "indicator_conflict_candidate": RAW / "indicators_ucdp_candidate.csv",
     "perception_numbeo": RAW / "perception_numbeo.csv",
     "perception_gallup": RAW / "perception_gallup_tidy.csv",
 }
@@ -629,6 +630,37 @@ def fetch_conflict(refresh: bool = False) -> dict[str, pd.DataFrame]:
                  f"GED {g['version']}, {int(ev['year'].min())}-{int(ev['year'].max())}",
                  note="events summed to country-year-type; absent country = 0 deaths")
     return {"indicator_conflict": agg}
+
+
+def fetch_conflict_candidate(refresh: bool = False) -> dict[str, pd.DataFrame]:
+    """UCDP Candidate events (provisional, monthly) -> deaths per country, month and
+    violence type. Same attribution rules as fetch_conflict (Gaza and West Bank -> PSE)."""
+    files = CFG["sources"]["indicators"]["ucdp_candidate"]["files"]
+    parts = []
+    for f in files:
+        dest = RAW / f"indicators_ucdp_candidate_{f['version'].replace('.', '')}.csv"
+        content, st = _download(f["url"], dest, refresh)
+        if content is None:
+            _log_vintage("indicator_conflict_candidate", dest.name, f["url"], st)
+            continue
+        ev = pd.read_csv(dest, low_memory=False)
+        ev["date"] = pd.to_datetime(ev["date_start"], errors="coerce")
+        ev = ev.assign(year=ev["date"].dt.year, month=ev["date"].dt.month)
+        pal = (ev["country"] == "Israel") & ev["adm_1"].isin(["Gaza Strip", "West Bank"])
+        ev.loc[pal, "country"] = "Palestine"
+        parts.append(ev[["country", "year", "month", "type_of_violence", "best"]])
+        _log_vintage("indicator_conflict_candidate", dest.name, f["url"], st, len(ev),
+                     f"UCDP Candidate {f['version']} ({f['covers']})",
+                     note="provisional; recency check and caveats only")
+    if not parts:
+        return {"indicator_conflict_candidate": pd.DataFrame()}
+    ev = pd.concat(parts, ignore_index=True)
+    agg = (ev.groupby(["country", "year", "month", "type_of_violence"], as_index=False)["best"].sum()
+           .rename(columns={"country": "name", "best": "deaths"}))
+    agg["type"] = agg["type_of_violence"].map(UCDP_TYPES)
+    agg = _with_iso3(agg.drop(columns="type_of_violence"), "indicator_conflict_candidate")
+    agg.to_csv(TIDY["indicator_conflict_candidate"], index=False)
+    return {"indicator_conflict_candidate": agg}
 
 
 # --------------------------------------------------------------------------- perception
