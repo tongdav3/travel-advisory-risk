@@ -114,6 +114,13 @@ features:
   # latest value per country, no older than this many years before the indicator's
   # newest data year (homicide newest = 2023 -> 2013 or later)
   indicator_max_age_years: 10
+  # homicide (rerun): UNODC when its latest value is this recent; otherwise WHO's modelled
+  # estimate, calibrated to UNODC (log-log fit on places with both); otherwise UNODC
+  # within the age cutoff
+  homicide_unodc_min_year: 2018
+  # conflict (rerun): recency-weighted mean of monthly deaths, final GED from `start`
+  # plus provisional UCDP Candidate months; each month weighs 0.5 ** (age / half_life)
+  conflict_weighting: {start: 2021, half_life_months: 12}
   # homicide skew 2.9 -> 0.9; road deaths (0.75) would over-correct to -0.95, so left raw;
   # conflict rates are zero-inflated (54% zero) and extreme (skew ~9), log1p tames the tail
   log1p: [homicide, conflict_total, conflict_state, conflict_nonstate, conflict_onesided,

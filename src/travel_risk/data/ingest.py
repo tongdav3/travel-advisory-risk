@@ -59,6 +59,7 @@ TIDY = {
     "indicator_conflict": RAW / "indicators_ucdp_ged.csv",
     "indicator_conflict_events": RAW / "indicators_ucdp_ged_events.csv",
     "indicator_conflict_candidate": RAW / "indicators_ucdp_candidate.csv",
+    "indicator_conflict_monthly": RAW / "indicators_ucdp_ged_monthly.csv",
     "indicator_who_homicide": RAW / "indicators_who_homicide.csv",
     "indicator_who_road_deaths": RAW / "indicators_who_road_deaths.csv",
     "indicator_inform": RAW / "indicators_inform.csv",
@@ -612,7 +613,7 @@ def fetch_conflict(refresh: bool = False) -> dict[str, pd.DataFrame]:
         _log_vintage("indicator_conflict", dest.name, g["url"], st)
         return {"indicator_conflict": pd.DataFrame()}
     ev = pd.read_csv(dest, usecols=["year", "type_of_violence", "country", "adm_1", "best",
-                                    "latitude", "longitude"], low_memory=False)
+                                    "latitude", "longitude", "date_start"], low_memory=False)
     # GED files Gaza and West Bank events under Israel; the advisories rate them
     # separately (PSE), so attribute them by first-level region
     pal = (ev["country"] == "Israel") & ev["adm_1"].isin(["Gaza Strip", "West Bank"])
@@ -629,6 +630,14 @@ def fetch_conflict(refresh: bool = False) -> dict[str, pd.DataFrame]:
     w = w.assign(iso3=w["country"].map(iso_of))[["iso3", "year", "latitude", "longitude",
                                                  "deaths"]]
     w.to_csv(TIDY["indicator_conflict_events"], index=False)
+    # country-month-type sums from the window start on (recency-weighted feature, Phase 2)
+    m = ev[ev["year"] >= y0].copy()
+    m["month"] = pd.to_datetime(m["date_start"], errors="coerce").dt.month
+    mon = (m.groupby(["country", "year", "month", "type_of_violence"], as_index=False)["best"].sum()
+           .rename(columns={"best": "deaths"}))
+    mon["type"] = mon["type_of_violence"].map(UCDP_TYPES)
+    mon["iso3"] = mon["country"].map(iso_of)
+    mon[["iso3", "year", "month", "type", "deaths"]].to_csv(TIDY["indicator_conflict_monthly"], index=False)
     _log_vintage("indicator_conflict", dest.name, g["url"], st, len(ev),
                  f"GED {g['version']}, {int(ev['year'].min())}-{int(ev['year'].max())}",
                  note="events summed to country-year-type; absent country = 0 deaths")

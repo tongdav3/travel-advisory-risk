@@ -134,3 +134,69 @@ a risk axis and never in Phase 9's "harm" lens.
   Russia, Belarus, Romania and Poland are near the top.
 - All earlier columns, the indices and every earlier phase's inputs are unchanged.
 
+
+## Rerun, December 2026: feature changes
+
+Applies to the 209 places all three issuers rate.
+
+**Murder rate (`_homicide`).**
+- **Rule:**
+  1. UNODC when its latest value is from 2018 or later (144 places);
+  2. otherwise WHO's modelled estimate, calibrated to UNODC (49 places);
+  3. otherwise UNODC within the 10-year cutoff.
+- **Calibration:** log(UNODC) = -0.196 + 0.913 log(WHO), fitted on 136 places with both.
+  Uncalibrated, WHO runs about 30% higher.
+- **Coverage:** places without a usable figure fall from 50 to 16. `ind_homicide_source`
+  records which source each place uses.
+- **Changes from the earlier version:**
+  - Old low UNODC figures (police-recorded, 2015-2017) are replaced by WHO estimates:
+    Senegal 0.3 -> 5.4, Burkina Faso 1.3 -> 6.3, Guinea-Bissau 1.1 -> 5.8.
+  - Central African Republic: 20.1 -> 11.6.
+  - New fills: Lesotho 23.3, South Sudan 10.6, DR Congo 8.2, Côte d'Ivoire 7.3.
+
+**Road deaths (`_road_deaths`).**
+- WHO GHO `RS_198`, 2023 estimates, for 181 places. The other 4 keep the World Bank copy
+  of the 2019 series; 24 places still have none.
+- WHO revised its model for the 2023 report, so values moved: Spearman against the old
+  values is 0.73, and the median change is -1.9 per 100k.
+- Dominican Republic 64.6 -> 30.8: no longer an extreme outlier.
+
+**Conflict deaths (`_conflict_rates`).**
+- Recency-weighted mean of monthly deaths, January 2021 to October 2026 (70 months).
+  Sources: final GED to 2025 (monthly aggregates now written by `fetch_conflict`) and
+  UCDP Candidate for 2026.
+- Weight 0.5^(months before October 2026 / 12): last year counts double the year before.
+- The plain 2021-2025 mean is kept as `ind_conflict_total_window`; it is identical to the
+  old feature. Spearman between the two is 0.91.
+
+| Place | Window mean | Weighted |
+|---|---|---|
+| Afghanistan | 17.8 | 2.9 |
+| Ethiopia | 45.3 | 9.3 |
+| Mexico | 8.7 | 4.5 |
+| Iran | 0.4 | 11.1 |
+| Lebanon | 16.4 | 51.8 |
+| Sudan | 38.5 | 56.9 |
+| Colombia | 1.1 | 2.9 |
+| Russia | 2.13 | 2.18 |
+
+**Strictest regional level (`_advisory_detail`).** `ca_worst`, `us_worst` and `uk_worst`
+are the strictest level anywhere in the country (national or any regional warning), on
+the common scale.
+- **Canada:** regional advisory headings. 58 places are stricter somewhere than
+  nationally.
+- **US:** "Do not travel to" (3) and "Reconsider travel to" (2) in the text. 27 places are
+  stricter somewhere. In 52 places the 2026 format says only "some areas have increased
+  risk" without a level (`us_unnamed_areas`).
+- **UK:** the `_to_parts` alert statuses. 56 places are stricter somewhere. UK
+  distribution changes from national 0/1/2/3 = 140/56/2/11 to worst 0/2/3 = 140/19/50.
+
+**Advisory dates.** `ca_updated`, `us_updated`, `uk_updated`:
+- US: the reissue date. 35 advisories are more than a year old; the oldest is June 2023.
+- UK: any update. 5 are more than a year old.
+- Canada: any edit, including editorial changes (`ca_update_type`). All are within the
+  last 3 months, so this says little about when the level was last reviewed.
+
+**Natural-hazard exposure (`_natural_hazard`).** INFORM Mid 2026, 0-10 scale, with
+components (earthquake, river flood, tsunami, tropical cyclone, drought). Covers 188
+places. Context only.

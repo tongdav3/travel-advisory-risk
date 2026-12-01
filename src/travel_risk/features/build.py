@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from travel_risk.config import load_config, resolve
-from travel_risk.data.ingest import read_tidy
+from travel_risk.data.ingest import RAW, read_tidy
 
 CFG = load_config()
 FCFG = CFG["features"]
@@ -122,8 +122,8 @@ def _advisories() -> pd.DataFrame:
 def _indicators() -> pd.DataFrame:
     """Latest value per country, no older than indicator_max_age_years before the
     indicator's newest data year; the year used is kept alongside the value."""
-    out = []
-    for key in ("homicide", "road_deaths", "political_stability", "voice_accountability"):
+    out = [_homicide(), _road_deaths(), _natural_hazard()]
+    for key in ("political_stability", "voice_accountability"):
         d = read_tidy(f"indicator_{key}").dropna(subset=["iso3", "value"])
         newest = int(d["year"].max())
         cutoff = newest - FCFG["indicator_max_age_years"]
@@ -143,6 +143,69 @@ def _indicators() -> pd.DataFrame:
     out.append(_conflict_nearby())
     out.append(_tourism())
     return pd.concat(out, axis=1)
+
+
+def _latest(key: str) -> pd.DataFrame:
+    """Latest value and year per iso3 of a tidy indicator."""
+    d = read_tidy(key).dropna(subset=["iso3", "value"])
+    return d.sort_values("year").groupby("iso3").tail(1).set_index("iso3")[["value", "year"]]
+
+
+def _homicide() -> pd.DataFrame:
+    """Murder rate per 100k with its year and source.
+
+    1. UNODC (via the World Bank) when its latest value is from `homicide_unodc_min_year`
+       or later;
+    2. otherwise WHO's modelled estimate, calibrated to UNODC with a log-log fit on the
+       places that have both (WHO runs about 30% higher), so filled places are not biased;
+    3. otherwise UNODC within the age cutoff; older values are kept apart as `_stale`.
+    """
+    un, who = _latest("indicator_homicide"), _latest("indicator_who_homicide")
+    min_year = FCFG["homicide_unodc_min_year"]
+    cutoff = int(read_tidy("indicator_homicide")["year"].max()) - FCFG["indicator_max_age_years"]
+    both = un[un["year"] >= min_year].join(who, rsuffix="_who", how="inner")
+    both = both[(both["value"] > 0) & (both["value_who"] > 0)]
+    b, a = np.polyfit(np.log(both["value_who"]), np.log(both["value"]), 1)
+    _note("homicide_calibration", None, f"log(UNODC) = {a:.3f} + {b:.3f} log(WHO), "
+                                         f"n={len(both)} places with UNODC {min_year}+ and WHO")
+    out = pd.DataFrame(index=un.index.union(who.index))
+    recent = un[un["year"] >= min_year]
+    out.loc[recent.index, ["ind_homicide", "ind_homicide_year"]] = recent[["value", "year"]].to_numpy()
+    out.loc[recent.index, "ind_homicide_source"] = "UNODC"
+    fill = who.index.difference(recent.index)
+    est = np.exp(a + b * np.log(who.loc[fill, "value"].clip(lower=0.01)))
+    out.loc[fill, "ind_homicide"] = est.to_numpy()
+    out.loc[fill, "ind_homicide_year"] = who.loc[fill, "year"].to_numpy()
+    out.loc[fill, "ind_homicide_source"] = "WHO estimate (calibrated)"
+    rest = un.index.difference(recent.index).difference(fill)
+    ok = un.loc[rest][un.loc[rest, "year"] >= cutoff]
+    out.loc[ok.index, ["ind_homicide", "ind_homicide_year"]] = ok[["value", "year"]].to_numpy()
+    out.loc[ok.index, "ind_homicide_source"] = "UNODC"
+    stale = un.loc[rest.difference(ok.index)]
+    for iso, r in stale.iterrows():
+        _note("indicator_stale", iso, f"homicide: latest UNODC {int(r['year'])}, no WHO estimate; set missing")
+    out.loc[stale.index, "ind_homicide_stale"] = stale["value"]
+    for c in ["ind_homicide", "ind_homicide_year", "ind_homicide_stale"]:
+        out[c] = pd.to_numeric(out[c])
+    return out.rename_axis("iso3")
+
+
+def _road_deaths() -> pd.DataFrame:
+    """Road deaths per 100k: WHO's latest modelled estimate (GHO RS_198, 2023), else the
+    World Bank copy of the older WHO series within the age cutoff."""
+    who, wb = _latest("indicator_who_road_deaths"), _latest("indicator_road_deaths")
+    cutoff = int(read_tidy("indicator_road_deaths")["year"].max()) - FCFG["indicator_max_age_years"]
+    wb = wb[(wb["year"] >= cutoff) & ~wb.index.isin(who.index)]
+    out = pd.concat([who.assign(src="WHO GHO"), wb.assign(src="WHO via World Bank")])
+    return out.rename(columns={"value": "ind_road_deaths", "year": "ind_road_deaths_year",
+                               "src": "ind_road_deaths_source"}).rename_axis("iso3")
+
+
+def _natural_hazard() -> pd.DataFrame:
+    """INFORM natural-hazard exposure (0-10) and its main components. Context only."""
+    d = read_tidy("indicator_inform").dropna(subset=["iso3"]).set_index("iso3")
+    cols = ["natural", "earthquake", "river_flood", "tsunami", "tropical_cyclone", "drought"]
+    return d[cols].add_prefix("ind_hazard_").rename(columns={"ind_hazard_natural": "ind_natural_hazard"})
 
 
 def _tourism() -> pd.DataFrame:
@@ -168,24 +231,42 @@ def _tourism() -> pd.DataFrame:
 
 
 def _conflict_rates() -> pd.DataFrame:
-    """UCDP organized-violence deaths per 100k: mean annual deaths over the configured
-    window / latest population. GED is global, so a country with a population and no
-    events gets 0 (a real zero), not missing."""
+    """UCDP organized-violence deaths per 100k a year, recency-weighted: monthly deaths
+    from final GED (from `conflict_weighting.start`) plus provisional UCDP Candidate
+    months, each month weighted 0.5 ** (months before the latest / half_life), then
+    the weighted monthly mean x 12 / latest population. GED is global, so a country
+    with a population and no events gets 0 (a real zero), not missing. The plain
+    mean over the configured GED window is kept as `_window` for comparison."""
     g = CFG["sources"]["indicators"]["ucdp_ged"]
-    y0, y1 = g["window"]
+    w = FCFG["conflict_weighting"]
     pop = (read_tidy("indicator_population").dropna(subset=["iso3", "value"])
            .sort_values("year").groupby("iso3")["value"].last())
-    ev = read_tidy("indicator_conflict").dropna(subset=["iso3"])
-    ev = ev[ev["year"].between(y0, y1)]
-    deaths = (ev.pivot_table(index="iso3", columns="type", values="deaths", aggfunc="sum")
-              .reindex(index=pop.index, columns=["state", "nonstate", "onesided"])
-              .fillna(0) / (y1 - y0 + 1))
+    mon = pd.concat([read_tidy("indicator_conflict_monthly"),
+                     read_tidy("indicator_conflict_candidate")[["iso3", "year", "month", "type", "deaths"]]])
+    mon = mon.dropna(subset=["iso3", "month"])
+    mon = mon[mon["year"] >= w["start"]]
+    idx = (mon["year"] * 12 + mon["month"] - 1).astype(int)
+    last = int(idx.max())
+    months = np.arange(w["start"] * 12, last + 1)
+    weight = pd.Series(0.5 ** ((last - months) / w["half_life_months"]), index=months)
+    mon = mon.assign(m=idx, wd=mon["deaths"] * idx.map(weight))
+    _note("conflict_weighting", None, f"{len(months)} months {w['start']}-01 to "
+          f"{last // 12}-{last % 12 + 1:02d}, half-life {w['half_life_months']} months")
+    deaths = (mon.pivot_table(index="iso3", columns="type", values="wd", aggfunc="sum")
+              .reindex(index=pop.index, columns=["state", "nonstate", "onesided"]).fillna(0)
+              / weight.sum() * 12)
     deaths["total"] = deaths.sum(axis=1)
-    for iso in ev["iso3"].unique():
+    for iso in mon["iso3"].unique():
         if iso not in pop.index:
             _note("conflict_no_population", iso, "UCDP events but no population; no rate")
     rates = deaths.div(pop, axis=0) * 1e5
-    return rates.add_prefix("ind_conflict_")
+    y0, y1 = g["window"]
+    ev = read_tidy("indicator_conflict").dropna(subset=["iso3"])
+    win = (ev[ev["year"].between(y0, y1)].groupby("iso3")["deaths"].sum().reindex(pop.index).fillna(0)
+           / (y1 - y0 + 1) / pop * 1e5)
+    rates = rates.add_prefix("ind_conflict_")
+    rates["ind_conflict_total_window"] = win
+    return rates
 
 
 def _conflict_nearby() -> pd.DataFrame:
@@ -357,6 +438,61 @@ def _meta() -> pd.DataFrame:
     return m
 
 
+REGIONAL_PHRASE = {"avoid all travel": 3, "avoid non-essential travel": 2,
+                   "high degree of caution": 1}
+
+
+def _advisory_detail() -> pd.DataFrame:
+    """Per iso3: each issuer's strictest level anywhere in the country (national or any
+    regional warning, common 0-3 scale), whether the US says some areas carry more risk
+    without naming a level, and each advisory's last-updated date.
+
+    - Canada: regional advisory headings ('<region> - Avoid all travel').
+    - US: 'Do not travel to' (3) and 'Reconsider travel to' (2) in the advisory text.
+      The 2026 US format often says only 'Some areas have increased risk' and points to
+      a map: flagged, level unknown.
+    - UK: '..._to_parts' alert statuses (all travel -> 3, all but essential -> 2).
+    Dates: US = date the advisory was last reissued; Canada and UK = last edit of any
+    kind (often editorial), so they say less about when the level was last reviewed."""
+    import json as _json
+    ca = read_tidy("advisory_canada").dropna(subset=["iso3"])
+    rows = []
+    for _, r in ca.iterrows():
+        p = RAW / "advisories_canada" / f"{r['source_code']}.json"
+        worst, kind = int(r["advisory_state"]), ""
+        if p.exists():
+            d = _json.loads(p.read_text(encoding="utf-8"))["data"]
+            kind = d.get("update-metadata", "")
+            heads = re.findall(r'class="AdvisoryContainer RegionalAdv"><h3>([^<]+)</h3>',
+                               d["eng"].get("advisories") or "")
+            for h in heads:
+                for phrase, lv in REGIONAL_PHRASE.items():
+                    if phrase in h.lower():
+                        worst = max(worst, lv)
+        rows.append({"iso3": r["iso3"], "ca_worst": worst, "ca_updated": r["date_published"],
+                     "ca_update_type": kind})
+    ca = pd.DataFrame(rows).groupby("iso3").agg({"ca_worst": "max", "ca_updated": "max",
+                                                  "ca_update_type": "first"})
+    us = read_tidy("advisory_us").dropna(subset=["iso3", "level"])
+    txt = us["description_html"].fillna("").str.replace(r"<[^>]+>", " ", regex=True)
+    us = us.assign(us_worst=np.maximum.reduce([
+        us["level"].astype(int) - 1,
+        np.where(txt.str.contains(r"(?i)do not travel to"), 3, 0),
+        np.where(txt.str.contains(r"(?i)reconsider travel to"), 2, 0)]),
+        us_unnamed_areas=txt.str.contains(r"(?i)some areas have increased risk"),
+        us_updated=us["pub_date"])
+    us = us.groupby("iso3").agg({"us_worst": "max", "us_unnamed_areas": "max", "us_updated": "max"})
+    uk = read_tidy("advisory_uk").dropna(subset=["iso3"])
+    st = uk["alert_status"].fillna("")
+    uk = uk.assign(uk_worst=np.maximum.reduce([
+        uk["alert_status"].map(uk_level).str[0],
+        np.where(st.str.contains("avoid_all_travel_to_parts"), 3, 0),
+        np.where(st.str.contains("avoid_all_but_essential_travel_to_parts"), 2, 0)]),
+        uk_updated=uk["public_updated_at"])
+    uk = uk.groupby("iso3").agg({"uk_worst": "max", "uk_updated": "max"})
+    return ca.join(us, how="outer").join(uk, how="outer")
+
+
 def clean() -> pd.DataFrame:
     """Harmonize scales and assemble one country-level table keyed by ISO3.
 
@@ -377,6 +513,10 @@ def clean() -> pd.DataFrame:
     name_cols = ["name_ca", "name_us", "name_uk"]
     t["name"] = t["name"].fillna(adv[name_cols].bfill(axis=1).iloc[:, 0].reindex(rows))
     t = t.join(adv.drop(columns=name_cols))
+    det = _advisory_detail()
+    t = t.join(det.reindex(t.index))
+    for k in ("ca", "us", "uk"):            # worst level only where the issuer rates the place
+        t[f"{k}_worst"] = t[f"{k}_worst"].where(t[f"{k}_level"].notna())
     for label, p in parts.items():
         for iso in p.index.difference(t.index):
             _note("orphan_measure", iso, f"{label} data but no advisory and not a WB "

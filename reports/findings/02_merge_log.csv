@@ -1,24 +1,12 @@
 step,iso3,detail
 advisory_copy,PSE,canada: 'Israel and Palestine' (level 2) copied from ISR
 advisory_many_to_one,PSE,"us: Gaza=3, The West Bank=2 -> 3 (max)"
-indicator_stale,SYR,homicide: latest value is 2010 (< 2013); set missing
-indicator_stale,GIB,homicide: latest value is 2010 (< 2013); set missing
-indicator_stale,PNG,homicide: latest value is 2010 (< 2013); set missing
-indicator_stale,CHI,homicide: latest value is 2010 (< 2013); set missing
-indicator_stale,KHM,homicide: latest value is 2011 (< 2013); set missing
-indicator_stale,VNM,homicide: latest value is 2011 (< 2013); set missing
-indicator_stale,MOZ,homicide: latest value is 2011 (< 2013); set missing
-indicator_stale,STP,homicide: latest value is 2011 (< 2013); set missing
-indicator_stale,THA,homicide: latest value is 2011 (< 2013); set missing
-indicator_stale,TUV,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,NER,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,ETH,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,ERI,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,MWI,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,KIR,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,LBR,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,SSD,homicide: latest value is 2012 (< 2013); set missing
-indicator_stale,VIR,homicide: latest value is 2012 (< 2013); set missing
+homicide_calibration,,"log(UNODC) = -0.196 + 0.913 log(WHO), n=136 places with UNODC 2018+ and WHO"
+indicator_stale,CHI,"homicide: latest UNODC 2010, no WHO estimate; set missing"
+indicator_stale,GIB,"homicide: latest UNODC 2010, no WHO estimate; set missing"
+indicator_stale,TUV,"homicide: latest UNODC 2012, no WHO estimate; set missing"
+indicator_stale,VIR,"homicide: latest UNODC 2012, no WHO estimate; set missing"
+conflict_weighting,,"70 months 2021-01 to 2026-10, half-life 12 months"
 capital_override,PSE,"capital coordinates set by hand: 31.9, 35.2"
 uk_rebase_continuity,,deaths: Spearman 2022 vs 2023 = 0.92
 uk_rebase_continuity,,detentions: Spearman 2022 vs 2023 = 0.90
