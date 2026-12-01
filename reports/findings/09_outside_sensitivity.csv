@@ -1,0 +1,7 @@
+issuer,sample,n,rho_stability,rho_serious,qwk_full,qwk_stability,coef_political_stability,coef_homicide,coef_road_deaths,coef_conflict_total,mena_resid
+canada,common 209,209,-0.745,0.529,0.717,0.721,-1.78,0.17,0.43,0.55,0.67
+canada,plus partly rated,218,-0.745,0.511,0.728,0.725,-1.76,0.13,0.44,0.55,0.65
+us,common 209,209,-0.7,0.524,0.704,0.699,-1.56,0.4,0.3,0.74,0.74
+us,plus partly rated,212,-0.698,0.522,0.703,0.7,-1.58,0.38,0.29,0.73,0.74
+uk,common 209,209,-0.713,0.48,0.641,0.678,-2.08,0.3,0.03,0.23,0.32
+uk,plus partly rated,213,-0.71,0.486,0.649,0.681,-2.07,0.28,0.05,0.23,0.32

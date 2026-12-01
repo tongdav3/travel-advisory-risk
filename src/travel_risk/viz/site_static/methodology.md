@@ -201,9 +201,17 @@ measured harm supports, by 0.3-0.7 of a level.
   is not counted.
 
 **Places rated by only one or two governments** (Canada, the US and the UK themselves,
-Greenland, Puerto Rico, Monaco...) are shown on the globe with the ratings they have. Where
-the data allow, their gap is *estimated* with the same models, fitted on the 209 places
-all three rate. They are left out of every statistic, leaderboard and comparison.
+Greenland, Puerto Rico, Monaco...) are shown on the globe with the ratings they have. The
+ten with enough data get full profiles: their gaps are *estimated* with the same models,
+fitted on the 209 places all three rate. They are left out of the statistics and
+leaderboards for two reasons:
+- comparisons between governments need all three ratings;
+- each government's missing rating is always its own country, which would make the
+  government comparisons lopsided.
+
+As a check, the analyses that look at one government at a time were re-run with these
+places included (9 extra places for Canada, 3 for the US, 4 for the UK). No result
+changed by more than 0.04.
 
 ### Phase 10 - What kills travelers vs. what the warnings say
 

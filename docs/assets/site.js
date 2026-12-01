@@ -108,7 +108,9 @@
   let gMode = "gap";
   let selected = null;
   let rot = { lon: -20, lat: 18 };
-  let spinning = !REDUCED, paused = false, timer = null;
+  // The globe spins unless something is selected, the globe is being dragged, the cursor
+  // rests on a country, or it is off screen; it resumes a moment after a drag ends.
+  let offscreen = false, dragging = false, idleAfter = 0, timer = null;
 
   function globeFigure() {
     const p = P();
@@ -205,19 +207,22 @@
     }
   }
   function spinStep() {
-    if (!spinning || paused || page !== "home") return;
+    if (REDUCED || selected || dragging || hovered || offscreen || page !== "home" || performance.now() < idleAfter) return;
     rot.lon = ((rot.lon + 180 + 0.35) % 360) - 180;
     Plotly.relayout(gEl, { "geo.projection.rotation.lon": rot.lon });
   }
-  function startSpin() { if (!timer && spinning) timer = setInterval(spinStep, 60); }
-  function stopSpin() { spinning = false; clearInterval(timer); timer = null; }
-  gEl.addEventListener("mouseenter", () => { paused = true; });
-  gEl.addEventListener("mouseleave", () => { paused = false; });
+  function startSpin() { if (!timer && !REDUCED) timer = setInterval(spinStep, 60); }
+  const pauseBriefly = () => { idleAfter = performance.now() + 1200; };
+  gEl.addEventListener("mouseleave", () => { if (hovered) { hovered = null; restyleOutline(); panel(selected); } });
   let downAt = null, dragged = false;
-  gEl.addEventListener("pointerdown", (e) => { stopSpin(); downAt = [e.clientX, e.clientY]; dragged = false; });
+  gEl.addEventListener("pointerdown", (e) => { dragging = true; downAt = [e.clientX, e.clientY]; dragged = false; });
   gEl.addEventListener("pointermove", (e) => { if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) dragged = true; });
-  gEl.addEventListener("pointerup", () => { downAt = null; setTimeout(() => { dragged = false; }, 50); });
-  new IntersectionObserver((es) => { paused = !es[0].isIntersecting; }, { threshold: 0.1 }).observe(gEl);
+  window.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false; downAt = null; pauseBriefly();
+    setTimeout(() => { dragged = false; }, 50);
+  });
+  new IntersectionObserver((es) => { offscreen = !es[0].isIntersecting; }, { threshold: 0.1 }).observe(gEl);
 
   function mapCentroid(code) {
     const t = window.PlotlyGeoAssets?.topojson?.world_110m;
@@ -239,11 +244,11 @@
     requestAnimationFrame(step);
   }
   function deselect() {
-    selected = null; restyleOutline(); panel(hovered);
+    selected = null; restyleOutline(); panel(hovered); pauseBriefly();
   }
   function select(code, fly = true) {
     if (!known(code)) return;
-    selected = code; stopSpin(); panel(code); restyleOutline();
+    selected = code; panel(code); restyleOutline();
     if (fly) flyTo(code);
   }
   $("globe-search").addEventListener("change", (e) => { const c = lookup(e.target); if (c) { select(c); e.target.value = ""; } });
@@ -302,12 +307,12 @@
     const c = C[code];
     const rows = ISSUERS.map(([k, n]) => `<div class="lv-row"><span class="who">${n}</span>${badge(c.levels[k])}<span>${esc(c.level_text[k])}</span></div>`).join("");
     const gaps = ISSUERS.map(([k, n]) => {
-      const g = GAP[k][code];
+      const g = gapOf(k, code);
       return g ? `${n} <b style="color:var(--${g[0] > 0 ? "more" : "less"})">${signed(g[0])}</b>` : `${n} –`;
     }).join(" · ");
     const why = firstCaveat(code);
     el.innerHTML = `<p class="eyebrow">${code === selected ? "Selected" : "Country"}</p><h2>${esc(c.name)}</h2>
-      <p class="sub">${esc(c.region || "")}${c.archetype ? " · " + esc(c.archetype) : ""}</p>
+      <p class="sub">${c.outside ? `Rated by ${U[code].n_rated} of the 3 governments · gaps estimated` : esc(c.region || "") + (c.archetype ? " · " + esc(c.archetype) : "")}</p>
       <div class="levels">${rows}</div>
       <p class="gap-line">Gap vs. data: ${gaps}</p>
       ${why ? `<p class="why">${why}</p>` : ""}
@@ -445,6 +450,13 @@
   // ================================================================== profile
   const sel = $("country-select");
   D.order.forEach(([code, name]) => sel.add(new Option(name, code)));
+  const outsideCodes = Object.keys(C).filter((c) => C[c].outside).sort((a, b) => C[a].name.localeCompare(C[b].name));
+  if (outsideCodes.length) {
+    const grp = document.createElement("optgroup");
+    grp.label = "Rated by one or two governments";
+    outsideCodes.forEach((c) => grp.appendChild(new Option(C[c].name, c)));
+    sel.appendChild(grp);
+  }
   sel.addEventListener("change", () => openProfile(sel.value));
   $("profile-search").addEventListener("change", (e) => { const c = lookup(e.target); if (c) { e.target.value = ""; openProfile(c); } });
   const TRANSITION = REDUCED ? undefined : { duration: 450, easing: "cubic-in-out" };
@@ -453,7 +465,8 @@
     const cv = CAV[code];
     const el = $("why");
     if (!cv) {
-      el.innerHTML = `<h2>Is there a gap?</h2><p>Each government's level is within half a level of what the measured dangers support${GAP.all[code] ? "" : " (or there is too little data to judge)"}.</p>`;
+      el.innerHTML = `<h2>Is there a gap?</h2><p>Each government's level is within half a level of what the measured dangers support${gapOf("all", code) ? "" : " (or there is too little data to judge)"}.</p>`
+        + (C[code] && C[code].outside ? `<p class="note">Estimated with each government's model fitted on the 209 places all three rate.</p>` : "");
       return;
     }
     const chips = cv.gaps.map((g) => `<span class="gapchip ${g.dir}">${{ canada: "Canada", us: "US", uk: "UK" }[g.issuer]}: warned ${g.dir} (${signed(g.resid)} levels)</span>`).join("");
@@ -496,9 +509,19 @@
   }
   function renderProfile() {
     const unr = !C[iso] && U[iso];
-    $("c-unrated").hidden = !unr; $("c-rated").hidden = Boolean(unr);
+    const outside = Boolean(C[iso] && C[iso].outside);
+    $("c-unrated").hidden = !(unr || outside); $("c-rated").hidden = Boolean(unr);
     if (unr) return renderUnrated(U[iso]);
     const c = C[iso];
+    if (outside) {
+      const u = U[iso];
+      $("c-unrated").innerHTML = `<h2>Outside the main comparison</h2>
+        <p>${esc([u.context, u.status].filter(Boolean).join(" "))}</p>
+        <p>The profile below is complete, but because not all three governments rate this place it
+          is left out of the statistics, leaderboards and government comparisons. Its gaps are
+          estimated with each government's model fitted on the 209 places all three rate, and its
+          kind of danger and percentiles are measured against those places.</p>`;
+    }
     const t = T();
     sel.value = iso;
     document.title = `${c.name} · Travel warnings vs. measured risk`;
@@ -556,7 +579,12 @@
         mixEl.on("plotly_hover", (e) => spotlight(mixEl, e.points[0].curveNumber));
         mixEl.on("plotly_unhover", () => spotlight(mixEl, null));
       });
-    } else { Plotly.purge(mixEl); mixEl.hidden = true; $("c-nomix").hidden = false; }
+    } else {
+      Plotly.purge(mixEl); mixEl.hidden = true; $("c-nomix").hidden = false;
+      $("c-nomix").textContent = iso === "USA"
+        ? "These records cover US citizens who died abroad, so there is no comparison for the US itself."
+        : "Fewer than 10 recorded US deaths from these five causes (2002-2023), so no comparison is shown.";
+    }
 
     const exRows = ISSUERS.map(([k, name]) => { const e = c.expected[k] || {};
       return `<tr><td>${name}</td><td class="num">${fmt(e.actual, 0)}</td><td class="num">${fmt(e.harm)}</td><td class="num">${fmt(e.full)}</td><td>${esc(e.label || "")}</td></tr>`; }).join("");
@@ -566,12 +594,69 @@
   }
 
   // ================================================================== kinds
+  const K = D.kinds;
+  const KSHORT = Object.fromEntries(K.kinds.map((k) => [k.key, k.name]));
   const archSel = $("arch-select");
-  Object.keys(D.templates.light.archmaps).forEach((n) => archSel.add(new Option(n, n)));
+  Object.keys(D.templates.light.archmaps).forEach((n) => archSel.add(new Option(KSHORT[n] || n, n)));
   archSel.value = "Road danger + high perceived";
   archSel.addEventListener("change", () => plot("ch-archmap", surfaceTemplate(copy(T().archmaps[archSel.value]))));
-  $("arch-table").innerHTML = `<thead><tr><th>Kind of danger</th><th class="num">Canada average level</th><th class="num">US</th><th class="num">UK</th><th class="num">Places</th></tr></thead><tbody>` +
-    D.archetype_table.map((r) => `<tr><td>${esc(r[0])}</td>${r.slice(1, 4).map((v) => `<td class="num">${fmt(v)}</td>`).join("")}<td class="num">${r[4]}</td></tr>`).join("") + "</tbody>";
+  const byKey = Object.fromEntries(K.kinds.map((k) => [k.key, k]));
+  const lvRange = (k) => { const v = ISSUERS.map(([i]) => k.levels[i]); return `${Math.min(...v).toFixed(1)}-${Math.max(...v).toFixed(1)}`; };
+  $("kinds-numbers").innerHTML = [
+    [byKey["Armed conflict + high perceived"].levels.canada.toFixed(1), "average Canada level for armed-conflict places"],
+    [byKey["Road danger + high perceived"].levels.canada.toFixed(1), "for road-danger places"],
+    [byKey["Violent crime + high perceived"].levels.canada.toFixed(1), "for violent-crime places"],
+    [byKey["Middling"].levels.canada.toFixed(1), "for middling places"],
+  ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
+  $("kinds-none").textContent = `${K.kinds.reduce((a, k) => a + k.n, 0)} of the 209 rated places have enough data to be grouped; the other ${K.n_none} miss two or more of the four measures.`;
+  const DIMS = [["homicide", "Murder"], ["road", "Road deaths"], ["conflict", "War deaths"], ["perceived", "Feels unsafe"]];
+  const rawOf = (k, d) => (d === "perceived" ? "survey index" : d === "conflict" ? `typical ${k.typical[d]} per 100,000 (all places: ${K.overall[d]})`
+                                                : `typical ${k.typical[d]} per 100,000 (all places: ${K.overall[d]})`);
+  $("kind-cards").innerHTML = K.kinds.map((k) => {
+    const reg = k.regions.map(([r, v]) => `${esc(r)} ${pct(v)}`).join(", ");
+    const ex = k.examples.map(([c, n]) => `<a href="#profile/${c}">${esc(n)}</a>`).join(", ");
+    const defining = DIMS.filter(([d]) => k.z[d] >= 1).map(([d, n]) => `${n.toLowerCase()} ${signed(k.z[d])}`).join(", ");
+    const vs = k.key === "Middling" ? "The comparison group."
+      : ISSUERS.map(([i, n]) => { const v = k.vs_middling[i]; if (!v) return ""; const clear = v[1] > 0 || v[2] < 0;
+          return `${n} ${signed(v[0])}${clear ? "" : " (could be chance)"}`; }).filter(Boolean).join("; ");
+    return `<div class="kind-card"><h3>${esc(k.name)}</h3><p class="n">${k.n} places</p><p>${esc(k.desc)}</p>
+      <dl><dt>Stands out on</dt><dd>${defining || "nothing: every measure near or below typical"}</dd>
+      <dt>Typical murder rate</dt><dd>${k.typical.homicide} per 100,000 (all places: ${K.overall.homicide})</dd>
+      <dt>Typical road deaths</dt><dd>${k.typical.road} per 100,000 (all places: ${K.overall.road})</dd>
+      <dt>Where</dt><dd>${reg}</dd>
+      <dt>Average level</dt><dd>Canada ${k.levels.canada.toFixed(1)} · US ${k.levels.us.toFixed(1)} · UK ${k.levels.uk.toFixed(1)}</dd>
+      <dt>vs. middling</dt><dd>${vs}</dd></dl>
+      <p class="ex"><span class="note">Examples:</span> ${ex}</p></div>`;
+  }).join("");
+  $("kinds-takeaway").textContent = `All three governments warn far more about armed-conflict places than middling ones (Canada and the US by about ${byKey["Armed conflict + high perceived"].vs_middling.canada[0].toFixed(1)} levels, the UK by ${byKey["Armed conflict + high perceived"].vs_middling.uk[0].toFixed(1)}). Places dangerous mainly for road crashes or murder get roughly middling warnings: at most a third of a level more, and within what chance could produce. Calm places get about half a level less.`;
+  $("arch-table").innerHTML = `<thead><tr><th>Kind of danger</th><th class="num">Places</th><th class="num">Canada average level</th><th class="num">US</th><th class="num">UK</th></tr></thead><tbody>` +
+    K.kinds.map((k) => `<tr><td>${esc(k.name)}</td><td class="num">${k.n}</td>${ISSUERS.map(([i]) => `<td class="num">${k.levels[i].toFixed(2)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  function drawKinds() {
+    const p = P();
+    const ks = K.kinds;
+    plot("ch-kinds-heat", { data: [{ type: "heatmap", x: DIMS.map(([, n]) => n), y: ks.map((k) => k.name),
+        z: ks.map((k) => DIMS.map(([d]) => k.z[d])), zmin: -2.5, zmax: 2.5,
+        colorscale: [[0, p.less], [0.5, p.mid], [1, p.more]], showscale: false, xgap: 2, ygap: 2,
+        text: ks.map((k) => DIMS.map(([d]) => signed(k.z[d]))), texttemplate: "%{text}", textfont: { color: p.text, size: 13 },
+        customdata: ks.map((k) => DIMS.map(([d]) => rawOf(k, d))),
+        hovertemplate: "<b>%{y}</b> · %{x}<br>%{text} SD from typical<br>%{customdata}<extra></extra>" }],
+      layout: layout({ yaxis: Object.assign(layout().yaxis, { autorange: "reversed", tickfont: { color: p.text, size: 12 }, showgrid: false }),
+        xaxis: Object.assign(layout().xaxis, { side: "top", showgrid: false, tickfont: { color: p.text, size: 12 } }), margin: { l: 10, r: 10, t: 30, b: 10 } }) });
+    const others = ks.filter((k) => k.key !== "Middling");
+    const off = [-0.22, 0, 0.22];
+    plot("ch-kinds-diff", { data: ISSUERS.map(([i, n], j) => ({ type: "scatter", mode: "markers", name: n,
+        x: others.map((k) => k.vs_middling[i][0]), y: others.map((_, r) => r + off[j]),
+        error_x: { type: "data", symmetric: false, array: others.map((k) => k.vs_middling[i][2] - k.vs_middling[i][0]),
+                   arrayminus: others.map((k) => k.vs_middling[i][0] - k.vs_middling[i][1]), color: p.series[j], thickness: 1.2, width: 0 },
+        marker: { color: p.series[j], size: 9 }, customdata: others.map((k) => [k.name, k.vs_middling[i][1], k.vs_middling[i][2]]),
+        hovertemplate: `<b>${n}</b> · %{customdata[0]}<br>%{x:+.2f} levels vs. middling (%{customdata[1]:+.2f} to %{customdata[2]:+.2f})<extra></extra>` })),
+      layout: layout({ showlegend: true, legend: { orientation: "h", x: 0, y: 1.1, font: { color: p.muted } },
+        yaxis: Object.assign(layout().yaxis, { tickvals: others.map((_, r) => r), ticktext: others.map((k) => k.name), autorange: "reversed", showgrid: false, tickfont: { color: p.text, size: 12 } }),
+        xaxis: Object.assign(layout().xaxis, { zeroline: true, zerolinecolor: p.text, title: { text: "Warning level vs. middling places (levels)", font: { color: p.muted, size: 12 } } }),
+        margin: { l: 10, r: 10, t: 30, b: 40 } }) });
+    plot("ch-archmulti", surfaceTemplate(copy(T().archmulti)));
+    plot("ch-archmap", surfaceTemplate(copy(T().archmaps[archSel.value])));
+  }
 
   // ================================================================== methodology
   $("toc").innerHTML = "<p>Contents</p>" + D.methodology.toc.map(([id, t]) => `<a href="#methodology" data-goto="${id}">${esc(t)}</a>`).join("");
@@ -686,7 +771,7 @@
     if (page === "profile") renderProfile();
     if (page === "leaderboard") { drawBoard(); drawTable(); }
     if (page === "governments") drawGovernments();
-    if (page === "kinds") { plot("ch-archmulti", surfaceTemplate(copy(T().archmulti))); plot("ch-archmap", surfaceTemplate(copy(T().archmaps[archSel.value]))); }
+    if (page === "kinds") drawKinds();
   }
   route();
 })();

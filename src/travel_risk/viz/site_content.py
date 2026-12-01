@@ -37,14 +37,16 @@ def _divergence() -> pd.DataFrame:
     return pd.read_csv(interpret.DIVERGENCE, keep_default_na=False, na_values=[""])
 
 
-def caveats() -> dict:
+def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> dict:
     """iso3 -> {"gaps": [...], "outside": [...], "context": [...]} for places where at
-    least one issuer's level differs from the level measured harm supports by GAP or more."""
+    least one issuer's level differs from the level measured harm supports by GAP or more.
+    Defaults to the common set; the site also passes the partly rated places with their
+    estimated gaps."""
     from travel_risk.models import train
-    a = train.load()
-    div = _divergence()
+    a = train.load() if a is None else a
+    div = _divergence() if div is None else div
     pop = _population()
-    med = a[["ind_homicide", "ind_road_deaths"]].median()
+    med = train.load()[["ind_homicide", "ind_road_deaths"]].median()   # typical among the common set
     tag = lambda iso, t: bool(a.at[iso, f"us_tag_{t}"]) if pd.notna(a.at[iso, f"us_tag_{t}"]) else False
     out = {}
     for iso, g in div.groupby("iso3"):
@@ -231,9 +233,11 @@ def _records(df: pd.DataFrame) -> list:
 
 def reliability() -> dict:
     from travel_risk.analysis import reliability as rl
+    from travel_risk.models.interpret import outside_places
     rel = rl.assess()
-    return {"by_country": rel,
-            "counts": pd.Series({k: v["rating"] for k, v in rel.items()}).value_counts().to_dict(),
+    counts = pd.Series({k: v["rating"] for k, v in rel.items()}).value_counts().to_dict()
+    rel.update(rl.assess(outside_places()))
+    return {"by_country": rel, "counts": counts,
             "coverage": _records(rl.coverage_table())}
 
 
@@ -267,7 +271,8 @@ def governments() -> dict:
 def tourism() -> dict:
     from travel_risk.analysis import tourism as tu
     from travel_risk.models import train
-    a = train.load()
+    from travel_risk.models.interpret import outside_places
+    a = pd.concat([train.load(), outside_places()])
     c = tu.correlations()
     return {
         "correlations": _records(c),
@@ -382,3 +387,67 @@ def unrated(rated: set) -> dict:
                     "n_rated": len(has), "gaps": gaps.get(iso),
                     "region": (row["region"].strip() if row is not None and isinstance(row.get("region"), str) else "")}
     return out
+
+
+# ------------------------------------------------------------------ kinds of danger page
+
+_KIND_TEXT = {
+    "Low risk": ("Low risk",
+                 "Below-average murder, road and war deaths, and people feel safe. Mostly Europe, "
+                 "plus the Gulf states, East Asia and Australasia."),
+    "Middling": ("Middling",
+                 "Close to the typical place on every measure. Nothing stands out; this is the "
+                 "group the others are compared with."),
+    "Road danger + high perceived": ("Road danger",
+                 "Road deaths far above typical, and people feel unsafe. Murder is a little above "
+                 "typical and there is little war. Almost all in Sub-Saharan Africa."),
+    "Violent crime + high perceived": ("Violent crime",
+                 "Murder rates far above typical, and people feel unsafe. Road and war deaths are "
+                 "about typical. Mostly Latin America and the Caribbean, plus South Africa."),
+    "Armed conflict + high perceived": ("Armed conflict",
+                 "War and political-violence deaths far above typical. Murder and road deaths are "
+                 "about typical, but data are often thin in war zones. Mexico is here because of "
+                 "deaths in fighting between cartels and the state."),
+}
+_KIND_ORDER = ["Low risk", "Middling", "Road danger + high perceived",
+               "Violent crime + high perceived", "Armed conflict + high perceived"]
+
+
+def kinds() -> dict:
+    """Per kind of danger: plain name and description, its profile on the four measures
+    (average distance from typical, in standard deviations), typical raw values, where the
+    places are, examples, average warning levels, and the difference from Middling."""
+    from travel_risk.analysis import clustering as cl
+    a = cl.load()
+    X = cl.design(a)
+    ar = pd.read_csv(vd.PROCESSED / "archetypes.csv", index_col="iso3")
+    prof = pd.read_csv(vd.REPORTS / "06_archetype_profiles.csv").set_index("name")
+    con = pd.read_csv(vd.REPORTS / "06_rating_contrasts.csv")
+    con = con[con["sample"] == "all"]
+    pop = _population()
+    j = a.join(ar["archetype"]).join(X.add_prefix("z_"))
+    out = []
+    for name in _KIND_ORDER:
+        m = j[j["archetype"] == name]
+        short, desc = _KIND_TEXT[name]
+        reg = m["region"].str.strip().value_counts(normalize=True)
+        ex = pop.reindex(m.index).sort_values(ascending=False).index[:6]
+        diff = {r.issuer.lower(): [r.diff_vs_baseline, r.ci_low, r.ci_high]
+                for r in con[con["archetype"] == name].itertuples()}
+        out.append({
+            "key": name, "name": short, "desc": desc, "n": int(len(m)),
+            "z": {d: round(float(m[f"z_{d}"].mean()), 2) for d in ["homicide", "road", "conflict", "perceived"]},
+            "typical": {"homicide": round(float(m["ind_homicide"].median()), 1),
+                        "road": round(float(m["ind_road_deaths"].median()), 1),
+                        "conflict": round(float(m["ind_conflict_total"].median()), 2)},
+            "regions": [[r, round(float(s), 2)] for r, s in reg.head(2).items()],
+            "examples": [[i, vd.display_name(a.at[i, "name"])] for i in ex],
+            "levels": {k: round(float(prof.at[name, c]), 2) for k, c in
+                       [("canada", "ca_level"), ("us", "us_level"), ("uk", "uk_level")]},
+            "stability": round(float(prof.at[name, "political_stability"]), 2),
+            "vs_middling": diff,
+        })
+    overall = {"homicide": round(float(a["ind_homicide"].median()), 1),
+               "road": round(float(a["ind_road_deaths"].median()), 1),
+               "conflict": round(float(a["ind_conflict_total"].median()), 2)}
+    return {"kinds": out, "overall": overall, "n_none": int(len(a) - sum(k["n"] for k in out))}

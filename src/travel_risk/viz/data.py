@@ -13,6 +13,7 @@ build() gathers what the dashboard shows into four small files under data/proces
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from travel_risk.config import load_config, resolve
@@ -118,6 +119,39 @@ def build() -> dict[str, pd.DataFrame]:
     PROCESSED.mkdir(parents=True, exist_ok=True)
     for k, v in out.items():
         v.to_csv(FILES[k], index=False)
+    return out
+
+
+def outside_countries() -> pd.DataFrame:
+    """The countries table (same columns as build()'s) for places rated by one or two
+    issuers with enough data: shown with full profiles, never in pooled statistics."""
+    from travel_risk.analysis import clustering
+    from travel_risk.models import interpret
+    a = interpret.outside_places()
+    tags = [c for c in a.columns if c.startswith("us_tag_")]
+    cols = (["name", "region", "income_group", "ca_level", "us_level", "uk_level",
+             "ca_regional", "uk_regional", "serious_index", "perceived_index"]
+            + [c for c, _, _ in PROFILE if c != "perceived_index"])
+    c = a[cols].copy()
+    c["name"] = c["name"].map(display_name)
+    c["region"] = c["region"].str.strip()
+    c["archetype"] = clustering.assign(a).reindex(c.index).fillna("No archetype (too little data)")
+    c["uncertain"] = False
+    c["us_tags"] = a[tags].apply(
+        lambda r: ", ".join(t.replace("us_tag_", "").replace("_", " ")
+                            for t in tags if r[t] is True or r[t] == 1), axis=1)
+    c.index.name = "iso3"
+    return c.reset_index()
+
+
+def percentiles_against(reference: pd.DataFrame, places: pd.DataFrame) -> pd.DataFrame:
+    """Danger percentiles of `places` measured against the rated `reference` places."""
+    out = pd.DataFrame(index=places["iso3"])
+    for col, _, more_is_worse in PROFILE:
+        ref = reference[col].dropna().to_numpy()
+        sign = 1 if more_is_worse else -1
+        out[col] = [((sign * ref) <= sign * v).mean() * 100 if pd.notna(v) else np.nan
+                    for v in places[col]]
     return out
 
 

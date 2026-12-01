@@ -27,6 +27,7 @@ import pandas as pd
 import plotly
 import plotly.io as pio
 
+from travel_risk.models import interpret
 from travel_risk.viz import charts, site_content
 from travel_risk.viz import data as vd
 
@@ -82,10 +83,13 @@ def _templates(d: dict, dark: bool) -> dict:
     }
 
 
-def _country_data(d: dict) -> dict:
-    c = d["countries"].set_index("iso3")
-    pct = vd.percentiles(d["countries"])
-    div = d["divergence"].set_index(["iso3", "issuer"])
+def _country_data(d: dict, countries: pd.DataFrame | None = None,
+                  divergence: pd.DataFrame | None = None, pct: pd.DataFrame | None = None) -> dict:
+    """Profile data per place. Defaults to the common set; the partly rated places pass
+    their own table, estimated gaps and percentiles against the common set."""
+    c = (d["countries"] if countries is None else countries).set_index("iso3")
+    pct = vd.percentiles(d["countries"]) if pct is None else pct
+    div = (d["divergence"] if divergence is None else divergence).set_index(["iso3", "issuer"])
     mix = d["mix"]
     out = {}
     for iso, r in c.iterrows():
@@ -124,6 +128,17 @@ def _country_data(d: dict) -> dict:
             else [_num(r["serious_index"]), _num(r["perceived_index"])],
             "profile": prof, "expected": exp, "mix": mixd,
         }
+    return out
+
+
+def _outside_data(d: dict) -> dict:
+    """Full profiles for places rated by one or two issuers with enough data, flagged
+    `outside` (their gaps are estimated; they are in no statistic or leaderboard)."""
+    oc = vd.outside_countries()
+    div = interpret.outside_gaps()
+    out = _country_data(d, oc, div, vd.percentiles_against(d["countries"], oc))
+    for v in out.values():
+        v["outside"] = True
     return out
 
 
@@ -343,18 +358,20 @@ def build(out: Path = DOCS) -> Path:
     assets.mkdir(parents=True, exist_ok=True)
     payload = {
         "templates": {"light": _templates(d, False), "dark": _templates(d, True)},
-        "countries": _country_data(d),
+        "countries": {**_country_data(d), **_outside_data(d)},
         "order": d["countries"].sort_values("name")[["iso3", "name"]].values.tolist(),
         "consensus": _consensus_rows(d),
         "archetype_table": _archetype_table(d),
         "methodology": site_content.methodology_html(),
-        "caveats": site_content.caveats(),
+        "caveats": {**site_content.caveats(),
+                    **site_content.caveats(interpret.outside_places(), interpret.outside_gaps())},
         "leaderboards": site_content.leaderboards(),
         "coords": site_content.coordinates(),
         "unrated": site_content.unrated(set(d["countries"]["iso3"])),
         "reliability": site_content.reliability(),
         "governments": site_content.governments(),
         "tourism": site_content.tourism(),
+        "kinds": site_content.kinds(),
         "overview": _overview(d),
         "sources": _sources(),
         "help": LABEL_HELP,

@@ -240,6 +240,26 @@ def plot(a: pd.DataFrame, res: dict) -> None:
     plt.close(fig)
 
 
+def assign(new: pd.DataFrame) -> pd.Series:
+    """Kind of danger for places outside the clustered set (display only): the nearest
+    centroid of the k-means fit on the rated places, by the same rules as cluster(): a
+    complete row takes the nearest centroid; a row missing one dimension only those whose
+    defining dimension it has and is at least average; more missing -> no kind."""
+    res = cluster(design(load()))
+    cent = res["centroids"]
+    dims = [c for c in cent.columns if c in SHORT.values()]
+    lead = {c: LEAD_DIM.get(cent.at[c, "name"].split(" + ")[0]) for c in cent.index}
+    out = {}
+    for iso, row in design(new).iterrows():
+        have = row.dropna().index
+        if len(have) < len(dims) - 1:
+            continue
+        allowed = list(cent.index) if len(have) == len(dims) else             [c for c in cent.index if lead[c] is None or (lead[c] in have and row[lead[c]] >= 0)]
+        d = ((cent.loc[allowed, have] - row[have]) ** 2).sum(axis=1)
+        out[iso] = cent.at[d.idxmin(), "name"]
+    return pd.Series(out, dtype=object)
+
+
 def run() -> dict:
     a = load()
     X = design(a)

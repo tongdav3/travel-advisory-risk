@@ -209,7 +209,8 @@ def archetype_multiples(countries: pd.DataFrame, dark: bool = False) -> go.Figur
                          "Violent crime + high perceived", "Armed conflict + high perceived"]
              if a in set(c["archetype"])]
     size = countries["archetype"].value_counts()
-    fig = make_subplots(rows=2, cols=3, subplot_titles=[f"{n} ({size[n]} places)"
+    short = lambda n: n.replace(" + high perceived", "")
+    fig = make_subplots(rows=2, cols=3, subplot_titles=[f"{short(n)} ({size[n]} places)"
                                                         for n in names],
                         shared_xaxes=True, shared_yaxes=True,
                         horizontal_spacing=0.04, vertical_spacing=0.12)
@@ -223,11 +224,11 @@ def archetype_multiples(countries: pd.DataFrame, dark: bool = False) -> go.Figur
             x=sel["serious_index"], y=sel["perceived_index"], mode="markers",
             marker=dict(size=8, color=s[0], line=dict(width=1, color=k["surface"])),
             customdata=sel[["name"]], showlegend=False,
-            hovertemplate="<b>%{customdata[0]}</b><br>serious %{x:.2f}, perceived %{y:.2f}"
+            hovertemplate="<b>%{customdata[0]}</b><br>counted deaths %{x:+.2f}, feels unsafe %{y:+.2f}"
                           "<extra></extra>"), r + 1, col + 1)
     fig.update_annotations(font=dict(size=12, color=k["text"]))
-    fig.update_xaxes(title_text="Serious harm (SD)", row=2)
-    fig.update_yaxes(title_text="Perceived (SD)", col=1)
+    fig.update_xaxes(title_text="Counted deaths (0 = typical)", row=2)
+    fig.update_yaxes(title_text="Feels unsafe (0 = typical)", col=1)
     return _style(fig, dark, 560)
 
 

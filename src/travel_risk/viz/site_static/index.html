@@ -308,13 +308,57 @@
 <main id="kinds" class="page" hidden>
   <div class="wrap">
     <h1 class="page-title">Kinds of danger</h1>
-    <p class="dek">Countries grouped by the kind of danger they pose, not just the amount (k-means
-      clustering on murder, road and conflict death rates and perceived danger). Each panel shows
-      one group against all other places in gray.</p>
+    <p class="dek">Two places can be equally dangerous in very different ways: one through road
+      crashes, another through murder, another through war. Here every place is grouped by the
+      <em>kind</em> of danger it poses, then the groups are compared with the warnings.</p>
+
+    <div class="numbers" id="kinds-numbers"></div>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>How the groups were made</h3>
+        <p>Each place was described by four numbers: its murder rate, road-death rate, war and
+          political-violence death rate, and how unsafe people say it feels. Each number is
+          measured as a distance from the typical place, so that very different units can be
+          compared. A clustering method (k-means) then sorted the places into five groups whose
+          members have similar profiles.</p>
+        <p>The groups were checked against data not used to make them: road crashes really are a
+          bigger share of US deaths in road-danger places, homicide in violent-crime places, and
+          terrorism and war in armed-conflict places.</p>
+        <p class="note" id="kinds-none"></p>
+      </div>
+      <div class="finding-chart">
+        <div id="ch-kinds-heat" class="chart" style="height:300px"></div>
+        <p class="note">What defines each group. Each cell is the group's average distance from
+          the typical place, in standard deviations (a common measure of spread): 0 = typical,
+          +1 = clearly above, +2 or more = extreme. Hover for typical raw rates.</p>
+      </div>
+    </article>
+
+    <h2 class="section-title">The five groups</h2>
+    <div class="kind-cards" id="kind-cards"></div>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>How the governments treat each kind</h3>
+        <p id="kinds-takeaway"></p>
+        <p class="note">Average warning level of the places in each group, on the common 0-3
+          scale (0 = normal precautions, 1 = extra caution, 2 = avoid non-essential travel, 3 =
+          do not travel). Middling places are the reference: the bars show how much higher or
+          lower each group is warned, with a 95% range. A range crossing zero means the
+          difference could be chance.</p>
+      </div>
+      <div class="finding-chart"><div id="ch-kinds-diff" class="chart" style="height:330px"></div></div>
+    </article>
+    <div class="table-wrap"><table id="arch-table"></table></div>
+
+    <h2 class="section-title">Where each group sits</h2>
+    <p class="note">Each panel highlights one group among all rated places. Across: the counted-deaths
+      score (murder, road and war deaths combined). Up: how unsafe people say it feels. Both are
+      distances from the typical place (0), in standard deviations.</p>
     <section class="block"><div id="ch-archmulti" class="chart" style="height:560px"></div></section>
     <div class="board-tools"><label class="note">Show on the map <select id="arch-select"></select></label></div>
     <section class="block"><div id="ch-archmap" class="chart" style="height:430px"></div></section>
-    <div class="table-wrap"><table id="arch-table"></table></div>
   </div>
 </main>
 

@@ -32,9 +32,10 @@ def rate(majors: int, minors: int, n_missing: int) -> str:
     return "High"
 
 
-def assess() -> dict:
-    """iso3 -> {"rating": High|Medium|Low, "items": [{"measure", "note", "severity"}]}."""
-    a = t.load()
+def assess(a: pd.DataFrame | None = None) -> dict:
+    """iso3 -> {"rating": High|Medium|Low, "items": [{"measure", "note", "severity"}]}.
+    `a` defaults to the places all three issuers rate."""
+    a = t.load() if a is None else a
     pop = _population()
     from travel_risk.analysis.harm_mix import death_mix
     dm = death_mix()

@@ -322,18 +322,31 @@ def localization(div: pd.DataFrame, top: int = 15) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def all_places() -> pd.DataFrame:
+    """Features and indices for every place any issuer rates (the 209 common places plus
+    those rated by one or two issuers)."""
+    from travel_risk.features import build
+    kw = dict(index_col="iso3", keep_default_na=False, na_values=[""])
+    return pd.read_csv(build.FEATURES, **kw).join(pd.read_csv(build.INDICES, **kw))
+
+
+def outside_places() -> pd.DataFrame:
+    """Places rated by one or two issuers with enough measured data to judge (at most
+    `max_missing` of the risk features missing): they get full profiles on the site."""
+    allp = all_places()
+    out = allp[~allp.index.isin(t.load().index)]
+    out = out[out[list(t.MCFG["targets"].values())].notna().any(axis=1)]
+    return out[t.design(out, "risk").isna().sum(axis=1) <= DCFG["max_missing"]]
+
+
 def outside_gaps() -> pd.DataFrame:
     """Places outside the comparison (rated by one or two issuers, not all three): each
     rating issuer's harm and full residuals, predicted by that issuer's unweighted logit
     fitted on all places all three rate. Display only (globe and profiles); never part
     of the statistics, leaderboards or bias tests, which stay on the common set. Places
     missing more than `max_missing` risk features are left out, as in Phase 9."""
-    from travel_risk.features import build
-    kw = dict(index_col="iso3", keep_default_na=False, na_values=[""])
-    allp = pd.read_csv(build.FEATURES, **kw).join(pd.read_csv(build.INDICES, **kw))
     rated = t.load()
-    out = allp[~allp.index.isin(rated.index)]
-    out = out[t.design(out, "risk").isna().sum(axis=1) <= DCFG["max_missing"]]
+    out = outside_places()
     rows = []
     for issuer, col in t.MCFG["targets"].items():
         o = out[out[col].notna()]
@@ -355,4 +368,40 @@ def outside_gaps() -> pd.DataFrame:
         rows.append(pd.DataFrame(rec))
     r = pd.concat(rows, ignore_index=True)
     r["label"] = r.apply(_label, axis=1, tail=DCFG["tail"])
+    r["xgb_agrees"] = ""                 # the tree-model check is run on the common set only
     return r.round(3)
+
+
+def outside_sensitivity() -> pd.DataFrame:
+    """Do the per-issuer results change if places rated by that issuer but not by all
+    three (with enough data) join the analysis? Per issuer and sample: n, Spearman of the
+    level with political stability and with the serious-harm index, the out-of-fold QWK of
+    the full and stability-only models, the main logit coefficients (fit on all rows), and
+    the Middle East mean harm residual. Agreement and three-issuer results cannot take
+    these places (they lack a rating), so they are not tested."""
+    from scipy.stats import spearmanr
+    from travel_risk.models.evaluate import evaluate_ordinal
+    rated, extra = t.load(), outside_places()
+    rows = []
+    for issuer, col in t.MCFG["targets"].items():
+        for sample, a in [("common 209", rated),
+                          ("plus partly rated", pd.concat([rated, extra[extra[col].notna()]]))]:
+            y = t.target(a, issuer)
+            rec = {"issuer": issuer, "sample": sample, "n": len(a)}
+            for c, name in [("ind_political_stability", "rho_stability"), ("serious_index", "rho_serious")]:
+                x = a[[c]].join(y).dropna()
+                rec[name] = round(float(spearmanr(x[c], x[issuer])[0]), 3)
+            for spec, name in [("risk", "qwk_full"), ("polstab", "qwk_stability")]:
+                scores, _ = t.cross_validate(t.ordinal_logit(), t.design(a, spec), y)
+                rec[name] = round(float(scores["qwk"].mean()), 3)
+            m = t.ordinal_logit().fit(t.design(a, "risk"), y)
+            coef = pd.Series(m[-1].coef_, index=m[:-1].get_feature_names_out())
+            for c in ["ind_political_stability", "ind_homicide_log", "ind_road_deaths", "ind_conflict_total_log"]:
+                rec[f"coef_{c.replace('ind_', '').replace('_log', '')}"] = round(float(coef[c]), 2)
+            _, oof = t.cross_validate(t.ordinal_logit(), t.design(a, "harm"), y, weighted=False)
+            cls = np.array([int(c[1:]) for c in oof.columns])
+            resid = y - oof.to_numpy() @ cls
+            mena = a["region"].str.contains("Middle East", na=False)
+            rec["mena_resid"] = round(float(resid[mena].mean()), 2)
+            rows.append(rec)
+    return pd.DataFrame(rows)

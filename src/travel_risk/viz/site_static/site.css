@@ -215,3 +215,14 @@ details summary { cursor: pointer; color: var(--muted); }
 .rel-list .sev.major { color: var(--more); }
 #gov-numbers { margin-top: 8px; }
 .mini td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+
+.section-title { font-size: 1.35rem; margin: 48px 0 14px; }
+.kind-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.kind-card { border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.kind-card h3 { margin: 0 0 2px; font-size: 1.1rem; }
+.kind-card .n { color: var(--muted); font-size: .85rem; margin: 0 0 10px; }
+.kind-card p { margin: 8px 0; font-size: .92rem; }
+.kind-card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: .86rem; margin: 10px 0; }
+.kind-card dt { color: var(--muted); }
+.kind-card dd { margin: 0; }
+.kind-card .ex a { white-space: nowrap; }

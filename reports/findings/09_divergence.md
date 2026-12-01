@@ -251,3 +251,16 @@ lenses, same tail rule; places missing more than 2 risk features skipped). 16 is
 pairs qualify (e.g. the US: Canada -0.64, UK -0.27; Canada: US -0.57, UK -0.18); none is
 flagged. These estimates appear only on the site's globe and profiles. They are excluded
 from every table, leaderboard and bias test above, which stay on the common set.
+
+**Sensitivity (`09_outside_sensitivity.csv`, `interpret.outside_sensitivity()`).** Adding
+each issuer's partly rated places with enough data (Canada +9, US +3, UK +4) to its
+per-issuer analyses moves nothing:
+- Spearman with stability: within 0.003;
+- with serious harm: within 0.02;
+- out-of-fold QWK: within 0.011;
+- the main logit coefficients: within 0.04;
+- the Middle East mean harm residual: within 0.02.
+
+The common set stays the analysis sample. These places get full site profiles (kind of
+danger assigned with `clustering.assign()`, percentiles against the common set, estimated
+gaps) but enter no statistic.
