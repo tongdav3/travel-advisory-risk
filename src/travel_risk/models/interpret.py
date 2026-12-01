@@ -396,7 +396,7 @@ def outside_sensitivity() -> pd.DataFrame:
                 rec[name] = round(float(scores["qwk"].mean()), 3)
             m = t.ordinal_logit().fit(t.design(a, "risk"), y)
             coef = pd.Series(m[-1].coef_, index=m[:-1].get_feature_names_out())
-            for c in ["ind_political_stability", "ind_homicide_log", "ind_road_deaths", "ind_conflict_total_log"]:
+            for c in ["ind_political_stability", "ind_homicide_log", "ind_road_deaths_log", "ind_conflict_total_log"]:
                 rec[f"coef_{c.replace('ind_', '').replace('_log', '')}"] = round(float(coef[c]), 2)
             _, oof = t.cross_validate(t.ordinal_logit(), t.design(a, "harm"), y, weighted=False)
             cls = np.array([int(c[1:]) for c in oof.columns])

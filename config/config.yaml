@@ -129,10 +129,12 @@ features:
   # conflict (rerun): recency-weighted mean of monthly deaths, final GED from `start`
   # plus provisional UCDP Candidate months; each month weighs 0.5 ** (age / half_life)
   conflict_weighting: {start: 2021, half_life_months: 12}
-  # homicide skew 2.9 -> 0.9; road deaths (0.75) would over-correct to -0.95, so left raw;
-  # conflict rates are zero-inflated (54% zero) and extreme (skew ~9), log1p tames the tail
-  log1p: [homicide, conflict_total, conflict_state, conflict_nonstate, conflict_onesided,
-          conflict_nearby]
+  # homicide skew 3.3 -> 0.8; conflict rates are zero-inflated (47% zero) and extreme
+  # (skew ~9), log1p tames the tail. Road deaths: the WHO 2019 series (skew 0.75) was left
+  # raw because log1p over-corrected it to -0.95; the WHO 2023 series is more skewed (1.29)
+  # and log1p brings it to -0.26, so the rerun transforms it too.
+  log1p: [homicide, road_deaths, conflict_total, conflict_state, conflict_nonstate,
+          conflict_onesided, conflict_nearby]
   uk_censored_bounds: [1, 4]            # '<5' cell = 1..4 (zeros are published as 0)
   uk_min_cases: 20                      # pooled harm cases needed for a UK composition share
   income_order: [Low income, Lower middle income, Upper middle income, High income]
@@ -150,7 +152,7 @@ model:
   merge_levels: {uk: {3: 2}}
   # per-100k spine + the perceived tier as the Phase 5 index (one column, so Gallup and
   # Numbeo are never averaged with counted outcomes); missing values allowed
-  features: [ind_homicide_log, ind_road_deaths, ind_conflict_total_log,
+  features: [ind_homicide_log, ind_road_deaths_log, ind_conflict_total_log,
              ind_political_stability, perceived_index]
   # second spec: does context explain ratings beyond measured risk?
   context: [income_ord, region]
@@ -267,14 +269,14 @@ indices:
   # Never averaged together. PCA is a coherence check only (features.build.coherence).
   axes:
     serious:            # counted deaths per 100k residents (objective spine)
-      components: {ind_homicide_log: 1, ind_road_deaths: 1, ind_conflict_total_log: 1}
+      components: {ind_homicide_log: 1, ind_road_deaths_log: 1, ind_conflict_total_log: 1}
       min_components: 2
     perceived:          # survey / crowd-sourced perception of crime and safety
       components: {per_gallup_loi: -1, per_numbeo_crime: 1}
       min_components: 1
 
 clustering:
-  dims: [serious_z_ind_homicide_log, serious_z_ind_road_deaths,
+  dims: [serious_z_ind_homicide_log, serious_z_ind_road_deaths_log,
          serious_z_ind_conflict_total_log, perceived_index]
   clip: 3                 # z clip so Palestine/Ukraine cannot form singleton clusters
   k_range: [2, 9]

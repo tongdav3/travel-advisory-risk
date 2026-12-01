@@ -32,7 +32,7 @@ CFG = load_config()
 CCFG = CFG["clustering"]
 FIGURES = resolve("figures", CFG)
 ARCHETYPES = resolve("processed", CFG) / "archetypes.csv"
-SHORT = {"serious_z_ind_homicide_log": "homicide", "serious_z_ind_road_deaths": "road",
+SHORT = {"serious_z_ind_homicide_log": "homicide", "serious_z_ind_road_deaths_log": "road",
          "serious_z_ind_conflict_total_log": "conflict", "perceived_index": "perceived"}
 
 
