@@ -144,3 +144,84 @@ conflict deaths in other countries within 1,000 km.
   -0.1, within noise). It was partly a democracy effect: high-crime Latin American
   democracies are rated low.
 
+
+## Rerun, December 2026
+
+Notebook re-executed on the rerun features: calibrated WHO homicide (missing for 16 places
+instead of 50), WHO 2023 road deaths (now log1p), and recency-weighted conflict. Same
+folds, models and tests.
+
+**CV performance (QWK, Canada / US / UK), old -> new:**
+
+| Model | Old | New |
+|---|---|---|
+| Logit, two indices | 0.58 / 0.59 / 0.46 | 0.54 / 0.57 / 0.42 |
+| Logit, harm only | 0.64 / 0.63 / 0.54 | 0.64 / 0.62 / 0.51 |
+| Logit, political stability only | 0.72 / 0.70 / 0.68 | 0.72 / 0.70 / 0.68 |
+| **Ordinal logit (all five)** | 0.72 / 0.70 / 0.64 | 0.72 / 0.70 / 0.63 |
+| **XGBoost (all five)** | 0.73 / 0.73 / 0.65 | **0.80 / 0.78 / 0.70** |
+| XGBoost, tuned | 0.72 / 0.74 / 0.66 | 0.78 / 0.78 / 0.66 |
+| Logit + VA + nearby conflict | 0.75 / 0.72 / 0.68 | 0.76 / 0.72 / 0.65 |
+
+**Paired comparisons** (corrected t-test, 95% CI):
+- **XGBoost vs ordinal logit is no longer within noise for Canada and the US:**
+  +0.078 [0.008, 0.147] and +0.080 [0.025, 0.135]. UK +0.072 [-0.027, 0.170].
+- All five vs political stability alone: still within noise (-0.002, +0.004, -0.052).
+- All five vs harm only: +0.08 to +0.11; all five vs the two indices: +0.14 to +0.20.
+  Both CIs exclude zero.
+- Income and region, and Optuna tuning: still within noise.
+
+**Where XGBoost's gain comes from** (XGBoost CV QWK by feature set):
+
+| Feature set | Canada | US | UK |
+|---|---|---|---|
+| All five | 0.80 | 0.78 | 0.70 |
+| All but conflict deaths | 0.73 | 0.70 | 0.63 |
+| Stability + conflict deaths | 0.75 | 0.71 | 0.68 |
+| Stability only | 0.67 | 0.65 | 0.61 |
+
+- With recency-weighted conflict, **conflict deaths add 0.06-0.08 QWK to the trees and
+  nothing to the logit**: logit ablation -0.012 / -0.006 / +0.003. XGBoost's mean |SHAP|
+  now ranks conflict first for all three issuers (it was second, after stability).
+- Simple terms in the logit did not recover the gain (all within +/-0.01): a war
+  threshold (conflict >= 0.1 or >= 1 per 100k), stability squared, stability x conflict,
+  and conflict x every other feature.
+- The effect is non-linear and spread across interactions, which trees capture and a
+  proportional-odds logit does not. With n = 209 the search was stopped there, rather
+  than tuning the logit's functional form to the test folds.
+
+**Coefficients** (ordinal logit, per SD, bootstrap 95% CI):
+
+| Feature | Canada | US | UK |
+|---|---|---|---|
+| political stability | **-1.75** [-2.67, -1.25] | **-1.38** [-1.98, -0.96] | **-1.43** [-2.44, -0.94] |
+| conflict deaths | 0.37 [-0.14, 1.44] | **0.91** [0.44, 1.76] | 0.19 [-0.15, 0.78] |
+| homicide | 0.08 [-0.48, 0.59] | 0.19 [-0.18, 0.59] | 0.35 [-0.22, 0.99] |
+| road deaths (log) | 0.33 [-0.35, 1.01] | 0.33 [-0.14, 0.82] | 0.45 [-0.42, 1.46] |
+| perceived danger | -0.35 [-0.85, 0.16] | -0.33 [-0.77, 0.04] | -0.47 [-1.06, 0.05] |
+
+Extended model, with voice and accountability (VA):
+- VA: -1.54 / -1.33 / -2.10.
+- Political stability: -1.14 / -0.72 / -0.53.
+- Conflict: 0.58 / **1.08** / 0.32.
+- **UK homicide is now distinct from zero: 0.73 [0.08, 1.32]** (borderline before).
+
+**Revised headline:**
+- **Political stability is still the single best predictor.** On its own it matches the
+  full linear model, and dropping it costs -0.08 to -0.11 QWK.
+- **Conflict deaths now matter clearly for prediction, but non-linearly.** A flexible
+  model using current conflict data predicts the ratings better than political stability
+  alone: CA 0.80 vs 0.72, US 0.78 vs 0.70. The earlier "the other features add nothing"
+  holds only for the linear model.
+- Homicide, road deaths and perceived danger still carry no independent weight (UK
+  homicide is the one exception, in the extended model).
+- With the old five-year conflict average, the trees could not use the conflict signal.
+  Measured currently, the governments' warnings follow war more than the original
+  analysis showed.
+
+**Decision for Phase 9 (pending).** The interpretable-model rule ("favour it when
+differences are within noise") no longer covers Canada and the US. Phase 9 options:
+- (a) keep the logit for expected levels, with XGBoost as the model-dependence check;
+- (b) use XGBoost for expected levels, with the logit for explanation and as the check.
+
+Ensembling the two is out of scope (CLAUDE.md).
