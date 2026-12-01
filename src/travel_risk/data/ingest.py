@@ -59,6 +59,9 @@ TIDY = {
     "indicator_conflict": RAW / "indicators_ucdp_ged.csv",
     "indicator_conflict_events": RAW / "indicators_ucdp_ged_events.csv",
     "indicator_conflict_candidate": RAW / "indicators_ucdp_candidate.csv",
+    "indicator_who_homicide": RAW / "indicators_who_homicide.csv",
+    "indicator_who_road_deaths": RAW / "indicators_who_road_deaths.csv",
+    "indicator_inform": RAW / "indicators_inform.csv",
     "perception_numbeo": RAW / "perception_numbeo.csv",
     "perception_gallup": RAW / "perception_gallup_tidy.csv",
 }
@@ -663,6 +666,54 @@ def fetch_conflict_candidate(refresh: bool = False) -> dict[str, pd.DataFrame]:
     return {"indicator_conflict_candidate": agg}
 
 
+def fetch_who(refresh: bool = False) -> dict[str, pd.DataFrame]:
+    """WHO GHO modelled estimates (both sexes, per 100k) -> iso3, year, value."""
+    g = CFG["sources"]["indicators"]["who_gho"]
+    out = {}
+    for key in ("homicide", "road_deaths"):
+        code = g[key]
+        url, dest = f"{g['api']}/{code}", RAW / f"indicators_who_{key}.json"
+        content, st = _download(url, dest, refresh)
+        name = f"indicator_who_{key}"
+        if content is None:
+            _log_vintage(name, dest.name, url, st)
+            out[name] = pd.DataFrame()
+            continue
+        rows = [r for r in json.loads(content)["value"]
+                if r.get("SpatialDimType") == "COUNTRY" and r.get("Dim1") == "SEX_BTSX"]
+        d = pd.DataFrame({"iso3": [r["SpatialDim"] for r in rows],
+                          "year": [r["TimeDim"] for r in rows],
+                          "value": [r["NumericValue"] for r in rows]}).dropna()
+        d.to_csv(TIDY[name], index=False)
+        _log_vintage(name, dest.name, url, st, len(d),
+                     f"WHO GHO {code}, {int(d['year'].min())}-{int(d['year'].max())}",
+                     note="modelled estimates, both sexes")
+        out[name] = d
+    return out
+
+
+def fetch_inform(refresh: bool = False) -> dict[str, pd.DataFrame]:
+    """INFORM Risk Index: natural-hazard exposure and its components (0-10) per iso3."""
+    g = CFG["sources"]["indicators"]["inform"]
+    dest = RAW / g["file"]
+    content, st = _download(g["url"], dest, refresh)
+    if content is None:
+        _log_vintage("indicator_inform", dest.name, g["url"], st)
+        return {"indicator_inform": pd.DataFrame()}
+    sheet = next(s for s in pd.ExcelFile(dest).sheet_names if s.startswith("INFORM Risk") and "(a-z)" in s)
+    raw = pd.read_excel(dest, sheet, header=1).iloc[1:]       # row 2 holds the 0-10 units
+    keep = {"ISO3": "iso3", "INFORM RISK": "inform_risk", "HAZARD & EXPOSURE": "hazard_exposure",
+            "Natural": "natural", "Earthquake": "earthquake", "River Flood": "river_flood",
+            "Tsunami": "tsunami", "Tropical Cyclone": "tropical_cyclone", "Drought": "drought"}
+    d = raw[[k for k in keep if k in raw.columns]].rename(columns=keep).dropna(subset=["iso3"])
+    for c in d.columns[1:]:
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    d.to_csv(TIDY["indicator_inform"], index=False)
+    _log_vintage("indicator_inform", dest.name, g["url"], st, len(d), f"INFORM Risk {g['version']}",
+                 note="natural-hazard exposure is context only")
+    return {"indicator_inform": d}
+
+
 # --------------------------------------------------------------------------- perception
 
 def _tidy_gallup(wide: pd.DataFrame) -> pd.DataFrame:
@@ -786,7 +837,7 @@ def run_all(refresh: bool = False) -> pd.DataFrame:
     RAW.mkdir(parents=True, exist_ok=True)
     tables: dict[str, pd.DataFrame] = {}
     for fn in (fetch_advisories, fetch_outcomes, fetch_indicators, fetch_conflict,
-               fetch_perception):
+               fetch_conflict_candidate, fetch_who, fetch_inform, fetch_perception):
         tables.update(fn(refresh=refresh))
     return build_coverage(tables)
 

@@ -182,3 +182,32 @@ itself a composite of expert risk ratings. An objective counted measure was need
   (Zaire)") all map correctly; checked by hand.
 - GED files Gaza and West Bank events under Israel; they are reassigned to Palestine using
   the event's first-level region (adm_1).
+
+## Update, December 2026: sources added for the rerun
+
+All are cached in `data/raw`, with vintage logged in `data/raw/vintage.csv`.
+
+| Source | Function | Coverage | Use |
+|---|---|---|---|
+| UCDP Candidate 26.01.26.09 + 26.0.10 | `fetch_conflict_candidate` | Jan-Oct 2026, provisional | Recent conflict (with final GED 2021-2025) |
+| WHO GHO `VIOLENCE_HOMICIDERATE` | `fetch_who` | 185 countries, 2000-2021, modelled | Fills missing/stale UNODC homicide |
+| WHO GHO `RS_198` | `fetch_who` | 185 countries, 2000-2023, modelled | Road deaths (replaces the World Bank copy, which stops in 2019) |
+| INFORM Risk Index Mid 2026 v0.7.3 (EU JRC) | `fetch_inform` | 191 countries | Natural-hazard exposure, context only |
+
+**Checks against the current data (209 rated places):**
+
+- **Homicide.** WHO has an estimate for 181 places, and fills 34 of the 50 with no UNODC
+  figure since 2013. 16 more places have a UNODC figure from 2017 or earlier. Where both
+  exist, Spearman is 0.84, but WHO runs higher (median ratio WHO/UNODC 1.29). Raw WHO
+  fills would therefore be biased upward relative to UNODC-based places.
+- **Road deaths.** WHO covers 181 places, all with 2023 values; the 4 others keep the
+  World Bank 2019 value. Spearman against the old 2019 values is only 0.73, because WHO
+  revised its model for the 2023 Global status report.
+  - Large drops: Dominican Republic -34 per 100k (64.6 -> 30.8, which removes the extreme
+    outlier behind its Phase 9 flag), Venezuela -29, Cameroon -25.
+  - Large rises: Micronesia +36, North Korea +30, Haiti +23.
+- **INFORM natural-hazard score.** Covers 188 places.
+- **UK consular data.** Nothing newer than 2024 has been published.
+- **US deaths abroad.** travel.state.gov blocks scripted downloads, and its current file
+  is titled "...2023.xlsx". It needs a manual drop to check whether it is newer than the
+  archive used.
