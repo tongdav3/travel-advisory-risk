@@ -26,6 +26,22 @@ hides.
 
 Dropped 2026-11-30: comparing how safe men and women feel (no sex-disaggregated data available).
 
+## Findings (full summary: `reports/findings/11_synthesis.md`)
+
+- **The ratings track political risk and war, not the dangers that most often harm
+  travelers.** WGI political stability alone predicts each issuer's level as well as the
+  whole measured-risk profile (quadratic weighted kappa 0.68-0.72). Homicide, road deaths
+  and perceived danger add nothing once it is known.
+- **Roads and drowning are the blind spot.** They are 70% of the fatal US deaths abroad in
+  the five categories compared, but get 4-27% of the advisory text. Terrorism and
+  conflict, 7% of those deaths, get 21-50%.
+- **The ratings price the kind of risk, not who bears it.** Local homicide does reach
+  travelers, yet ratings ignore traveler-side violent crime and respond to terrorism,
+  conflict and detention risk.
+- **Canada and the US agree closely (kappa 0.89); the UK is more lenient (0.56-0.64).**
+- **Rated above measured harm:** Belarus, North Korea, Russia, Cuba, Iran, Libya, and the
+  Gulf (Canada/US). **Below:** Viet Nam, Mexico, Mozambique, Mongolia, Zambia, Ethiopia.
+
 ## Data sources
 
 Advisory labels (comparison target):
@@ -68,9 +84,10 @@ travel-advisory-risk/
     data/                   crosswalk (ISO3) + ingestion
     features/               clean, encode, build the two risk indices
     text/                   zero-shot tagging of advisory text
-    analysis/               eda, issuer agreement, anomaly cross-check, clustering
-    models/                 train, tune, evaluate
-    viz/                    interactive dashboard
+    analysis/               eda, issuer agreement, clustering, anomaly cross-check,
+                            harm mix (cause-of-death mix vs advisory text)
+    models/                 train, tune, evaluate, interpret (divergence, bias)
+    viz/                    dashboard data, charts, Streamlit app
   tests/                    minimal sanity tests
 ```
 
@@ -88,8 +105,14 @@ python -m travel_risk.data.ingest        # Phase 1
 python -m travel_risk.features.build      # Phases 2, 5
 python -m travel_risk.text.zero_shot      # Phase 7 (hours on CPU, resumable cache)
 python -m travel_risk.models.train        # Phase 8
-streamlit run src/travel_risk/viz/dashboard.py   # Phase 11
+python -c "from travel_risk.viz import data; data.build()"   # Phase 11 dashboard data
+streamlit run src/travel_risk/viz/dashboard.py              # Phase 11 dashboard
 ```
+
+The dashboard: pick any of the 209 rated places to see its three ratings, its place on
+the two risk axes, its measured profile, the level the evidence supports, and how
+Americans died there against what each advisory writes about. Plus a divergence map and
+list, and the archetype map. It follows the viewer's light or dark theme.
 
 Some sources (US death table, Gallup PDFs, UK files) may need a manual download into
 `data/raw/` if the environment blocks the domain.
