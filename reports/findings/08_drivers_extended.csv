@@ -1,0 +1,43 @@
+feature,issuer,coef,ci_low,ci_high,mean_abs_shap,shap_rank
+ind_homicide_log,canada,0.246,-0.338,0.693,0.056,6.0
+ind_road_deaths,canada,-0.037,-0.639,0.422,0.042,7.0
+ind_conflict_total_log,canada,0.375,-0.24,1.682,0.181,3.0
+ind_political_stability,canada,-1.256,-2.302,-0.594,0.279,1.0
+perceived_index,canada,-0.124,-0.686,0.501,0.12,4.0
+ind_voice_accountability,canada,-1.53,-2.348,-1.037,0.252,2.0
+ind_conflict_nearby_log,canada,-0.12,-0.656,0.42,0.088,5.0
+missing: ind_homicide_log,canada,-0.048,-0.685,0.451,,
+missing: ind_road_deaths,canada,-0.21,-0.803,0.266,,
+missing: ind_conflict_total_log,canada,0.06,-0.422,0.37,,
+missing: ind_political_stability,canada,-0.008,-0.303,0.208,,
+missing: perceived_index,canada,-0.383,-0.832,0.036,,
+missing: ind_voice_accountability,canada,-0.008,-0.303,0.208,,
+missing: ind_conflict_nearby_log,canada,-0.272,-0.675,0.089,,
+ind_homicide_log,us,0.348,-0.076,0.79,0.131,5.0
+ind_road_deaths,us,-0.022,-0.477,0.405,0.059,7.0
+ind_conflict_total_log,us,0.871,0.269,1.928,0.222,3.0
+ind_political_stability,us,-0.843,-1.503,-0.25,0.359,1.0
+perceived_index,us,-0.09,-0.584,0.465,0.17,4.0
+ind_voice_accountability,us,-1.36,-1.915,-0.848,0.322,2.0
+ind_conflict_nearby_log,us,0.002,-0.363,0.508,0.123,6.0
+missing: ind_homicide_log,us,-0.058,-0.57,0.498,,
+missing: ind_road_deaths,us,0.13,-0.507,0.641,,
+missing: ind_conflict_total_log,us,-0.067,-0.592,0.361,,
+missing: ind_political_stability,us,-0.102,-0.347,0.124,,
+missing: perceived_index,us,-0.432,-0.932,0.011,,
+missing: ind_voice_accountability,us,-0.102,-0.347,0.124,,
+missing: ind_conflict_nearby_log,us,-0.208,-0.643,0.133,,
+ind_homicide_log,uk,0.591,-0.049,1.215,0.047,6.0
+ind_road_deaths,uk,-0.409,-1.098,0.217,0.043,7.0
+ind_conflict_total_log,uk,0.205,-0.326,0.685,0.301,2.0
+ind_political_stability,uk,-0.912,-2.248,-0.334,0.208,3.0
+perceived_index,uk,-0.179,-0.711,0.502,0.055,4.0
+ind_voice_accountability,uk,-2.053,-2.781,-1.058,0.32,1.0
+ind_conflict_nearby_log,uk,0.337,-0.191,1.292,0.054,5.0
+missing: ind_homicide_log,uk,0.2,-0.525,0.795,,
+missing: ind_road_deaths,uk,-0.524,-0.748,-0.19,,
+missing: ind_conflict_total_log,uk,-0.065,-0.15,-0.014,,
+missing: ind_political_stability,uk,-0.174,-0.321,-0.044,,
+missing: perceived_index,uk,-0.557,-1.493,0.222,,
+missing: ind_voice_accountability,uk,-0.174,-0.321,-0.044,,
+missing: ind_conflict_nearby_log,uk,-0.072,-0.174,-0.013,,

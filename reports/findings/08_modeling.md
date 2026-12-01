@@ -116,3 +116,31 @@ coefficient is within noise once stability is in the model.
   low.
 - The proportional-odds assumption was not tested formally. XGBoost, which does not
   assume it, does no better, so any violation costs little here.
+
+## Addendum (2026-12-01): voice and accountability and nearby conflict
+
+Added after Phase 9 (see `09_divergence.md`, "Why the gaps exist"). Spec "ordinal logit +
+VA + nearby conflict" is the five features plus WGI voice and accountability and
+conflict deaths in other countries within 1,000 km.
+
+- **CV performance:** QWK 0.75 / 0.72 / 0.68 (Canada / US / UK), against 0.72 / 0.70 /
+  0.64 without them. The gains are +0.02 to +0.04, all within noise.
+- **Coefficients** (`08_drivers_extended.csv`, per SD, bootstrap 95% CI):
+
+| Feature | Canada | US | UK |
+|---|---|---|---|
+| voice and accountability (+ = freer) | **-1.53** [-2.35, -1.04] | **-1.36** [-1.92, -0.85] | **-2.05** [-2.78, -1.06] |
+| political stability | **-1.26** [-2.30, -0.59] | **-0.84** [-1.50, -0.25] | **-0.91** [-2.25, -0.33] |
+| conflict deaths | 0.38 [-0.24, 1.68] | **0.87** [0.27, 1.93] | 0.21 [-0.33, 0.69] |
+| nearby conflict | -0.12 [-0.66, 0.42] | 0.00 [-0.36, 0.51] | 0.34 [-0.19, 1.29] |
+| perceived danger | -0.12 [-0.69, 0.50] | -0.09 [-0.58, 0.47] | -0.18 [-0.71, 0.50] |
+
+- **Voice and accountability carries as much weight as political stability**, and for the
+  UK more. The two share most of their signal (rho 0.72), which is why prediction barely
+  improves: together they are "how authoritarian and unstable is the state", and that,
+  not measured harm, is what the ratings track.
+- **Nearby conflict adds nothing.**
+- **Perceived danger's negative coefficient disappears** (from about -0.43 to about
+  -0.1, within noise). It was partly a democracy effect: high-crime Latin American
+  democracies are rated low.
+

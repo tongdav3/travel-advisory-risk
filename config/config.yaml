@@ -47,9 +47,14 @@ sources:
       homicide: VC.IHR.PSRC.P5       # UNODC intentional homicide per 100k
       road_deaths: SH.STA.TRAF.P5    # WHO road-traffic deaths per 100k
       political_stability: GOV_WGI_PV.EST   # WGI political stability (plain PV.EST is rejected by the API)
+      # WGI voice and accountability: proxy for authoritarian legal risk (arbitrary
+      # enforcement, wrongful detention), added after Phase 9 showed ratings run 0.6-0.8
+      # levels above harm + stability where the US tags wrongful detention
+      voice_accountability: GOV_WGI_VA.EST
       population: SP.POP.TOTL        # denominator for the UCDP conflict-death rates
       sources:                       # World Bank API source id per indicator (default WDI = 2)
         political_stability: 3
+        voice_accountability: 3
       date_range: "2010:2025"        # pull a window; latest non-null per country picked in Phase 2
     ucdp_ged:
       # UCDP Georeferenced Event Dataset: every organized-violence event worldwide with the
@@ -59,6 +64,12 @@ sources:
       url: https://ucdp.uu.se/downloads/ged/ged261-csv.zip
       version: "26.1"
       window: [2021, 2025]           # mean annual deaths; conflict deaths are spiky
+      # regional spillover (added after Phase 9: the US 'armed conflict' tag marks Gulf states
+      # with no conflict deaths of their own): mean annual conflict deaths OUTSIDE the
+      # country within this radius of its capital (World Bank capital coordinates)
+      nearby_km: 1000
+      nearby_km_sensitivity: [500, 1500]
+      capital_override: {PSE: [31.90, 35.20]}   # World Bank lists no capital coordinates (Ramallah)
       # global coverage: a country with no events had zero recorded deaths, not missing data
   perception:
     gallup:
@@ -81,7 +92,8 @@ features:
   indicator_max_age_years: 10
   # homicide skew 2.9 -> 0.9; road deaths (0.75) would over-correct to -0.95, so left raw;
   # conflict rates are zero-inflated (54% zero) and extreme (skew ~9), log1p tames the tail
-  log1p: [homicide, conflict_total, conflict_state, conflict_nonstate, conflict_onesided]
+  log1p: [homicide, conflict_total, conflict_state, conflict_nonstate, conflict_onesided,
+          conflict_nearby]
   uk_censored_bounds: [1, 4]            # '<5' cell = 1..4 (zeros are published as 0)
   uk_min_cases: 20                      # pooled harm cases needed for a UK composition share
   income_order: [Low income, Lower middle income, Upper middle income, High income]
@@ -89,7 +101,8 @@ features:
   advisory_copy: {canada: {ISR: [PSE]}}  # Canada's "Israel and Palestine" applies to both
   advisory_many_to_one: max              # US Gaza (4) + West Bank (3) -> PSE takes the max
   manual_meta:                           # World Bank omits Taiwan from its country API
-    TWN: {region: East Asia & Pacific, income_group: High income}
+    TWN: {region: East Asia & Pacific, income_group: High income,
+          capital_lat: 25.04, capital_lon: 121.56}   # Taipei
 
 model:
   # one model per issuer: each issuer's harmonized ordinal level 0-3 (no binary reframe)
@@ -103,6 +116,9 @@ model:
   # second spec: does context explain ratings beyond measured risk?
   context: [income_ord, region]
   baseline_features: [serious_index, perceived_index]   # the two Phase 5 axes only
+  # added after Phase 9 (omitted-factor check): authoritarian legal risk and regional
+  # conflict spillover. Explanatory only, never part of the 'harm' lens.
+  extended_features: [ind_voice_accountability, ind_conflict_nearby_log]
   cv_folds: 5
   cv_repeats: 5
   stratify: true
@@ -128,7 +144,8 @@ divergence:
   # Phase 8's class weights trade calibration for rare-level recall). Two lenses:
   #   harm: counted harm + perceived (what measured danger supports; objective 4)
   #   full: + political stability (separates 'risk outside the measured axes')
-  lenses: {harm: harm, full: risk, stability: polstab}
+  #   extended: full + voice & accountability + nearby conflict (omitted-factor check)
+  lenses: {harm: harm, full: risk, stability: polstab, extended: extended}
   # flag when the model gives less than this probability to a level at least as high
   # (over-warned) or at least as low (under-warned) as the actual one
   tail: 0.10

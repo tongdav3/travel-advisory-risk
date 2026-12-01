@@ -122,7 +122,7 @@ def _indicators() -> pd.DataFrame:
     """Latest value per country, no older than indicator_max_age_years before the
     indicator's newest data year; the year used is kept alongside the value."""
     out = []
-    for key in ("homicide", "road_deaths", "political_stability"):
+    for key in ("homicide", "road_deaths", "political_stability", "voice_accountability"):
         d = read_tidy(f"indicator_{key}").dropna(subset=["iso3", "value"])
         newest = int(d["year"].max())
         cutoff = newest - FCFG["indicator_max_age_years"]
@@ -139,6 +139,7 @@ def _indicators() -> pd.DataFrame:
         out.append(latest.set_index("iso3")[["value", "year"]]
                    .rename(columns={"value": f"ind_{key}", "year": f"ind_{key}_year"}))
     out.append(_conflict_rates())
+    out.append(_conflict_nearby())
     return pd.concat(out, axis=1)
 
 
@@ -161,6 +162,43 @@ def _conflict_rates() -> pd.DataFrame:
             _note("conflict_no_population", iso, "UCDP events but no population; no rate")
     rates = deaths.div(pop, axis=0) * 1e5
     return rates.add_prefix("ind_conflict_")
+
+
+def _conflict_nearby() -> pd.DataFrame:
+    """Regional spillover: mean annual UCDP conflict deaths in OTHER countries within
+    `nearby_km` of the capital (great-circle), over the conflict window. Not a rate: it
+    measures how much war is close by, which national conflict deaths cannot show (Gulf
+    states next to Iran, Iraq and Yemen record almost none of their own). Places without
+    capital coordinates get missing. Sensitivity radii are kept as *_<km>km_log."""
+    g = CFG["sources"]["indicators"]["ucdp_ged"]
+    y0, y1 = g["window"]
+    meta = read_tidy("wb_countries")
+    meta = meta[~meta["is_aggregate"]].set_index("iso3")[["capital_lat", "capital_lon"]]
+    for iso, vals in (FCFG.get("manual_meta") or {}).items():
+        if "capital_lat" in vals:
+            meta.loc[iso] = [vals["capital_lat"], vals["capital_lon"]]
+    for iso, (lat, lon) in (g.get("capital_override") or {}).items():
+        meta.loc[iso] = [lat, lon]
+        _note("capital_override", iso, f"capital coordinates set by hand: {lat}, {lon}")
+    meta = meta.dropna()
+    ev = read_tidy("indicator_conflict_events").dropna(subset=["latitude", "longitude"])
+    lat, lon = np.radians(ev["latitude"].to_numpy()), np.radians(ev["longitude"].to_numpy())
+    deaths, ev_iso = ev["deaths"].to_numpy(), ev["iso3"].to_numpy()
+    radii = [g["nearby_km"], *g["nearby_km_sensitivity"]]
+    rows = {}
+    for iso, (clat, clon) in meta.iterrows():
+        p1, l1 = np.radians(clat), np.radians(clon)
+        h = (np.sin((lat - p1) / 2) ** 2
+             + np.cos(p1) * np.cos(lat) * np.sin((lon - l1) / 2) ** 2)
+        km = 2 * 6371.0 * np.arcsin(np.sqrt(h))
+        other = ev_iso != iso
+        rows[iso] = [deaths[other & (km <= r)].sum() / (y1 - y0 + 1) for r in radii]
+    out = pd.DataFrame.from_dict(rows, orient="index",
+                                 columns=["ind_conflict_nearby"]
+                                 + [f"_n{r}" for r in g["nearby_km_sensitivity"]])
+    for r in g["nearby_km_sensitivity"]:
+        out[f"ind_conflict_nearby_{r}km_log"] = np.log1p(out.pop(f"_n{r}"))
+    return out.rename_axis("iso3")
 
 
 # --------------------------------------------------------------------------- US deaths
@@ -289,7 +327,8 @@ def _meta() -> pd.DataFrame:
     m["is_wb_economy"] = True
     for iso, vals in (FCFG.get("manual_meta") or {}).items():
         if iso not in m.index:
-            m.loc[iso] = {**vals, "name": None, "is_wb_economy": False}
+            m.loc[iso] = {"region": vals["region"], "income_group": vals["income_group"],
+                          "name": None, "is_wb_economy": False}
             _note("manual_meta", iso, f"region/income set by hand: {vals}")
     return m
 

@@ -6,7 +6,7 @@ ind_political_stability,canada,-1.82,-2.793,-1.336,0.469,1.0
 perceived_index,canada,-0.428,-1.052,0.108,0.198,3.0
 missing: ind_homicide_log,canada,0.1,-0.496,0.704,,
 missing: ind_road_deaths,canada,-0.306,-0.969,0.154,,
-missing: ind_conflict_total_log,canada,-0.2,-0.709,0.16,,
+missing: ind_conflict_total_log,canada,-0.2,-0.708,0.16,,
 missing: ind_political_stability,canada,-0.073,-0.574,0.312,,
 missing: perceived_index,canada,-0.314,-0.738,0.136,,
 ind_homicide_log,us,0.332,-0.044,0.776,0.145,4.0

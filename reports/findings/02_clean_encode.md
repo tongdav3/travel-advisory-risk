@@ -113,3 +113,24 @@ US cause mapping is in `02_us_cause_map.csv`.
   plus `ukc_total_mid`): each measure's share of the four pooled harm counts, only where
   pooled cases >= 20 (`features.uk_min_cases`). These replace raw counts as usable UK
   evidence (raw counts measure traveler volume; see Phase 3).
+
+## Addendum (2026-12-01): two explanatory measures (after Phase 9)
+
+Added after Phase 9 found ratings run well above harm and stability where the US tags
+wrongful detention or regional armed conflict. They are explanatory only: never part of
+a risk axis and never in Phase 9's "harm" lens.
+
+- **`ind_voice_accountability`:** WGI voice and accountability, latest value within the
+  same 10-year rule as political stability. 201 of 209 rated places have it. It
+  correlates with political stability at rho 0.72 (VIF modest), and is a proxy for
+  authoritarian legal risk (arbitrary enforcement, wrongful detention). Like political
+  stability, it is an expert composite.
+- **`ind_conflict_nearby`, `_log`:** mean annual UCDP conflict deaths 2021-2025 in OTHER
+  countries within 1,000 km of the capital (great-circle; World Bank capital coordinates,
+  Taipei and Ramallah set by hand). It is not a rate: it measures how much war is close
+  by, which national conflict deaths cannot show. Sensitivity radii 500 and 1,500 km are
+  kept as `ind_conflict_nearby_{500,1500}km_log`. 200 of 209 rated places have it
+  (territories without coordinates are missing). The Ukraine war dominates: Moldova,
+  Russia, Belarus, Romania and Poland are near the top.
+- All earlier columns, the indices and every earlier phase's inputs are unchanged.
+

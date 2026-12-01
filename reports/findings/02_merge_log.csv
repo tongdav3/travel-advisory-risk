@@ -19,9 +19,10 @@ indicator_stale,KIR,homicide: latest value is 2012 (< 2013); set missing
 indicator_stale,LBR,homicide: latest value is 2012 (< 2013); set missing
 indicator_stale,SSD,homicide: latest value is 2012 (< 2013); set missing
 indicator_stale,VIR,homicide: latest value is 2012 (< 2013); set missing
+capital_override,PSE,"capital coordinates set by hand: 31.9, 35.2"
 uk_rebase_continuity,,deaths: Spearman 2022 vs 2023 = 0.92
 uk_rebase_continuity,,detentions: Spearman 2022 vs 2023 = 0.90
 uk_rebase_continuity,,hospitalisations: Spearman 2022 vs 2023 = 0.89
 uk_rebase_continuity,,crime_victims: Spearman 2022 vs 2023 = 0.80
-manual_meta,TWN,"region/income set by hand: {'region': 'East Asia & Pacific', 'income_group': 'High income'}"
+manual_meta,TWN,"region/income set by hand: {'region': 'East Asia & Pacific', 'income_group': 'High income', 'capital_lat': 25.04, 'capital_lon': 121.56}"
 orphan_measure,JEY,indicators data but no advisory and not a WB economy; not in the table

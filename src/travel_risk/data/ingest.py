@@ -52,8 +52,10 @@ TIDY = {
     "indicator_homicide": RAW / "indicators_wb_homicide.csv",
     "indicator_road_deaths": RAW / "indicators_wb_road_deaths.csv",
     "indicator_political_stability": RAW / "indicators_wb_political_stability.csv",
+    "indicator_voice_accountability": RAW / "indicators_wb_voice_accountability.csv",
     "indicator_population": RAW / "indicators_wb_population.csv",
     "indicator_conflict": RAW / "indicators_ucdp_ged.csv",
+    "indicator_conflict_events": RAW / "indicators_ucdp_ged_events.csv",
     "perception_numbeo": RAW / "perception_numbeo.csv",
     "perception_gallup": RAW / "perception_gallup_tidy.csv",
 }
@@ -539,7 +541,8 @@ def _wb_get(path: str, dest: Path, refresh: bool, **params) -> tuple[list, str, 
 
 
 def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
-    """World Bank homicide, road-death, and political-stability series -> data/raw/."""
+    """World Bank homicide, road-death, political-stability and voice-and-accountability
+    series, and country metadata with capital coordinates -> data/raw/."""
     wb = CFG["sources"]["indicators"]["worldbank"]
     out = {}
     # country metadata: separates real economies from aggregates; region + income group
@@ -549,6 +552,8 @@ def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
         "iso3": r["id"], "name": r["name"], "region": r["region"]["value"],
         "income_group": r["incomeLevel"]["value"],
         "is_aggregate": r["region"]["id"] == "NA",
+        "capital_lat": float(r["latitude"]) if r.get("latitude") else None,
+        "capital_lon": float(r["longitude"]) if r.get("longitude") else None,
     } for r in rows])
     meta.to_csv(TIDY["wb_countries"], index=False)
     _log_vintage("wb_countries", dest.name, f"{wb['api']}/country", st, len(meta))
@@ -556,7 +561,8 @@ def fetch_indicators(refresh: bool = False) -> dict[str, pd.DataFrame]:
     agg_iso = set(meta.loc[meta["is_aggregate"], "iso3"])
     agg_names = set(meta.loc[meta["is_aggregate"], "name"])
 
-    for key in ("homicide", "road_deaths", "political_stability", "population"):
+    for key in ("homicide", "road_deaths", "political_stability", "voice_accountability",
+                "population"):
         code = wb[key]
         source = wb.get("sources", {}).get(key, 2)
         dest = RAW / f"indicators_wb_{key}.json"
@@ -599,8 +605,8 @@ def fetch_conflict(refresh: bool = False) -> dict[str, pd.DataFrame]:
     if content is None:
         _log_vintage("indicator_conflict", dest.name, g["url"], st)
         return {"indicator_conflict": pd.DataFrame()}
-    ev = pd.read_csv(dest, usecols=["year", "type_of_violence", "country", "adm_1", "best"],
-                     low_memory=False)
+    ev = pd.read_csv(dest, usecols=["year", "type_of_violence", "country", "adm_1", "best",
+                                    "latitude", "longitude"], low_memory=False)
     # GED files Gaza and West Bank events under Israel; the advisories rate them
     # separately (PSE), so attribute them by first-level region
     pal = (ev["country"] == "Israel") & ev["adm_1"].isin(["Gaza Strip", "West Bank"])
@@ -610,6 +616,13 @@ def fetch_conflict(refresh: bool = False) -> dict[str, pd.DataFrame]:
     agg["type"] = agg["type_of_violence"].map(UCDP_TYPES)
     agg = _with_iso3(agg.drop(columns="type_of_violence"), "indicator_conflict")
     agg.to_csv(TIDY["indicator_conflict"], index=False)
+    # event-level slice of the configured window (for regional spillover in Phase 2)
+    y0, y1 = g["window"]
+    iso_of = agg.drop_duplicates("name").set_index("name")["iso3"]
+    w = ev[ev["year"].between(y0, y1)].rename(columns={"best": "deaths"})
+    w = w.assign(iso3=w["country"].map(iso_of))[["iso3", "year", "latitude", "longitude",
+                                                 "deaths"]]
+    w.to_csv(TIDY["indicator_conflict_events"], index=False)
     _log_vintage("indicator_conflict", dest.name, g["url"], st, len(ev),
                  f"GED {g['version']}, {int(ev['year'].min())}-{int(ev['year'].max())}",
                  note="events summed to country-year-type; absent country = 0 deaths")

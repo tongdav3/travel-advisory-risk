@@ -113,9 +113,10 @@ where the data are extreme, which is exactly where the XGBoost check matters.
 
 | Group | Canada | US | UK |
 |---|---|---|---|
-| Middle East, N. Africa, Afghanistan & Pakistan (n=23), harm lens | **+0.67** [0.37, 0.96] | **+0.74** [0.47, 1.01] | **+0.32** [0.09, 0.54] |
-| same, full lens (stability included) | **+0.37** [0.08, 0.64] | **+0.48** [0.22, 0.77] | within noise |
-| Low income (n=25), harm lens | +0.21 (ns) | **+0.30** [0.01, 0.61] | +0.09 (ns) |
+| Middle East, N. Africa, Afghanistan & Pakistan (n=23), harm lens | **+0.67** [0.38, 0.96] | **+0.74** [0.47, 1.02] | **+0.32** [0.08, 0.55] |
+| same, full lens (stability included) | **+0.37** [0.06, 0.67] | **+0.48** [0.21, 0.76] | +0.09 (ns) |
+| same, extended lens (+ voice & accountability, nearby conflict) | **+0.29** [0.01, 0.57] | **+0.39** [0.15, 0.64] | +0.03 (ns) |
+| Low income (n=25), harm lens | +0.21 (ns) | +0.30 [-0.01, 0.60] | +0.09 (ns) |
 | High income (n=63), harm lens | -0.01 (ns) | -0.02 (ns) | **-0.13** [-0.19, -0.06] |
 
 - **The MENA region is rated higher than its measured danger supports by all three
@@ -125,8 +126,10 @@ where the data are extreme, which is exactly where the XGBoost check matters.
 - **Sub-Saharan Africa, Latin America, Europe and East Asia show no bias** (-0.14 to
   +0.03, none significant). Phase 4 found the UK lower in Sub-Saharan Africa than Canada and the US,
   but against measured harm none of the three is biased there.
-- The US rates low-income places about a third of a level higher than comparable harm
-  elsewhere (the CI barely excludes zero). The UK rates high-income places slightly lower.
+- The US low-income gap (+0.30) sits on the edge of zero under every lens and bootstrap
+  seed, so treat it as noise. The UK rates high-income places slightly lower.
+- Bootstrap CIs use one seeded stream per cell, so adding a lens cannot shift other
+  cells. Earlier CIs moved by up to 0.03 when this was introduced; no conclusion changed.
 
 ## What the ratings ignore beyond political stability (`09_missed_harm.csv`)
 
@@ -156,6 +159,76 @@ is the UK in 14, the US in 7 and Canada in 4.
   Nicaragua) and Chad. The US 2 is above harm there; the UK 0 is below.
 - **The US rating fits** in the highest-conflict places, where the UK uses regional
   warnings (Ukraine, Sudan, Somalia, Lebanon, DR Congo, Palestine), and in Venezuela.
+
+## Why the gaps exist: omitted factors (added 2026-12-01)
+
+**1. What the ratings respond to beyond harm and stability** (`09_omitted_factors.csv`).
+The table gives the full-lens residual with minus without each US risk tag. The tags are
+the State Department's own judgment, so they diagnose what our data miss and are never
+used as predictors.
+
+| US tag (places) | Canada | US | UK |
+|---|---|---|---|
+| wrongful detention (8) | **+0.76** | **+0.60** | **+0.57** |
+| "other": arbitrary enforcement, exit bans (22) | **+0.54** | **+0.48** | +0.25 |
+| armed conflict (16; mostly Gulf and Middle East neighbours) | **+0.51** | **+0.70** | +0.06 |
+| terrorism (68) | **+0.17** | **+0.24** | +0.02 |
+| health (48) | +0.05 | **+0.23** | -0.05 |
+| kidnapping, unrest, crime | about 0 to +0.2 | | |
+
+Bold = Mann-Whitney p < 0.05. Two kinds of risk stand out: **authoritarian legal risk**
+(detention, arbitrary enforcement: Belarus, Russia, North Korea, Cuba, China, Hong Kong,
+Macao, Nicaragua, Iran) and **regional conflict spillover** (UAE, Kuwait, Bahrain, Qatar,
+Oman, Saudi Arabia, Jordan, Turkey: no conflict deaths of their own). For Canada and the
+US, both raise ratings by half a level or more.
+
+**2. Two independent proxies were added and tested** (`09_extension_check.csv`; Phase 2
+addendum): WGI voice and accountability, and conflict deaths in other countries within
+1,000 km of the capital (500 and 1,500 km as sensitivity). Residual, full model -> plus
+both:
+
+| Place | Canada | US | UK |
+|---|---|---|---|
+| Belarus | 2.21 -> 1.89 | 2.16 -> 1.77 | 1.70 -> 1.21 |
+| North Korea | 2.18 -> 1.78 | 2.13 -> 1.72 | 1.73 -> 1.78 |
+| Cuba | 1.40 -> 0.90 | 0.29 -> -0.17 | 1.83 -> 1.60 |
+| Russia | 1.47 -> 1.25 | 1.02 -> 0.75 | 1.09 -> 0.81 |
+| Macao | 0.87 -> 0.71 | 1.79 -> 1.61 | about 0 |
+| Kuwait / Oman / Bahrain | 1.43 / 1.60 / 1.21 -> 1.22 / 1.29 / 0.91 | 1.44 / 1.53 / 1.13 -> 1.21 / 1.22 / 0.81 | below 0 |
+| UAE / Qatar | 0.65 / 0.79 -> 0.29 / 0.40 | 1.59 / 1.68 -> 1.27 / 1.31 | about 0 |
+| MENA mean | 0.37 -> 0.29 | 0.48 -> 0.39 | 0.09 -> 0.03 |
+
+- **Voice and accountability does all of the work.** It cuts the authoritarian group's
+  residuals by about 10-40% (Cuba entirely for the US; North Korea not at all for the
+  UK) and the Gulf's by 15-55%. The nearby term changes nothing at any radius for Canada
+  and the US. It only nudges the UK's QWK (0.61 -> 0.61-0.66 by radius, within noise).
+- **Of the 17 "above harm and stability" flags, the extended lens brings back 3**
+  (Canada: Bahrain, Cuba; UK: Russia). **14 remain:** Belarus and North Korea for all
+  three, Cuba for the UK, the Gulf states and Macao for the US, Kuwait and Oman for
+  Canada. None of the 3 "below harm and stability" flags (Ethiopia; Palestine for Canada)
+  is explained.
+- **The Gulf is not explained by war nearby.** At any radius, the nearby measure is
+  dominated by the Ukraine war (Moldova, Romania and Poland score higher than Kuwait), and
+  those places are rated low. The Canada/US Gulf ratings respond to a threat of strikes
+  *against* the Gulf states, which neither national nor nearby conflict deaths measure.
+  The UK rates them 0. **This is an issuer judgment the data cannot test.**
+- **The MENA bias shrinks but survives** for Canada (+0.29, CI [0.01, 0.57]) and the US
+  (+0.39 [0.15, 0.64]).
+
+**3. Under-rating is partly sub-national** (`09_localization.csv`). 10 of Canada's 15
+most under-rated places carry a Canadian regional advisory (67%, against 34% of all
+places): Armenia, Mexico, Mozambique, Rwanda, Palestine, Ethiopia, Cameroon, Malaysia,
+Zambia, Argentina. Where Canada warns regionally, its national level runs 0.32 below the
+full model (p = 0.002). The danger is real but placed in a region, and a national rating
+compared with a national average understates it. This does not apply to the UK, whose
+scale already turns any regional warning into level 1 (Phase 2), nor to the road-heavy
+places rated 0 everywhere (Viet Nam, Mongolia), which carry no regional advisory.
+
+**Net:** over-rating splits into authoritarian legal risk (partly measurable, through voice
+and accountability) and issuer threat assessments the data cannot test (the Gulf,
+Belarus, North Korea beyond governance). Under-rating is partly localization and otherwise
+the everyday-risk gap: roads, drowning and cartel violence, which Phase 10 shows the
+advisory text under-weights too. The proxies do not touch that gap.
 
 ## Caveats
 

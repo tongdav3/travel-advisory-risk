@@ -16,6 +16,7 @@ unmatched names in `unmatched_names.csv`.
 | Homicide per 100k (VC.IHR.PSRC.P5) | 1,790 obs | 186 | 186 | 85.7% | OK (WB updated 2026-11-11) |
 | Road deaths per 100k (SH.STA.TRAF.P5) | 1,839 obs | 190 | 190 | 87.6% | OK (WB updated 2026-11-11) |
 | Political stability (WGI) | 3,423 obs | 215 | 207 | 95.4% | OK (WB updated 2026-09-25) |
+| Voice and accountability (WGI; added 2026-12-01, see Phase 9) | 3,382 obs | 215 | 207 | 95.4% | OK (WB updated 2026-09-25) |
 | Numbeo crime index | 148 | 148 | 147 | 67.7% | OK (2026 mid-year) |
 | Gallup Law and Order (manual csv) | 424 country-years (148 places) | 147 | 146 | 67.3% | MANUAL (surveys 2023-2025) |
 
@@ -28,6 +29,12 @@ everything together 115. The modeling core (advisories + indicators) is ~163 her
 recency cutoff, inside the brief's 150-190 range.
 
 ## Notes and decisions
+
+- **Added 2026-12-01 (after Phase 9's omitted-factor check):** WGI voice and accountability
+  (`GOV_WGI_VA.EST`, same API and source as political stability), capital coordinates in
+  the World Bank country metadata, and an event-level slice of UCDP GED 2021-2025
+  (`indicators_ucdp_ged_events.csv`: 121,587 events with coordinates) for the regional
+  spillover measure. Existing raw files were re-read from cache and are byte-identical.
 
 - **WGI code.** `PV.EST` is rejected by the World Bank API; the working code is
   `GOV_WGI_PV.EST` with `source=3`. Config updated. Some WGI rows have a blank ISO3

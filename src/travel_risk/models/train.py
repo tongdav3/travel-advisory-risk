@@ -54,13 +54,16 @@ def design(a: pd.DataFrame, spec: str = "risk") -> pd.DataFrame:
     """'risk': the measured-risk features. 'risk+context': plus income and region dummies.
     'indices': the two Phase 5 axes only (a baseline). 'polstab': political stability
     only. 'harm': every risk feature except political stability (counted harm and the
-    perceived index)."""
+    perceived index). 'extended': the risk features plus voice and accountability and
+    nearby (cross-border) conflict deaths."""
     if spec == "indices":
         return a[MCFG["baseline_features"]].copy()
     if spec == "polstab":
         return a[["ind_political_stability"]].copy()
     if spec == "harm":
         return a[[c for c in MCFG["features"] if c != "ind_political_stability"]].copy()
+    if spec == "extended":
+        return a[MCFG["features"] + MCFG["extended_features"]].copy()
     X = a[MCFG["features"]].copy()
     if spec == "risk+context":
         X["income_ord"] = a["income_ord"]
@@ -192,6 +195,7 @@ def models() -> dict:
             "logit (harm only)": (ordinal_logit(), "harm"),
             "ordinal logit": (ordinal_logit(), "risk"),
             "xgboost": (XGBLevel(), "risk"),
+            "ordinal logit + VA + nearby conflict": (ordinal_logit(), "extended"),
             "ordinal logit + context": (ordinal_logit(), "risk+context"),
             "xgboost + context": (XGBLevel(), "risk+context")}
 

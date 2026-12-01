@@ -87,12 +87,23 @@ def divergence(r: pd.DataFrame | None = None, rx: pd.DataFrame | None = None,
     that depends on the model."""
     r = residuals() if r is None else r
     a = t.load()
-    w = r[r["lens"].isin(["harm", "full"])].pivot_table(
+    lenses = [x for x in ["harm", "full", "extended"] if x in set(r["lens"])]
+    w = r[r["lens"].isin(lenses)].pivot_table(
         index=["issuer", "iso3"], columns="lens",
         values=["actual", "expected", "resid", "p_at_least", "p_at_most"])
     w.columns = [f"{v}_{lens}" for v, lens in w.columns]
-    w = w.rename(columns={"actual_harm": "actual"}).drop(columns="actual_full")
+    w = w.rename(columns={"actual_harm": "actual"}).drop(
+        columns=[f"actual_{x}" for x in lenses if x != "harm"])
     w["label"] = w.apply(_label, axis=1, tail=DCFG["tail"])
+    if "extended" in lenses:
+        # does adding voice & accountability and nearby conflict bring a harm flag back
+        # inside the tail? (NA for places that are not flagged)
+        tail = DCFG["tail"]
+        above = w["label"].str.startswith("above harm")
+        below = w["label"].str.startswith("below harm")
+        w["extended_explains"] = pd.Series(pd.NA, index=w.index, dtype="boolean")
+        w.loc[above, "extended_explains"] = w.loc[above, "p_at_least_extended"] >= tail
+        w.loc[below, "extended_explains"] = w.loc[below, "p_at_most_extended"] >= tail
     w = w.reset_index()
     # a place missing most of the evidence gets an imputed expectation, not a judgment
     w["n_missing"] = t.design(a, "risk").isna().sum(axis=1).reindex(w["iso3"]).to_numpy()
@@ -158,11 +169,14 @@ def bias_report(div: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
     excludes zero and the group has at least 5 places. Places with insufficient evidence
     are left out."""
     div = div[div["label"] != "insufficient evidence"]
-    rng = np.random.default_rng(t.SEED)
+    import zlib
     rows = []
     for by in ["region", "income_group"]:
         for (issuer, grp), g in div.dropna(subset=[by]).groupby(["issuer", by]):
-            for lens in ["harm", "full"]:
+            for lens in [x for x in ["harm", "full", "extended"] if f"resid_{x}" in g]:
+                # one seeded stream per cell, so adding a lens cannot shift other CIs
+                rng = np.random.default_rng(
+                    [t.SEED, zlib.crc32(f"{by}|{grp}|{issuer}|{lens}".encode())])
                 x = g[f"resid_{lens}"].to_numpy()
                 b = [rng.choice(x, len(x)).mean() for _ in range(n_boot)]
                 lo, hi = np.percentile(b, [2.5, 97.5])
@@ -234,3 +248,75 @@ def plot_consensus(c: pd.DataFrame, top: int = 12) -> None:
     t.FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(t.FIGURES / "09_divergence.png", dpi=130, bbox_inches="tight")
     plt.close(fig)
+
+
+def extension_check(focus=("BLR", "PRK", "CUB", "RUS", "MAC", "IRN", "LBY", "KWT", "OMN",
+                           "BHR", "ARE", "QAT", "JOR", "SAU")) -> pd.DataFrame:
+    """Do the omitted-factor proxies explain the over-rating? Unweighted ordinal logit, out
+    of fold: QWK, the mean MENA residual, and the residuals of the places rated above
+    harm and stability, for the full model plus voice & accountability, plus nearby
+    conflict at each radius, and plus both."""
+    a = t.load()
+    base = t.MCFG["features"]
+    ext = t.MCFG["extended_features"]
+    specs = {"full": base, "+ voice & accountability": base + [ext[0]]}
+    for c in ["ind_conflict_nearby_500km_log", "ind_conflict_nearby_log",
+              "ind_conflict_nearby_1500km_log"]:
+        km = c.split("_")[3] if "km" in c else f"{t.CFG['sources']['indicators']['ucdp_ged']['nearby_km']}km"
+        specs[f"+ nearby conflict {km}"] = base + [c]
+    specs["+ both (extended)"] = base + ext
+    mena = a["region"].str.startswith("Middle East", na=False)
+    rows = []
+    for issuer in t.MCFG["targets"]:
+        y = t.target(a, issuer)
+        for name, cols in specs.items():
+            s, oof = t.cross_validate(t.ordinal_logit(), a[cols], y, weighted=False)
+            cls = np.array([int(c[1:]) for c in oof.columns])
+            r = y - oof.to_numpy() @ cls
+            rows.append({"issuer": issuer, "spec": name, "qwk": round(s["qwk"].mean(), 3),
+                         "mena_mean_resid": round(r[mena].mean(), 2),
+                         **{k: round(r[k], 2) for k in focus}})
+    return pd.DataFrame(rows)
+
+
+def omitted_factors(div: pd.DataFrame) -> pd.DataFrame:
+    """Which kinds of risk do the ratings respond to beyond the data? Mean residual with
+    minus without each US risk tag and each regional-advisory flag (Mann-Whitney p), per
+    issuer, for the full and extended lenses. The US tags are the State Department's own
+    judgment, so they diagnose what is missing; they are never used as predictors."""
+    from scipy import stats
+    a = t.load()
+    d = div[div["label"] != "insufficient evidence"]
+    factors = [c for c in a.columns if c.startswith("us_tag_")] + ["ca_regional", "uk_regional"]
+    rows = []
+    for issuer, g in d.groupby("issuer"):
+        g = g.set_index("iso3")
+        for fac in factors:
+            x = a[fac].reindex(g.index).fillna(False).astype(bool)
+            if x.sum() < 4:
+                continue
+            for lens in [l for l in ["full", "extended"] if f"resid_{l}" in g]:
+                r1, r0 = g.loc[x, f"resid_{lens}"], g.loc[~x, f"resid_{lens}"]
+                rows.append({"issuer": issuer, "factor": fac.replace("us_tag_", "US tag: "),
+                             "lens": lens, "n_with": int(x.sum()),
+                             "diff": round(r1.mean() - r0.mean(), 2),
+                             "p": round(float(stats.mannwhitneyu(r1, r0).pvalue), 4)})
+    return pd.DataFrame(rows)
+
+
+def localization(div: pd.DataFrame, top: int = 15) -> pd.DataFrame:
+    """Is under-rating partly sub-national? Share of each issuer's `top` most under-rated
+    places (harm residual) that carry a regional advisory, vs the share among all places
+    (Canada and the UK publish regional flags; the US does not in structured form)."""
+    a = t.load()
+    d = div[div["label"] != "insufficient evidence"]
+    rows = []
+    for issuer, flag in [("canada", "ca_regional"), ("uk", "uk_regional")]:
+        g = d[d["issuer"] == issuer].set_index("iso3")["resid_harm"]
+        f = a[flag].reindex(g.index).fillna(False).astype(bool)
+        low = g.nsmallest(top).index
+        rows.append({"issuer": issuer, "top_under_rated": top,
+                     "with_regional_advisory": int(f[low].sum()),
+                     "share_top": round(f[low].mean(), 2), "share_all": round(f.mean(), 2),
+                     "places": ", ".join(a.loc[low[f[low]], "name"].str.slice(0, 20))})
+    return pd.DataFrame(rows)
