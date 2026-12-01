@@ -1,0 +1,13 @@
+variant,issuer,emph_arbitrary_detention,emph_armed_conflict,emph_civil_unrest,emph_crime,emph_kidnapping,emph_natural_hazard,emph_road_safety,emph_terrorism,emph_water_safety
+mentioned at all,canada,0.997,0.897,0.639,0.354,0.981,0.318,0.541,0.904,0.769
+mentioned at all,uk,0.998,0.831,0.844,0.484,0.988,0.698,0.639,0.78,0.894
+mentioned at all,us,0.998,0.972,0.976,0.92,0.992,0.996,0.999,0.966,1.0
+thresholds +0.1,canada,0.186,0.972,0.957,0.94,0.99,0.37,0.961,0.988,0.873
+thresholds +0.1,uk,0.383,0.957,0.968,0.973,0.999,0.524,0.928,0.892,0.916
+thresholds +0.1,us,0.376,0.954,0.963,0.953,0.999,0.774,1.0,0.993,0.778
+thresholds -0.1,canada,0.749,0.988,0.958,0.961,0.959,0.942,0.934,0.987,0.892
+thresholds -0.1,uk,0.537,0.952,0.964,0.949,0.937,0.964,0.926,0.994,0.939
+thresholds -0.1,us,0.799,0.94,0.982,0.986,0.99,0.94,0.859,0.999,0.836
+word-weighted share,canada,0.998,0.977,0.87,0.932,0.997,0.939,0.878,0.973,0.963
+word-weighted share,uk,1.0,0.975,0.955,0.949,0.999,0.965,0.959,0.943,0.984
+word-weighted share,us,0.999,0.989,0.998,0.989,0.999,1.0,1.0,0.998,1.0

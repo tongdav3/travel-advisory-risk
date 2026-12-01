@@ -1,0 +1,16 @@
+issuer,archetype,emph_crime,emph_terrorism,emph_armed_conflict,emph_kidnapping,emph_arbitrary_detention,emph_civil_unrest,emph_road_safety,emph_water_safety,emph_natural_hazard
+canada,Armed conflict + high perceived,0.153,0.115,0.299,0.079,0.019,0.06,0.15,0.016,0.089
+canada,Low risk,0.169,0.073,0.052,0.002,0.003,0.06,0.088,0.055,0.191
+canada,Middling,0.206,0.048,0.081,0.03,0.007,0.052,0.147,0.078,0.158
+canada,Road danger + high perceived,0.219,0.04,0.098,0.046,0.003,0.071,0.187,0.069,0.12
+canada,Violent crime + high perceived,0.305,0.012,0.066,0.04,0.007,0.043,0.14,0.097,0.175
+uk,Armed conflict + high perceived,0.113,0.196,0.398,0.134,0.015,0.07,0.087,0.013,0.04
+uk,Low risk,0.131,0.073,0.094,0.0,0.003,0.049,0.121,0.063,0.132
+uk,Middling,0.163,0.1,0.138,0.035,0.011,0.058,0.124,0.064,0.121
+uk,Road danger + high perceived,0.201,0.07,0.12,0.034,0.006,0.073,0.176,0.054,0.083
+uk,Violent crime + high perceived,0.269,0.036,0.081,0.042,0.0,0.042,0.171,0.094,0.195
+us,Armed conflict + high perceived,0.101,0.278,0.428,0.232,0.023,0.077,0.027,0.0,0.006
+us,Low risk,0.141,0.258,0.166,0.0,0.013,0.084,0.002,0.017,0.115
+us,Middling,0.247,0.174,0.191,0.104,0.03,0.084,0.002,0.005,0.042
+us,Road danger + high perceived,0.443,0.119,0.123,0.077,0.0,0.178,0.017,0.004,0.004
+us,Violent crime + high perceived,0.415,0.196,0.105,0.148,0.023,0.056,0.054,0.025,0.135

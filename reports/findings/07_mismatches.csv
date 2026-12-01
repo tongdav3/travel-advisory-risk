@@ -1,0 +1,145 @@
+issuer,risk,direction,iso3,name,text_share,evidence,gap
+canada,road_safety,data > text,SSD,South Sudan,0.087,36.7,0.67
+canada,road_safety,data > text,THA,Thailand,0.087,32.2,0.61
+canada,road_safety,data > text,TON,Tonga,0.095,33.0,0.61
+canada,road_safety,data > text,LBY,Libya,0.045,21.3,0.57
+canada,road_safety,data > text,SOM,"Somalia, Fed. Rep.",0.077,27.4,0.56
+canada,road_safety,data > text,GIN,Guinea,0.095,29.7,0.54
+canada,road_safety,data > text,IRQ,Iraq,0.08,27.3,0.54
+canada,road_safety,data > text,LCA,St. Lucia,0.1,29.8,0.54
+canada,road_safety,text > data,ATG,Antigua and Barbuda,0.2,0.0,-0.83
+canada,road_safety,text > data,LUX,Luxembourg,0.214,4.1,-0.77
+canada,road_safety,text > data,KIR,Kiribati,0.188,1.9,-0.77
+canada,road_safety,text > data,BHS,"Bahamas, The",0.227,7.7,-0.66
+canada,road_safety,text > data,EGY,"Egypt, Arab Rep.",0.267,10.1,-0.64
+canada,road_safety,text > data,KOR,"Korea, Rep.",0.19,8.6,-0.52
+canada,road_safety,text > data,QAT,Qatar,0.174,7.3,-0.51
+canada,road_safety,text > data,FJI,Fiji,0.238,13.5,-0.48
+canada,crime,data > text,PLW,Palau,0.071,2.5,0.74
+canada,crime,data > text,WSM,Samoa,0.067,1.98,0.64
+canada,crime,data > text,DMA,Dominica,0.143,3.33,0.62
+canada,crime,data > text,LIE,Liechtenstein,0.083,1.81,0.56
+canada,crime,data > text,ATG,Antigua and Barbuda,0.133,2.46,0.54
+canada,crime,data > text,VCT,St. Vincent and the Grenadines,0.176,3.96,0.54
+canada,crime,data > text,PAK,Pakistan,0.074,1.67,0.53
+canada,crime,data > text,BTN,Bhutan,0.0,1.24,0.52
+canada,crime,text > data,NLD,Netherlands,0.5,0.53,-0.85
+canada,crime,text > data,CZE,Czechia,0.333,0.57,-0.72
+canada,crime,text > data,IRL,Ireland,0.304,0.5,-0.71
+canada,crime,text > data,MYS,Malaysia,0.3,0.55,-0.64
+canada,crime,text > data,GNB,Guinea-Bissau,0.333,0.75,-0.6
+canada,crime,text > data,KOR,"Korea, Rep.",0.238,0.39,-0.59
+canada,crime,text > data,BEL,Belgium,0.312,0.73,-0.57
+canada,crime,text > data,HUN,Hungary,0.273,0.54,-0.57
+canada,armed_conflict,data > text,SWZ,Eswatini,0.0,0.62,0.66
+canada,armed_conflict,data > text,CRI,Costa Rica,0.0,0.6,0.65
+canada,armed_conflict,data > text,SLV,El Salvador,0.0,0.28,0.61
+canada,armed_conflict,data > text,BRA,Brazil,0.036,0.62,0.45
+canada,armed_conflict,data > text,ARM,Armenia,0.04,0.78,0.44
+canada,armed_conflict,data > text,NPL,Nepal,0.0,0.0,0.4
+canada,armed_conflict,data > text,ESP,Spain,0.0,0.0,0.39
+canada,armed_conflict,data > text,DEU,Germany,0.0,0.0,0.38
+canada,armed_conflict,text > data,DNK,Denmark,0.231,0.0,-0.61
+canada,armed_conflict,text > data,GNB,Guinea-Bissau,0.222,0.0,-0.6
+canada,armed_conflict,text > data,LAO,Lao PDR,0.179,0.0,-0.57
+canada,armed_conflict,text > data,BLZ,Belize,0.148,0.0,-0.53
+canada,armed_conflict,text > data,BIH,Bosnia and Herzegovina,0.133,0.0,-0.5
+canada,armed_conflict,text > data,BHR,Bahrain,0.125,0.0,-0.47
+canada,armed_conflict,text > data,UZB,Uzbekistan,0.12,0.0,-0.46
+canada,armed_conflict,text > data,CIV,Cote d'Ivoire,0.115,0.0,-0.45
+uk,road_safety,data > text,ERI,Eritrea,0.036,37.9,0.88
+uk,road_safety,data > text,COD,"Congo, Dem. Rep.",0.036,34.9,0.85
+uk,road_safety,data > text,STP,Sao Tome and Principe,0.0,27.9,0.77
+uk,road_safety,data > text,GNQ,Equatorial Guinea,0.0,27.2,0.76
+uk,road_safety,data > text,BFA,Burkina Faso,0.045,31.0,0.75
+uk,road_safety,data > text,COM,Comoros,0.0,26.6,0.73
+uk,road_safety,data > text,YEM,"Yemen, Rep.",0.038,29.4,0.72
+uk,road_safety,data > text,THA,Thailand,0.056,32.2,0.72
+uk,road_safety,text > data,AUS,Australia,0.267,4.9,-0.82
+uk,road_safety,text > data,ATG,Antigua and Barbuda,0.2,0.0,-0.82
+uk,road_safety,text > data,NOR,Norway,0.214,2.1,-0.81
+uk,road_safety,text > data,QAT,Qatar,0.368,7.3,-0.78
+uk,road_safety,text > data,NLD,Netherlands,0.214,4.0,-0.76
+uk,road_safety,text > data,MKD,North Macedonia,0.235,5.1,-0.75
+uk,road_safety,text > data,SWE,Sweden,0.167,3.1,-0.65
+uk,road_safety,text > data,MNE,Montenegro,0.222,7.6,-0.64
+uk,crime,data > text,IRQ,Iraq,0.023,2.35,0.77
+uk,crime,data > text,YEM,"Yemen, Rep.",0.038,1.92,0.63
+uk,crime,data > text,TUN,Tunisia,0.033,1.74,0.62
+uk,crime,data > text,UKR,Ukraine,0.036,1.56,0.55
+uk,crime,data > text,KNA,St. Kitts and Nevis,0.143,4.18,0.52
+uk,crime,data > text,BTN,Bhutan,0.0,1.24,0.52
+uk,crime,data > text,PLW,Palau,0.1,2.5,0.51
+uk,crime,data > text,PHL,Philippines,0.059,1.68,0.51
+uk,crime,text > data,IRL,Ireland,0.333,0.5,-0.81
+uk,crime,text > data,DNK,Denmark,0.273,0.61,-0.65
+uk,crime,text > data,CHN,China,0.233,0.41,-0.65
+uk,crime,text > data,HKG,"Hong Kong SAR, China",0.222,0.32,-0.64
+uk,crime,text > data,FIN,Finland,0.286,0.68,-0.63
+uk,crime,text > data,MLT,Malta,0.231,0.45,-0.63
+uk,crime,text > data,HRV,Croatia,0.238,0.51,-0.6
+uk,crime,text > data,QAT,Qatar,0.158,0.07,-0.54
+uk,armed_conflict,data > text,SWZ,Eswatini,0.0,0.62,0.71
+uk,armed_conflict,data > text,CRI,Costa Rica,0.0,0.6,0.7
+uk,armed_conflict,data > text,HTI,Haiti,0.059,2.17,0.57
+uk,armed_conflict,data > text,BRA,Brazil,0.045,0.62,0.53
+uk,armed_conflict,data > text,FRA,France,0.0,0.01,0.51
+uk,armed_conflict,data > text,ECU,Ecuador,0.062,1.06,0.5
+uk,armed_conflict,data > text,GMB,"Gambia, The",0.0,0.01,0.49
+uk,armed_conflict,data > text,HND,Honduras,0.043,0.28,0.49
+uk,armed_conflict,text > data,FIN,Finland,0.286,0.0,-0.6
+uk,armed_conflict,text > data,CIV,Cote d'Ivoire,0.261,0.0,-0.58
+uk,armed_conflict,text > data,SEN,Senegal,0.25,0.0,-0.55
+uk,armed_conflict,text > data,UZB,Uzbekistan,0.25,0.0,-0.55
+uk,armed_conflict,text > data,KWT,Kuwait,0.227,0.0,-0.51
+uk,armed_conflict,text > data,LAO,Lao PDR,0.188,0.0,-0.48
+uk,armed_conflict,text > data,MDV,Maldives,0.188,0.0,-0.48
+uk,armed_conflict,text > data,EST,Estonia,0.182,0.0,-0.46
+us,road_safety,data > text,DOM,Dominican Republic,0.0,64.6,0.53
+us,road_safety,data > text,ZWE,Zimbabwe,0.0,41.2,0.52
+us,road_safety,data > text,VEN,"Venezuela, RB",0.0,39.0,0.52
+us,road_safety,data > text,ERI,Eritrea,0.0,37.9,0.51
+us,road_safety,data > text,CAF,Central African Republic,0.0,37.7,0.5
+us,road_safety,data > text,SSD,South Sudan,0.0,36.7,0.49
+us,road_safety,data > text,SAU,Saudi Arabia,0.0,35.9,0.49
+us,road_safety,data > text,BDI,Burundi,0.0,35.5,0.48
+us,road_safety,text > data,MEX,Mexico,0.4,12.8,-0.6
+us,road_safety,text > data,PER,Peru,0.111,13.6,-0.53
+us,road_safety,text > data,JAM,Jamaica,0.1,15.1,-0.48
+us,road_safety,text > data,ATG,Antigua and Barbuda,0.0,0.0,-0.47
+us,road_safety,text > data,FSM,"Micronesia, Fed. Sts.",0.0,0.2,-0.46
+us,road_safety,text > data,MDV,Maldives,0.0,1.6,-0.45
+us,road_safety,text > data,BRA,Brazil,0.167,16.0,-0.45
+us,road_safety,text > data,KIR,Kiribati,0.0,1.9,-0.45
+us,crime,data > text,KNA,St. Kitts and Nevis,0.0,4.18,0.74
+us,crime,data > text,VCT,St. Vincent and the Grenadines,0.0,3.96,0.74
+us,crime,data > text,DMA,Dominica,0.0,3.33,0.67
+us,crime,data > text,PLW,Palau,0.0,2.5,0.56
+us,crime,data > text,ATG,Antigua and Barbuda,0.0,2.46,0.54
+us,crime,data > text,IRQ,Iraq,0.0,2.35,0.53
+us,crime,data > text,SLV,El Salvador,0.0,2.19,0.51
+us,crime,data > text,RUS,Russian Federation,0.0,2.05,0.48
+us,crime,text > data,SVN,Slovenia,1.0,0.45,-0.86
+us,crime,text > data,HUN,Hungary,1.0,0.54,-0.78
+us,crime,text > data,ITA,Italy,0.5,0.45,-0.69
+us,crime,text > data,ISL,Iceland,1.0,0.83,-0.6
+us,crime,text > data,SRB,Serbia,1.0,0.84,-0.59
+us,crime,text > data,NLD,Netherlands,0.333,0.53,-0.57
+us,crime,text > data,LUX,Luxembourg,1.0,0.93,-0.55
+us,crime,text > data,HKG,"Hong Kong SAR, China",0.182,0.32,-0.55
+us,armed_conflict,data > text,MEX,Mexico,0.0,2.27,0.62
+us,armed_conflict,data > text,ECU,Ecuador,0.0,1.06,0.56
+us,armed_conflict,data > text,BRA,Brazil,0.0,0.62,0.53
+us,armed_conflict,data > text,SWZ,Eswatini,0.0,0.62,0.52
+us,armed_conflict,data > text,CRI,Costa Rica,0.0,0.6,0.52
+us,armed_conflict,data > text,PNG,Papua New Guinea,0.0,0.55,0.51
+us,armed_conflict,data > text,JAM,Jamaica,0.0,0.31,0.48
+us,armed_conflict,data > text,SLV,El Salvador,0.0,0.28,0.47
+us,armed_conflict,text > data,CYP,Cyprus,1.0,0.0,-0.72
+us,armed_conflict,text > data,LAO,Lao PDR,0.667,0.0,-0.68
+us,armed_conflict,text > data,OMN,Oman,0.667,0.0,-0.68
+us,armed_conflict,text > data,BHR,Bahrain,0.5,0.0,-0.59
+us,armed_conflict,text > data,GNB,Guinea-Bissau,0.5,0.0,-0.59
+us,armed_conflict,text > data,LKA,Sri Lanka,0.5,0.0,-0.59
+us,armed_conflict,text > data,MDA,Moldova,0.5,0.0,-0.59
+us,armed_conflict,text > data,MDV,Maldives,0.5,0.0,-0.59

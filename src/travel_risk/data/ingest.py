@@ -165,6 +165,36 @@ def _fetch_canada(refresh: bool) -> pd.DataFrame:
     return df
 
 
+def fetch_advisory_texts(refresh: bool = False) -> pd.DataFrame:
+    """Canada's per-country advisory pages (full text by section) -> data/raw/advisories_canada/.
+
+    Phase 7 text layer. The US text is already in the RSS feed and the UK per-country pages
+    are cached by `_fetch_uk`. Returns one row per page with its published advisory state,
+    so the text can be checked against the index snapshot the ratings came from.
+    """
+    tmpl = CFG["sources"]["advisories"]["canada"]["page"]
+    codes = read_tidy("advisory_canada")["source_code"].dropna()
+    page_dir = RAW / "advisories_canada"
+    rows, statuses = [], []
+    for code in codes:
+        dest = page_dir / f"{code}.json"
+        content, status = _download(tmpl.format(code=code), dest, refresh)
+        statuses.append(status)
+        if status == "OK":
+            time.sleep(CFG["http"]["pause_seconds"])
+        if content is None:
+            continue
+        d = json.loads(content)["data"]
+        rows.append({"source_code": code, "page_advisory_state": d.get("advisory-state"),
+                     "page_updated": (d.get("eng") or {}).get("friendly-date")})
+    n_fail = sum(s not in ("OK", "CACHED") for s in statuses)
+    status = (f"PARTIAL ({n_fail} failed)" if n_fail else
+              "CACHED" if all(s == "CACHED" for s in statuses) else "OK")
+    _log_vintage("advisory_canada", "advisories_canada/*.json", tmpl, status,
+                 len(rows), note="per-country text by section (Phase 7)")
+    return pd.DataFrame(rows)
+
+
 _US_TITLE = re.compile(r"^(?P<name>.+?)\s*-\s*Level\s*(?P<level>[1-4])\s*:\s*(?P<label>.+)$")
 
 # Controlled vocabulary for the country-level "due to ..." clause. The State Department

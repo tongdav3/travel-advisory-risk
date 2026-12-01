@@ -1,0 +1,37 @@
+template,label,n_pos,precision,recall,f1
+This text is about {}.,crime,40,0.607,0.925,0.733
+This text is about {}.,terrorism,40,0.903,0.7,0.789
+This text is about {}.,armed conflict,40,0.724,0.525,0.609
+This text is about {}.,kidnapping,40,1.0,0.575,0.73
+This text is about {}.,arbitrary detention,7,0.375,0.429,0.4
+This text is about {}.,civil unrest,40,0.857,0.75,0.8
+This text is about {}.,road safety,40,0.661,0.975,0.788
+This text is about {}.,water safety,40,0.974,0.925,0.949
+This text is about {}.,natural hazard,40,0.884,0.95,0.916
+This travel advice is about {}.,crime,40,0.514,0.925,0.661
+This travel advice is about {}.,terrorism,40,0.839,0.65,0.732
+This travel advice is about {}.,armed conflict,40,0.69,0.5,0.58
+This travel advice is about {}.,kidnapping,40,1.0,0.25,0.4
+This travel advice is about {}.,arbitrary detention,7,0.6,0.857,0.706
+This travel advice is about {}.,civil unrest,40,0.778,0.7,0.737
+This travel advice is about {}.,road safety,40,0.644,0.95,0.768
+This travel advice is about {}.,water safety,40,0.927,0.95,0.938
+This travel advice is about {}.,natural hazard,40,0.923,0.9,0.911
+The topic of this text is {}.,crime,40,0.545,0.9,0.679
+The topic of this text is {}.,terrorism,40,0.824,0.7,0.757
+The topic of this text is {}.,armed conflict,40,0.727,0.4,0.516
+The topic of this text is {}.,kidnapping,40,1.0,0.4,0.571
+The topic of this text is {}.,arbitrary detention,7,0.75,0.429,0.545
+The topic of this text is {}.,civil unrest,40,0.818,0.675,0.74
+The topic of this text is {}.,road safety,40,0.606,1.0,0.755
+The topic of this text is {}.,water safety,40,0.949,0.925,0.937
+The topic of this text is {}.,natural hazard,40,0.83,0.975,0.897
+This warning concerns {}.,crime,40,0.578,0.925,0.712
+This warning concerns {}.,terrorism,40,0.838,0.775,0.805
+This warning concerns {}.,armed conflict,40,0.769,0.25,0.377
+This warning concerns {}.,kidnapping,40,1.0,0.6,0.75
+This warning concerns {}.,arbitrary detention,7,0.6,0.429,0.5
+This warning concerns {}.,civil unrest,40,0.75,0.675,0.711
+This warning concerns {}.,road safety,40,0.527,0.975,0.684
+This warning concerns {}.,water safety,40,0.949,0.925,0.937
+This warning concerns {}.,natural hazard,40,0.943,0.825,0.88

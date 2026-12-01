@@ -1,0 +1,10 @@
+label,base,alternative,f1_base,f1_alt
+crime,crime,crime such as theft or assault,0.733,0.805
+terrorism,terrorism,terrorist attacks,0.789,0.765
+armed conflict,armed conflict,war or armed conflict,0.609,0.557
+kidnapping,kidnapping,kidnapping or hostage taking,0.73,0.621
+arbitrary detention,arbitrary detention,arrest or detention by the authorities,0.4,0.588
+civil unrest,civil unrest,"protests, demonstrations or civil unrest",0.8,0.854
+road safety,road safety,road traffic accidents and dangerous driving,0.788,0.824
+water safety,water safety,drowning and swimming dangers,0.949,0.71
+natural hazard,natural hazards,"natural disasters such as earthquakes, floods or storms",0.916,0.75

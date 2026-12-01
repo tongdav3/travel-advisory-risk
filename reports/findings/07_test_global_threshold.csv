@@ -1,0 +1,26 @@
+test,label,n_pos,precision,recall,f1,threshold,n_docs,n_tagged_by_us
+heading_top1,crime,40.0,0.756,0.85,0.8,,,
+heading_top1,terrorism,38.0,0.933,0.737,0.824,,,
+heading_top1,armed conflict,37.0,0.617,0.784,0.69,,,
+heading_top1,kidnapping,40.0,1.0,0.8,0.889,,,
+heading_top1,arbitrary detention,15.0,0.636,0.933,0.757,,,
+heading_top1,civil unrest,40.0,0.795,0.775,0.785,,,
+heading_top1,road safety,40.0,0.806,0.625,0.704,,,
+heading_top1,water safety,38.0,0.921,0.921,0.921,,,
+heading_top1,natural hazard,40.0,0.818,0.9,0.857,,,
+heading_f1,crime,40.0,0.73,0.675,0.701,0.75,,
+heading_f1,terrorism,38.0,0.714,0.658,0.685,0.75,,
+heading_f1,armed conflict,37.0,0.412,0.568,0.477,0.75,,
+heading_f1,kidnapping,40.0,0.971,0.825,0.892,0.75,,
+heading_f1,arbitrary detention,15.0,0.667,0.8,0.727,0.75,,
+heading_f1,civil unrest,40.0,0.966,0.7,0.812,0.75,,
+heading_f1,road safety,40.0,0.857,0.3,0.444,0.75,,
+heading_f1,water safety,38.0,0.814,0.921,0.864,0.75,,
+heading_f1,natural hazard,40.0,0.565,0.875,0.686,0.75,,
+us_tags,crime,,0.846,0.805,0.825,,97.0,41.0
+us_tags,terrorism,,0.969,0.912,0.939,,97.0,34.0
+us_tags,armed conflict,,0.257,1.0,0.409,,97.0,9.0
+us_tags,kidnapping,,0.857,0.9,0.878,,97.0,20.0
+us_tags,arbitrary detention,,0.5,1.0,0.667,,97.0,5.0
+us_tags,civil unrest,,0.8,0.714,0.755,,97.0,28.0
+us_tags,natural hazard,,0.133,0.5,0.211,,97.0,4.0

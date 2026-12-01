@@ -86,6 +86,7 @@ Run the pipeline phase by phase (see `notebooks/README.md`), for example:
 ```
 python -m travel_risk.data.ingest        # Phase 1
 python -m travel_risk.features.build      # Phases 2, 5
+python -m travel_risk.text.zero_shot      # Phase 7 (hours on CPU, resumable cache)
 python -m travel_risk.models.train        # Phase 8
 streamlit run src/travel_risk/viz/dashboard.py   # Phase 11
 ```

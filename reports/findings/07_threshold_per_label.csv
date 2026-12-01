@@ -1,0 +1,10 @@
+label,threshold
+crime,0.6
+terrorism,0.35
+armed conflict,0.6
+kidnapping,0.3
+arbitrary detention,0.95
+civil unrest,0.65
+road safety,0.3
+water safety,0.85
+natural hazard,0.9

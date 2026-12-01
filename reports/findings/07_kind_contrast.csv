@@ -1,0 +1,7 @@
+issuer,label,n_road,n_crime,mean_road_danger,mean_violent_crime,diff,ci_low,ci_high,mannwhitney_p
+canada,emph_road_safety,30,20,0.187,0.14,0.047,0.014,0.078,0.0133
+canada,emph_crime,30,20,0.219,0.305,-0.086,-0.137,-0.036,0.0018
+uk,emph_road_safety,30,19,0.176,0.171,0.005,-0.05,0.062,0.5245
+uk,emph_crime,30,19,0.201,0.269,-0.068,-0.123,-0.01,0.0187
+us,emph_road_safety,30,20,0.017,0.054,-0.037,-0.085,0.005,0.0864
+us,emph_crime,30,20,0.443,0.415,0.028,-0.15,0.196,0.75
