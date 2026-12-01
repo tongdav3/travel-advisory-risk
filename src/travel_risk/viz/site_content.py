@@ -278,3 +278,103 @@ def tourism() -> dict:
                              None if pd.isna(r["ind_tourism_arrivals"]) else int(r["ind_tourism_arrivals"])]
                        for iso, r in a.dropna(subset=["ind_tourism_per_capita"]).iterrows()},
     }
+
+
+# ------------------------------------------------------------------ places outside the comparison
+
+# What each unrated place is, where that explains the missing advisory. Facts about where
+# an area is covered come from the advisory text collected in Phase 1.
+_UNRATED_CONTEXT = {
+    "CAN": "Canada does not issue a travel advisory for its own country.",
+    "USA": "The US does not issue a travel advisory for its own country.",
+    "GBR": "The UK does not issue travel advice for its own country.",
+    "GRL": "Greenland is a self-governing part of the Kingdom of Denmark. The UK covers it in its advice for Denmark.",
+    "FRO": "The Faroe Islands are a self-governing part of the Kingdom of Denmark.",
+    "ESH": "Western Sahara is a disputed territory, mostly administered by Morocco. Canada covers it in its Morocco advisory.",
+    "FLK": "The Falkland Islands are a British overseas territory.",
+    "GIB": "Gibraltar is a British overseas territory.",
+    "SGS": "South Georgia and the South Sandwich Islands are a British territory with no permanent residents (research stations only).",
+    "IOT": "The British Indian Ocean Territory hosts a military base and has no public access.",
+    "PCN": "The Pitcairn Islands are a British overseas territory of about 50 people.",
+    "SHN": "Saint Helena is a British overseas territory.",
+    "JEY": "Jersey is a British Crown dependency.",
+    "CHI": "The Channel Islands are British Crown dependencies.",
+    "IMN": "The Isle of Man is a British Crown dependency.",
+    "PRI": "Puerto Rico is a US territory; the US does not issue advisories for its own territories.",
+    "GUM": "Guam is a US territory; the US does not issue advisories for its own territories.",
+    "ASM": "American Samoa is a US territory; the US does not issue advisories for its own territories.",
+    "MNP": "The Northern Mariana Islands are a US territory; the US does not issue advisories for its own territories.",
+    "VIR": "The US Virgin Islands are a US territory; the US does not issue advisories for its own territories.",
+    "REU": "Réunion is an overseas department of France.",
+    "MYT": "Mayotte is an overseas department of France.",
+    "SPM": "Saint Pierre and Miquelon is a French overseas territory.",
+    "WLF": "Wallis and Futuna is a French overseas territory.",
+    "MAF": "Saint Martin (French part) is a French overseas territory.",
+    "BLM": "Saint Barthélemy is a French overseas territory.",
+    "ATF": "The French Southern and Antarctic Lands have no permanent residents (research stations only).",
+    "SJM": "Svalbard is part of Norway.",
+    "ALA": "The Åland Islands are a self-governing region of Finland.",
+    "MCO": "Monaco is a microstate bordering France.",
+    "SMR": "San Marino is a microstate surrounded by Italy.",
+    "COK": "The Cook Islands are self-governing in free association with New Zealand.",
+    "NIU": "Niue is self-governing in free association with New Zealand.",
+    "TKL": "Tokelau is a territory of New Zealand.",
+    "XJK": "Kashmir is disputed between India and Pakistan (and partly China). The governments cover it in their India and Pakistan advisories.",
+    "XAC": "Aksai Chin is administered by China and claimed by India. It falls under the governments' China and India advisories.",
+    "XAP": "Arunachal Pradesh is administered by India and claimed by China. It falls under the governments' India advisories.",
+    "XBT": "Bir Tawil is a small strip of land between Egypt and Sudan that neither country claims. The UK mentions it in its Egypt and Sudan advice.",
+    "XHT": "The Halaib Triangle is disputed between Egypt and Sudan and administered by Egypt.",
+    "XIT": "The Ilemi Triangle is disputed between Kenya and South Sudan and administered by Kenya.",
+}
+_UNRATED_NAMES = {
+    "GRL": "Greenland", "ESH": "Western Sahara", "FLK": "Falkland Islands", "SGS": "South Georgia and the South Sandwich Islands",
+    "IOT": "British Indian Ocean Territory", "PCN": "Pitcairn Islands", "SHN": "Saint Helena", "JEY": "Jersey",
+    "REU": "Réunion", "MYT": "Mayotte", "SPM": "Saint Pierre and Miquelon", "WLF": "Wallis and Futuna",
+    "BLM": "Saint Barthélemy", "MAF": "Saint Martin (French part)", "ATF": "French Southern and Antarctic Lands",
+    "SJM": "Svalbard", "ALA": "Åland Islands", "COK": "Cook Islands", "NIU": "Niue", "TKL": "Tokelau",
+    "PRI": "Puerto Rico", "VIR": "US Virgin Islands", "XJK": "Kashmir (disputed area)", "XAC": "Aksai Chin (disputed area)",
+    "XAP": "Arunachal Pradesh (disputed area)", "XBT": "Bir Tawil", "XHT": "Halaib Triangle (disputed area)",
+    "XIT": "Ilemi Triangle (disputed area)",
+}
+
+
+def unrated(rated: set) -> dict:
+    """Every place not compared on this site (not rated by all three governments): name,
+    which governments do rate it, why it is out, and the measured figures that exist."""
+    t = pd.read_csv(vd.PROCESSED / "country_table.csv").set_index("iso3")
+    codes = (set(t.index) | set(_UNRATED_CONTEXT)) - set(rated)
+    who = {"canada": "Canada", "us": "the US", "uk": "the UK"}
+    col = {"canada": "ca_level", "us": "us_level", "uk": "uk_level"}
+    out = {}
+    for iso in sorted(codes):
+        row = t.loc[iso] if iso in t.index else None
+        name = _UNRATED_NAMES.get(iso) or (vd.display_name(row["name"]) if row is not None and isinstance(row["name"], str) else iso)
+        levels = {k: (None if row is None or pd.isna(row[c]) else int(row[c])) for k, c in col.items()}
+        has = [k for k in col if levels[k] is not None]
+        if not has:
+            status = "None of the three governments issues a separate advisory for it."
+        elif len(has) < 3:
+            miss = [who[k] for k in col if k not in has]
+            status = (f"Rated by {' and '.join(who[k] for k in has)} only; "
+                      f"{' and '.join(miss)} {'has' if len(miss) == 1 else 'have'} no separate advisory for it.")
+            if iso in ("CAN", "USA", "GBR"):          # the context already says why
+                status = f"Rated by {' and '.join(who[k] for k in has)} only."
+            status = status[0].upper() + status[1:]
+        else:
+            status = ""
+        figs = []
+        if row is not None:
+            if pd.notna(row.get("ind_homicide")):
+                figs.append(["Murder rate", f"{row['ind_homicide']:.1f} per 100,000 ({int(row['ind_homicide_year'])})"])
+            if pd.notna(row.get("ind_road_deaths")):
+                figs.append(["Road deaths", f"{row['ind_road_deaths']:.1f} per 100,000 ({int(row['ind_road_deaths_year'])})"])
+            if pd.notna(row.get("ind_conflict_total")):
+                figs.append(["War and political-violence deaths", f"{row['ind_conflict_total']:.2f} per 100,000 (2021-2025 average)"])
+            if pd.notna(row.get("ind_political_stability")):
+                figs.append(["Political stability (World Bank, -2.5 to +2.5)", f"{row['ind_political_stability']:+.2f}"])
+        out[iso] = {"name": name, "levels": levels,
+                    "level_text": {k: (vd.LEVEL_TEXT[k][levels[k]] if levels[k] is not None else "No separate advisory")
+                                   for k in col},
+                    "context": _UNRATED_CONTEXT.get(iso, ""), "status": status, "figures": figs,
+                    "region": (row["region"].strip() if row is not None and isinstance(row.get("region"), str) else "")}
+    return out

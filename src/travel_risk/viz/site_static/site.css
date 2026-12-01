@@ -214,3 +214,4 @@ details summary { cursor: pointer; color: var(--muted); }
 .rel-list .sev { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 6px; }
 .rel-list .sev.major { color: var(--more); }
 #gov-numbers { margin-top: 8px; }
+.mini td { padding: 6px 4px; border-bottom: 1px solid var(--line); }

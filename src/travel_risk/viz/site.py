@@ -351,6 +351,7 @@ def build(out: Path = DOCS) -> Path:
         "caveats": site_content.caveats(),
         "leaderboards": site_content.leaderboards(),
         "coords": site_content.coordinates(),
+        "unrated": site_content.unrated(set(d["countries"]["iso3"])),
         "reliability": site_content.reliability(),
         "governments": site_content.governments(),
         "tourism": site_content.tourism(),

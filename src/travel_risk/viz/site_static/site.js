@@ -67,6 +67,8 @@
   // ------------------------------------------------------------------ routing
   const PAGES = ["home", "profile", "leaderboard", "governments", "kinds", "methodology", "sources"];
   const REL = D.reliability.by_country;
+  const U = D.unrated;                       // places outside the comparison
+  const known = (code) => Boolean(C[code] || U[code]);
   const TOUR = D.tourism.by_country;
   let page = "home";
   let iso = "VNM";
@@ -74,7 +76,7 @@
     const [p, code] = location.hash.replace(/^#/, "").split("/");
     if (p === "explore" || p === "country") page = "profile";
     else page = PAGES.includes(p) ? p : "home";
-    if (code && C[code]) iso = code;
+    if (code && known(code)) iso = code;
     document.querySelectorAll(".page").forEach((s) => { s.hidden = s.id !== page; });
     document.querySelectorAll(".links a").forEach((a) => (a.dataset.tab === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     window.scrollTo(0, 0);
@@ -84,7 +86,9 @@
   const openProfile = (code) => { location.hash = "#profile/" + code; };
 
   // ------------------------------------------------------------------ search
-  $("country-list").innerHTML = D.order.map(([, n]) => `<option value="${esc(n)}">`).join("");
+  Object.entries(U).forEach(([code, u]) => { ISO[u.name.toLowerCase()] = code; NAME[code] = NAME[code] || u.name; });
+  $("country-list").innerHTML = [...D.order.map(([, n]) => n), ...Object.values(U).map((u) => u.name)].sort((a, b) => a.localeCompare(b))
+    .map((n) => `<option value="${esc(n)}">`).join("");
   const lookup = (input) => ISO[input.value.trim().toLowerCase()];
 
   // ================================================================== GLOBE
@@ -114,11 +118,21 @@
       const g = GAP.all[c] ? `Gap vs. data: ${signed(GAP.all[c][0])}` : "Not enough data to judge the gap";
       return [C[c].name, lv, g];
     });
+    // Everything else on the map (no advisory from all three, or too little data in this
+    // view) is drawn as plain land but stays hoverable and selectable.
+    const rest = [...isos.filter((_, i) => !keep[i]), ...Object.keys(U)];
+    gRest = rest;
+    const rcd = rest.map((c) => (U[c] ? [U[c].name, "Not compared: no advisory from all three governments"]
+                                        : [C[c].name, "Not enough data to judge the gap"]));
     return {
       data: [{
         type: "choropleth", locations: loc, z: z.filter((_, i) => keep[i]), customdata: cd,
         colorscale: scale, zmin, zmax, showscale: false, marker: { line: outline(loc) },
         hovertemplate: "<b>%{customdata[0]}</b><br>Levels, Canada / US / UK: %{customdata[1]}<br>%{customdata[2]}<extra></extra>",
+      }, {
+        type: "choropleth", locations: rest, z: rest.map(() => 0), customdata: rcd,
+        colorscale: [[0, p.land], [1, p.land]], showscale: false, marker: { line: outline(rest) },
+        hovertemplate: "<b>%{customdata[0]}</b><br>%{customdata[1]}<extra></extra>",
       }],
       layout: {
         paper_bgcolor: "rgba(0,0,0,0)", margin: { l: 0, r: 0, t: 0, b: 0 }, dragmode: "pan",
@@ -134,7 +148,7 @@
     };
   }
   // Outline the hovered country and, more strongly, the selected one.
-  let gLoc = [], hovered = null;
+  let gLoc = [], gRest = [], hovered = null;
   function outline(loc) {
     const p = P(), hi = mode() === "dark" ? "#ffffff" : "#111418";
     return { width: loc.map((c) => (c === selected ? 3 : c === hovered ? 2 : 0.5)),
@@ -142,8 +156,8 @@
   }
   function restyleOutline() {
     if (!gEl.data) return;
-    const o = outline(gLoc);
-    Plotly.restyle(gEl, { "marker.line.width": [o.width], "marker.line.color": [o.color] }, [0]);
+    const o = outline(gLoc), r = outline(gRest);
+    Plotly.restyle(gEl, { "marker.line.width": [o.width, r.width], "marker.line.color": [o.color, r.color] }, [0, 1]);
   }
   function drawGlobe() {
     return plot("globe", globeFigure()).then(() => {
@@ -166,10 +180,10 @@
   function legend() {
     const p = P();
     if (gMode === "gap") {
-      $("globe-legend").innerHTML = `<span>Warned less</span><span class="ramp" style="background:linear-gradient(90deg, ${p.less}, ${p.mid}, ${p.more})"></span><span>Warned more than the data suggest</span><span><i class="sw" style="background:${p.land}"></i>not rated by all three, or too little data</span>`;
+      $("globe-legend").innerHTML = `<span>Warned less</span><span class="ramp" style="background:linear-gradient(90deg, ${p.less}, ${p.mid}, ${p.more})"></span><span>Warned more than the data suggest</span><span><i class="sw" style="background:${p.land}"></i>not rated by all three, or too little data (hover or click to see why)</span>`;
     } else {
       $("globe-legend").innerHTML = [0, 1, 2, 3].map((l) => `<span><i class="sw" style="background:${p.lv[l]}"></i>${l} ${esc(LEVEL_GENERIC[l])}</span>`).join("")
-        + `<span><i class="sw" style="background:${p.land}"></i>not rated by all three</span>`;
+        + `<span><i class="sw" style="background:${p.land}"></i>not rated by all three (hover or click to see why)</span>`;
     }
   }
   function spinStep() {
@@ -187,8 +201,13 @@
   gEl.addEventListener("pointerup", () => { downAt = null; setTimeout(() => { dragged = false; }, 50); });
   new IntersectionObserver((es) => { paused = !es[0].isIntersecting; }, { threshold: 0.1 }).observe(gEl);
 
+  function mapCentroid(code) {
+    const t = window.PlotlyGeoAssets?.topojson?.world_110m;
+    const g = t && t.objects.countries.geometries.find((x) => x.id === code);
+    return g && g.properties && g.properties.ct ? [g.properties.ct[1], g.properties.ct[0]] : null;
+  }
   function flyTo(code) {
-    const ll = D.coords[code];
+    const ll = D.coords[code] || mapCentroid(code);
     if (!ll) return;
     const from = { ...rot }, to = { lon: ll[1], lat: Math.max(-50, Math.min(50, ll[0])) };
     let dLon = ((to.lon - from.lon + 540) % 360) - 180;
@@ -205,7 +224,7 @@
     selected = null; restyleOutline(); panel(hovered);
   }
   function select(code, fly = true) {
-    if (!C[code]) return;
+    if (!known(code)) return;
     selected = code; stopSpin(); panel(code); restyleOutline();
     if (fly) flyTo(code);
   }
@@ -231,8 +250,20 @@
     const what = r.items.map((i) => i.measure.toLowerCase()).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).join(", ");
     return `<p class="sub">Data reliability: <span class="rel-badge ${r.rating}">${r.rating}</span>${what ? ` (weaker: ${esc(what)})` : ""}</p>`;
   }
+  function unratedLevels(u) {
+    return ISSUERS.map(([k, n]) => `<div class="lv-row"><span class="who">${n}</span>${badge(u.levels[k])}<span>${esc(u.level_text[k])}</span></div>`).join("");
+  }
   function panel(code) {
     const el = $("panel");
+    if (code && !C[code] && U[code]) {
+      const u = U[code];
+      el.innerHTML = `<p class="eyebrow">${code === selected ? "Selected" : "Country"}</p><h2>${esc(u.name)}</h2>
+        <p class="sub">Not part of the comparison</p>
+        <div class="levels">${unratedLevels(u)}</div>
+        <p class="why">${esc([u.context, u.status].filter(Boolean).join(" "))}</p>
+        <p><a href="#profile/${code}">Open the profile</a></p>`;
+      return;
+    }
     if (!code || !C[code]) {
       el.innerHTML = `<p class="eyebrow">Select a country</p><h2>Turn the globe</h2>
         <p class="sub">Hover over a country to see its three warning levels and how they compare with
@@ -417,7 +448,25 @@
     el.innerHTML = `<h2>How reliable are these figures? <span class="rel-badge ${r.rating}">${r.rating}</span></h2>${items}${tour}` +
       `<p class="note">Rating rules and source quality: Methodology, Phase 12.</p>`;
   }
+  function renderUnrated(u) {
+    sel.value = "";
+    document.title = `${u.name} · Travel warnings vs. measured risk`;
+    $("c-name").textContent = u.name;
+    $("c-meta").textContent = [u.region, "not part of the comparison"].filter(Boolean).join(" · ");
+    $("c-tiles").innerHTML = ISSUERS.map(([k, name]) => `<div class="tile">${badge(u.levels[k])}<div><div class="who">${name}</div>` +
+      `<div class="txt">${esc(u.level_text[k])}</div></div></div>`).join("");
+    $("c-tags").textContent = "";
+    const figs = u.figures.length
+      ? `<h3>Measured figures that do exist</h3><table class="mini"><tbody>${u.figures.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="num">${esc(b)}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="note">None of the measures used on this site (murder, road and war deaths, political stability, perceived danger) is available here.</p>`;
+    $("c-unrated").innerHTML = `<h2>Why this place is not compared</h2>
+      <p>${esc([u.context, u.status].filter(Boolean).join(" "))}</p>
+      <p>This site compares places that Canada, the US and the UK all rate, so their warnings can be set side by side. Places with fewer than three ratings are shown on the globe but left out of the analysis.</p>${figs}`;
+  }
   function renderProfile() {
+    const unr = !C[iso] && U[iso];
+    $("c-unrated").hidden = !unr; $("c-rated").hidden = Boolean(unr);
+    if (unr) return renderUnrated(U[iso]);
     const c = C[iso];
     const t = T();
     sel.value = iso;
