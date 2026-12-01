@@ -43,6 +43,16 @@ def _num(x, nd=3):
         else round(float(x), nd)
 
 
+# plainer labels for a general audience (the Streamlit dashboard keeps the technical ones)
+PLAIN = {"Homicide per 100k": "Murder rate (per 100k)",
+         "Road deaths per 100k": "Road deaths (per 100k)",
+         "Conflict deaths per 100k": "War and conflict deaths (per 100k)",
+         "Perceived danger (index)": "How unsafe it feels (index)",
+         "Political stability (WGI)": "Political instability (score)",
+         "Voice and accountability (WGI)": "Lack of political freedom (score)",
+         "Conflict deaths nearby (per year)": "War deaths in nearby countries (per year)"}
+
+
 def _clean(o):
     """NaN -> null everywhere (NaN is not valid JSON; e.g. territories without a region)."""
     if isinstance(o, dict):
@@ -83,7 +93,7 @@ def _country_data(d: dict) -> dict:
         for col, label, _ in vd.PROFILE:
             v = r[col]
             raw = "no data" if pd.isna(v) else (f"{v:.2f}" if abs(v) < 10 else f"{v:,.0f}")
-            prof.append([label, _num(pct.at[iso, col], 1), raw])
+            prof.append([PLAIN.get(label, label), _num(pct.at[iso, col], 1), raw])
         exp = {}
         for i in vd.ISSUERS:
             if (iso, i) in div.index:
@@ -138,12 +148,201 @@ def _archetype_table(d: dict) -> list:
             for a, r in t.iterrows()]
 
 
-def _findings_html() -> str:
+def _md(text: str) -> str:
     from markdown_it import MarkdownIt
-    md = (vd.REPORTS / "11_synthesis.md").read_text(encoding="utf-8")
-    # code paths and file names in the note point into the repository
-    html = MarkdownIt("commonmark").enable("table").render(md)
-    return html.replace("<h1>", "<h2>").replace("</h1>", "</h2>")   # the page has its own h1
+    html = MarkdownIt("commonmark").enable("table").render(text)
+    html = html.replace("<h1>", "<h2>").replace("</h1>", "</h2>")   # the page has its own h1
+    return html.replace("<a href=\"http", "<a target=\"_blank\" rel=\"noopener\" href=\"http")
+
+
+def _methodology_html() -> str:
+    """Plain-language phase-by-phase documentation, then the technical summary."""
+    here = Path(__file__).parent / "site_static"
+    doc = (here / "methodology.md").read_text(encoding="utf-8")
+    syn = (vd.REPORTS / "11_synthesis.md").read_text(encoding="utf-8")
+    syn = syn.replace("# Do travel advisories match the risks travelers face? Findings summary",
+                      "## Technical summary of findings")
+    return _md(doc) + "<hr>" + _md(syn)
+
+
+def _overview(d: dict) -> dict:
+    """Numbers for the overview page, read from the phase outputs so they stay in sync."""
+    from scipy import stats
+    from travel_risk.models import train
+    R = vd.REPORTS
+    pool = pd.read_csv(R / "10_pooled.csv")
+    pool = pool[pool["text"] == "model"]
+    deaths = pool[pool["issuer"] == "us"].set_index("category")["death_share"]
+    text = {i: pool[pool["issuer"] == i].set_index("category")["text_share"].round(4).to_dict()
+            for i in vd.ISSUERS}
+    a = train.load()
+    measures = [("ind_political_stability", -1, "Political instability"),
+                ("ind_voice_accountability", -1, "Authoritarian rule"),
+                ("ind_conflict_total", 1, "War and conflict deaths"),
+                ("ind_road_deaths", 1, "Road crash deaths"),
+                ("perceived_index", 1, "How unsafe it feels"),
+                ("ind_homicide", 1, "Murder rate")]
+    lineup = []
+    for col, sign, label in measures:
+        vals = {}
+        for i, lv in vd.LEVEL_COL.items():
+            x = a[[col, lv]].dropna()
+            vals[i] = round(float(stats.spearmanr(sign * x[col], x[lv])[0]), 3)
+        lineup.append({"label": label, **vals, "mean": round(float(np.mean(list(vals.values()))), 3)})
+    kap = pd.read_csv(R / "04_pairwise_kappa.csv").set_index("pair")
+    lv = a[list(vd.LEVEL_COL.values())]
+    cv = pd.read_csv(R / "08_cv_summary.csv")
+    ps = cv[cv["model"] == "logit (political stability only)"].set_index("issuer")["qwk"]
+    full = cv[cv["model"] == "ordinal logit"].set_index("issuer")["qwk"]
+    rd = ["road", "drowning"]
+    return {
+        "deaths": deaths.round(4).to_dict(), "text": text, "n_places_mix": int(pool["n"].iloc[0]),
+        "everyday_deaths": round(float(deaths[rd].sum()), 3),
+        "everyday_text": {i: round(float(sum(text[i][c] for c in rd)), 3) for i in vd.ISSUERS},
+        "terror_deaths": round(float(deaths["terrorism_conflict"]), 3),
+        "terror_text": {i: round(float(text[i]["terrorism_conflict"]), 3) for i in vd.ISSUERS},
+        "lineup": lineup,
+        "agree": {"canada_us": float(kap.at["Canada-US", "exact_agree"]),
+                  "canada_uk": float(kap.at["Canada-UK", "exact_agree"]),
+                  "us_uk": float(kap.at["US-UK", "exact_agree"]),
+                  "all_three": round(float((lv.nunique(axis=1) == 1).mean()), 3),
+                  "uk_lower_than_canada": float(kap.at["Canada-UK", "first_stricter"])},
+        "mean_level": {i: round(float(a[c].mean()), 2) for i, c in vd.LEVEL_COL.items()},
+        "stability_qwk": {i: round(float(ps[i]), 2) for i in vd.ISSUERS},
+        "full_qwk": {i: round(float(full[i]), 2) for i in vd.ISSUERS},
+        "n_places": int(len(a)),
+        "examples": _examples(d),
+    }
+
+
+# Overview example lists: places both models agree on (Phase 9), each with the plain
+# reason the phase notes give. Values (levels, gap) are read from the data.
+EXAMPLES = {
+    "more": [("BLR", "Political repression; risk of detention"),
+             ("PRK", "Detention risk; hostile to all three issuers"),
+             ("IRN", "Wrongful detention, political instability"),
+             ("LBY", "Political instability"),
+             ("RUS", "Wrongful detention, war with Ukraine"),
+             ("KWT", "Missile and drone threat in the region (Canada and US)")],
+    "less": [("VNM", "Road deaths twice the typical rate"),
+             ("MEX", "Cartel violence and homicide"),
+             ("MOZ", "Road deaths and conflict"),
+             ("ETH", "One of the world's deadliest conflicts"),
+             ("MNG", "Road deaths and homicide"),
+             ("ZMB", "Road deaths and homicide")],
+}
+
+
+def _examples(d: dict) -> dict:
+    con = d["consensus"].set_index("iso3")
+    c = d["countries"].set_index("iso3")
+    out = {}
+    for k, items in EXAMPLES.items():
+        rows = [{"iso3": iso, "name": c.at[iso, "name"], "why": why,
+                 "gap": _num(con.at[iso, "mean_resid_harm"], 2),
+                 "levels": [_num(c.at[iso, vd.LEVEL_COL[i]], 0) for i in vd.ISSUERS]}
+                for iso, why in items]
+        out[k] = sorted(rows, key=lambda r: -abs(r["gap"]))
+    return out
+
+
+# Every source the project downloaded: (group, dataset, publisher, what it gave us, url(s),
+# format, vintage file key or None, terms). Records and dates come from data/raw/vintage.csv.
+SOURCES = [
+    ("Travel advisories", "Travel Advice and Advisories: country index", "Government of Canada",
+     "Advisory level and regional-advisory flag for every country",
+     ["https://data.international.gc.ca/travel-voyage/index-alpha-eng.json"],
+     "JSON (open-data feed)", "advisories_canada.json", "Open Government Licence - Canada"),
+    ("Travel advisories", "Travel Advice and Advisories: country pages", "Government of Canada",
+     "Full advisory text (risk, security, disasters and climate sections)",
+     ["https://data.international.gc.ca/travel-voyage/cta-cap-{code}.json"],
+     "JSON, one file per country", "advisories_canada/*.json", "Open Government Licence - Canada"),
+    ("Travel advisories", "Travel Advisories feed", "US Department of State",
+     "Advisory level (1-4), risk-indicator tags and full advisory text",
+     ["https://travel.state.gov/_res/rss/TAsTWs.xml"],
+     "RSS / XML feed", "advisories_us.xml", "US government work (public domain)"),
+    ("Travel advisories", "Foreign travel advice: index", "UK Foreign, Commonwealth & Development Office",
+     "List of countries and links to each advice page",
+     ["https://www.gov.uk/api/content/foreign-travel-advice"],
+     "JSON (GOV.UK Content API)", "advisories_uk_index.json", "Open Government Licence v3.0"),
+    ("Travel advisories", "Foreign travel advice: country pages", "UK Foreign, Commonwealth & Development Office",
+     "Alert status (warnings against travel) and full advice text",
+     ["https://www.gov.uk/api/content/foreign-travel-advice/{country}"],
+     "JSON (GOV.UK Content API), one file per country", "advisories_uk/*.json",
+     "Open Government Licence v3.0"),
+    ("Measured danger", "Intentional homicides per 100,000 (UNODC)", "World Bank, World Development Indicators",
+     "Murder rate, latest year per country", ["https://api.worldbank.org/v2/country/all/indicator/VC.IHR.PSRC.P5?source=2"],
+     "JSON (World Bank API)", "indicators_wb_homicide.json", "CC BY 4.0"),
+    ("Measured danger", "Road traffic deaths per 100,000 (WHO)", "World Bank, World Development Indicators",
+     "Road crash death rate", ["https://api.worldbank.org/v2/country/all/indicator/SH.STA.TRAF.P5?source=2"],
+     "JSON (World Bank API)", "indicators_wb_road_deaths.json", "CC BY 4.0"),
+    ("Measured danger", "UCDP Georeferenced Event Dataset, version 26.1", "Uppsala Conflict Data Program",
+     "Every organized-violence event (war, non-state conflict, attacks on civilians) with deaths and location, 2021-2025 used",
+     ["https://ucdp.uu.se/downloads/ged/ged261-csv.zip"],
+     "ZIP containing one CSV (one row per event)", "indicators_ucdp_ged261.zip", "Free to use with citation of UCDP"),
+    ("Measured danger", "Population, total", "World Bank, World Development Indicators",
+     "Denominator for conflict deaths per 100,000",
+     ["https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?source=2"],
+     "JSON (World Bank API)", "indicators_wb_population.json", "CC BY 4.0"),
+    ("Governance", "Political Stability and Absence of Violence/Terrorism (estimate)",
+     "World Bank, Worldwide Governance Indicators", "Expert-rated political stability",
+     ["https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_PV.EST?source=3"],
+     "JSON (World Bank API)", "indicators_wb_political_stability.json", "CC BY 4.0"),
+    ("Governance", "Voice and Accountability (estimate)", "World Bank, Worldwide Governance Indicators",
+     "Expert-rated political freedom (proxy for authoritarian legal risk)",
+     ["https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_VA.EST?source=3"],
+     "JSON (World Bank API)", "indicators_wb_voice_accountability.json", "CC BY 4.0"),
+    ("Governance", "Country metadata", "World Bank", "Region, income group, capital city coordinates",
+     ["https://api.worldbank.org/v2/country"], "JSON (World Bank API)",
+     "indicators_wb_countries.json", "CC BY 4.0"),
+    ("How travelers are harmed", "Deaths of US citizens abroad by non-natural causes",
+     "US Department of State", "16,081 deaths with date, place and cause, October 2002 - June 2023",
+     ["https://travel.state.gov/content/travel/en/international-travel/while-abroad/death-abroad1/death-statistics.html"],
+     "Excel (.xlsx), downloaded by hand (the site blocks automated downloads)",
+     "outcomes_us_deaths.xlsx", "US government work (public domain)"),
+    ("How travelers are harmed", "Consular assistance data, 2019-2024", "UK Foreign, Commonwealth & Development Office",
+     "Cases per country per year: deaths, detentions, hospitalisations, crime victims",
+     ["https://www.gov.uk/government/collections/consular-data",
+      "https://assets.publishing.service.gov.uk/media/60476318e90e07153e493f55/2019-consular-transparency-data.csv",
+      "https://assets.publishing.service.gov.uk/media/600066dbd3bf7f33b26048e6/2020_Annual_Consular_MI.csv",
+      "https://assets.publishing.service.gov.uk/media/624ad8548fa8f5277abd696f/Jan-to-Dec21.csv",
+      "https://assets.publishing.service.gov.uk/media/64060470e90e0740d6029aeb/2022-consolidated-consular-transparency-data.csv",
+      "https://assets.publishing.service.gov.uk/media/684a815f7cba25f610c7db48/2023_Annual_Consolidated_Data.csv",
+      "https://assets.publishing.service.gov.uk/media/684a8427b575706ea223d271/2024_Annual_Consolidated_Data.csv"],
+     "CSV, one file per year (counts of 5 or fewer suppressed)", "outcomes_uk_consular_2024.csv",
+     "Open Government Licence v3.0"),
+    ("Perceived danger", "Global Safety Report: Law and Order Index", "Gallup",
+     "How safe residents feel (0-100), survey years 2023-2025",
+     ["https://www.gallup.com/analytics/356963/gallup-global-safety-report.aspx"],
+     "PDF reports; index values entered into a CSV by hand", "perception_gallup.csv",
+     "Publisher's terms; only a derived index is shown on this site"),
+    ("Perceived danger", "Crime Index by Country (2026 mid-year)", "Numbeo",
+     "Crowd-sourced perceived crime level",
+     ["https://www.numbeo.com/crime/rankings_by_country.jsp"],
+     "HTML table (read from the web page)", "perception_numbeo.html",
+     "Publisher's terms; only a derived index is shown on this site"),
+    ("Text model", "BART-large-MNLI", "Meta AI, via Hugging Face",
+     "Pretrained language model used to tag advisory passages by risk",
+     ["https://huggingface.co/facebook/bart-large-mnli"], "PyTorch model weights", None, "MIT"),
+]
+
+
+def _sources() -> list[dict]:
+    v = pd.read_csv(vd.PROCESSED.parent / "raw" / "vintage.csv").set_index("file")
+    rows = []
+    for group, name, pub, what, urls, fmt, key, terms in SOURCES:
+        rec = upd = None
+        if key in v.index:
+            r = v.loc[key]
+            rec = None if pd.isna(r["n_records"]) else int(r["n_records"])
+            upd = None if pd.isna(r["source_updated"]) else str(r["source_updated"])[:25]
+            fetched = None if pd.isna(r["fetched_at_utc"]) else str(r["fetched_at_utc"])[:10]
+        else:
+            fetched = None
+        rows.append({"group": group, "name": name, "publisher": pub, "what": what,
+                     "urls": urls, "format": fmt, "records": rec, "updated": upd,
+                     "fetched": fetched, "terms": terms})
+    return rows
 
 
 def build(out: Path = DOCS) -> Path:
@@ -156,7 +355,9 @@ def build(out: Path = DOCS) -> Path:
         "order": d["countries"].sort_values("name")[["iso3", "name"]].values.tolist(),
         "consensus": _consensus_rows(d),
         "archetype_table": _archetype_table(d),
-        "findings_html": _findings_html(),
+        "methodology_html": _methodology_html(),
+        "overview": _overview(d),
+        "sources": _sources(),
         "help": LABEL_HELP,
         "category_text": vd.CATEGORY_TEXT,
     }
@@ -165,9 +366,19 @@ def build(out: Path = DOCS) -> Path:
     src = Path(plotly.__file__).parent / "package_data" / "plotly.min.js"
     shutil.copyfile(src, assets / "plotly.min.js")
     here = Path(__file__).parent / "site_static"
-    for f in ["index.html", "site.js", "site.css"]:
-        dest = out / f if f == "index.html" else assets / f
-        shutil.copyfile(here / f, dest)
+    for f in ["site.js", "site.css"]:
+        shutil.copyfile(here / f, assets / f)
+    # cache-busting: each asset URL carries a short hash of its content, so returning
+    # visitors get the new files after every rebuild
+    import hashlib
+    ver = {f: hashlib.sha1((assets / f).read_bytes()).hexdigest()[:10]
+           for f in ["site.js", "site.css", "data.json", "plotly.min.js"]}
+    html = (here / "index.html").read_text(encoding="utf-8")
+    for f in ["site.js", "site.css", "plotly.min.js"]:
+        html = html.replace(f'"assets/{f}"', f'"assets/{f}?v={ver[f]}"')
+    tag = '<script>window.DATA_VERSION = "' + ver["data.json"] + '";</script>'
+    html = html.replace("</head>", tag + "\n</head>")
+    (out / "index.html").write_text(html, encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     return out
 
