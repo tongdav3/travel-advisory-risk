@@ -1,0 +1,13 @@
+issuer,traveler_side,n,partial_rho,p
+canada,violence,97,0.03,0.7697
+canada,road,97,-0.181,0.0765
+canada,terrorism_conflict,97,0.262,0.0096
+canada,ukc_crime_victims_share,133,-0.055,0.5291
+us,violence,97,0.202,0.0474
+us,road,97,-0.265,0.0087
+us,terrorism_conflict,97,0.301,0.0027
+us,ukc_crime_victims_share,133,0.029,0.7368
+uk,violence,97,0.096,0.3514
+uk,road,97,-0.031,0.761
+uk,terrorism_conflict,97,0.112,0.2751
+uk,ukc_crime_victims_share,133,-0.003,0.973

@@ -134,6 +134,51 @@ Across 133 places, the crime-victim share of UK consular cases and the detention
 track the UK's crime and detention emphasis only weakly (rho 0.18 and 0.17, p 0.03-0.05).
 The UK writes about what it handles, but loosely.
 
+## Do the advisories discount risks that fall on locals rather than travelers? (added 2026-12-01)
+
+One explanation for under-rating is that issuers rate risk to travelers and discount
+danger that mostly falls on locals (gang homicide, local traffic). If so, local danger
+should show up less in how travelers are harmed, and ratings should follow traveler-side
+harm. `10_exposure_*.csv` tests both.
+
+**1. Local danger does reach travelers.**
+
+| Local rate (per 100k) | Traveler-side measure | rho |
+|---|---|---|
+| homicide | US deaths: violence share | **+0.42** |
+| homicide | UK consular cases: crime-victim share | **+0.44** |
+| conflict | US deaths: terrorism/conflict share | **+0.55** |
+| road deaths | US deaths: road share | -0.10 (ns) |
+
+Road is the largest killer of Americans almost regardless of the local rate, so roads are
+a traveler risk everywhere. In the most under-rated high-crime places, violence makes up
+a large share of US deaths: Colombia 65%, Guatemala 56%, Honduras 53%, El Salvador 40%,
+Mexico 39%. The median place is 13% (in the five-category mix).
+
+**2. The ratings ignore traveler-side violence too.** Partial Spearman of each level
+with traveler-side harm, holding political stability fixed:
+
+| Traveler-side harm | Canada | US | UK |
+|---|---|---|---|
+| US deaths: terrorism/conflict share | **+0.26** | **+0.30** | +0.11 |
+| US deaths: violence share | +0.03 | +0.20 (p 0.05) | +0.10 |
+| UK consular: crime-victim share | -0.06 | +0.03 | -0.00 |
+| US deaths: road share | -0.18 | **-0.27** | -0.03 |
+
+Phase 9's harm residuals are also unrelated to the US violence share (|rho| <= 0.13).
+Under-rated places are not places where travelers are spared.
+
+**Reading:** the locals-vs-travelers explanation does not hold for crime or roads. The
+ratings respond to traveler-side *terrorism and conflict* deaths, but not to
+traveler-side violent crime. **They price the kind of risk, not who bears it.** Risks
+aimed at foreigners, or that the government must manage itself (detention, kidnapping,
+war, terrorism; Phase 9), drive levels. Everyday risks become advice: crime gets more text
+than its share of deaths (1.3-1.9x) without moving levels, and roads and drowning are
+under-weighted in both. A "compared with home" baseline does not fit either. The UK has
+the lowest road-death rate at home (about 2.6 per 100k) yet responds to roads least.
+Caveat: US deaths include residents and dual nationals, who are exposed more like locals.
+The UK consular share, the second check, gives the same answer.
+
 ## Caveats
 
 - **The deaths are US citizens of all kinds, residents included,** and cover non-natural

@@ -1,0 +1,7 @@
+issuer,traveler_side,n,rho,p
+canada,violence,96,0.017,0.8727
+canada,road,96,-0.089,0.3874
+uk,violence,96,0.079,0.444
+uk,road,96,0.008,0.941
+us,violence,96,0.126,0.2223
+us,road,96,-0.144,0.163

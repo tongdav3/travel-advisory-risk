@@ -252,3 +252,58 @@ def plot_pooled(pool: pd.DataFrame, heading_pool: pd.DataFrame | None = None) ->
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / "10_mix.png", dpi=130, bbox_inches="tight")
     plt.close(fig)
+
+
+def _partial_spearman(x: pd.Series, y: pd.Series, z: pd.Series) -> tuple[float, float, int]:
+    """Spearman correlation of x and y with z partialled out (ranks, linear residuals)."""
+    from scipy import stats
+    q = pd.concat([x, y, z], axis=1).dropna().rank()
+    res = [q.iloc[:, i] - np.polyval(np.polyfit(q.iloc[:, 2], q.iloc[:, i], 1), q.iloc[:, 2])
+           for i in (0, 1)]
+    r, p = stats.pearsonr(*res)
+    return float(r), float(p), len(q)
+
+
+def exposure_check(dm: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
+    """Do the advisories discount risks that fall on locals rather than travelers?
+
+    1. 'local_vs_traveler': does local danger (per-100k rates) show up in how travelers
+       are harmed (US death shares; UK consular crime-victim share)?
+    2. 'rating_vs_traveler': each issuer's level vs traveler-side harm, holding WGI
+       political stability fixed (partial Spearman).
+    3. 'residual_vs_traveler': Phase 9 harm-lens residual vs the US violence and road
+       shares (are under-rated places ones where Americans are rarely harmed?).
+    US deaths include residents and dual nationals, so the UK consular share (people the
+    UK assists abroad) is the second check."""
+    from scipy import stats
+    from travel_risk.models import interpret, train
+    a = train.load()
+    dm = death_mix() if dm is None else dm
+    d = a.join(dm, how="inner")
+    rows = []
+    for local, trav, data in [("ind_homicide_log", "violence", d), ("ind_road_deaths", "road", d),
+                              ("ind_conflict_total_log", "terrorism_conflict", d),
+                              ("ind_homicide_log", "ukc_crime_victims_share", a)]:
+        z = data[[local, trav]].dropna()
+        r, p = stats.spearmanr(z[local], z[trav])
+        rows.append({"local_rate": local, "traveler_side": trav, "n": len(z),
+                     "rho": round(float(r), 3), "p": round(float(p), 4)})
+    lvt = pd.DataFrame(rows)
+    rows = []
+    for issuer, lv in LEVEL.items():
+        for trav, data in [("violence", d), ("road", d), ("terrorism_conflict", d),
+                           ("ukc_crime_victims_share", a)]:
+            r, p, n = _partial_spearman(data[trav], data[lv], data["ind_political_stability"])
+            rows.append({"issuer": issuer, "traveler_side": trav, "n": n,
+                         "partial_rho": round(r, 3), "p": round(p, 4)})
+    rvt = pd.DataFrame(rows)
+    div = pd.read_csv(interpret.DIVERGENCE, keep_default_na=False, na_values=[""])
+    rows = []
+    for issuer, g in div[div["label"] != "insufficient evidence"].groupby("issuer"):
+        g = g.set_index("iso3")[["resid_harm"]].join(dm[["violence", "road"]], how="inner")
+        for trav in ["violence", "road"]:
+            r, p = stats.spearmanr(g["resid_harm"], g[trav])
+            rows.append({"issuer": issuer, "traveler_side": trav, "n": len(g),
+                         "rho": round(float(r), 3), "p": round(float(p), 4)})
+    return {"local_vs_traveler": lvt, "rating_vs_traveler": rvt,
+            "residual_vs_traveler": pd.DataFrame(rows)}
