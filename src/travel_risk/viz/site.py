@@ -5,7 +5,7 @@ writes docs/ with:
 
   index.html               page shell: interactive globe and main findings, country
                            profiles (with caveats explaining gaps), leaderboard, kinds of
-                           danger, full methodology (every phase note), data sources
+                           danger, plain-language methodology, data sources
   assets/data.json         per-country data (compact) + chart templates in light and dark
   assets/site.js           fills the templates in the browser with Plotly.js
   assets/site.css          light/dark styles (follows the system setting, with a toggle)
@@ -147,23 +147,6 @@ def _archetype_table(d: dict) -> list:
     t["places"] = c.groupby("archetype").size()
     return [[a, *[float(v) for v in r[["ca_level", "us_level", "uk_level"]]], int(r["places"])]
             for a, r in t.iterrows()]
-
-
-def _md(text: str) -> str:
-    from markdown_it import MarkdownIt
-    html = MarkdownIt("commonmark").enable("table").render(text)
-    html = html.replace("<h1>", "<h2>").replace("</h1>", "</h2>")   # the page has its own h1
-    return html.replace("<a href=\"http", "<a target=\"_blank\" rel=\"noopener\" href=\"http")
-
-
-def _methodology_html() -> str:
-    """Plain-language phase-by-phase documentation, then the technical summary."""
-    here = Path(__file__).parent / "site_static"
-    doc = (here / "methodology.md").read_text(encoding="utf-8")
-    syn = (vd.REPORTS / "11_synthesis.md").read_text(encoding="utf-8")
-    syn = syn.replace("# Do travel advisories match the risks travelers face? Findings summary",
-                      "## Technical summary of findings")
-    return _md(doc) + "<hr>" + _md(syn)
 
 
 def _overview(d: dict) -> dict:

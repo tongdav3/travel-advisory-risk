@@ -204,56 +204,21 @@ def _render(md: str) -> str:
     return html.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
 
 
-def _note_html(path: Path) -> str:
-    """A phase note rendered for embedding: its own title dropped, headings demoted one
-    level, image embeds removed, World Bank country names made readable."""
-    md = path.read_text(encoding="utf-8")
-    md = re.sub(r"^# .*\n", "", md, count=1)
-    md = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md)
-    for wb, nice in vd.DISPLAY_NAMES.items():
-        md = md.replace(wb, nice)
-    html = _render(md)
-    for k in (5, 4, 3, 2):
-        html = html.replace(f"<h{k}>", f"<h{k + 1}>").replace(f"</h{k}>", f"</h{k + 1}>")
-    return html
-
-
 def methodology_html() -> dict:
-    """{'toc': [[id, title], ...], 'html': ...}: intro and glossary, then for every phase a
-    plain summary followed by its complete technical note, then the technical summary of
-    findings and how to reproduce."""
-    here = Path(__file__).parent / "site_static"
-    src = (here / "methodology.md").read_text(encoding="utf-8")
-    intro, rest = src.split("### Phase 1", 1)
-    rest = "### Phase 1" + rest
-    phases_md, tail = rest.split("## Reproducing the analysis", 1)
-    tail = "## Reproducing the analysis" + tail
-    notes = sorted(vd.REPORTS.glob("[01][0-9]_*.md"))
-    note_by_phase = {int(p.name[:2]): p for p in notes}
-    toc = [["m-intro", "How the project works"], ["m-glossary", "Words used on this site"]]
-    html = [f'<section id="m-intro">{_render(intro.split("### Words used on this site")[0])}</section>',
-            '<section id="m-glossary"><h2>Words used on this site</h2>'
-            + _render(intro.split("### Words used on this site")[1]) + "</section>"]
-    for block in re.split(r"(?=^### Phase )", phases_md, flags=re.M):
+    """{'toc': [[id, title], ...], 'html': ...}: the plain-language methodology, one section
+    per "## " heading and per "### Phase N" (the full technical notes stay in the repo)."""
+    src = (Path(__file__).parent / "site_static" / "methodology.md").read_text(encoding="utf-8")
+    toc, html = [], []
+    for block in re.split(r"(?=^(?:## |### Phase ))", src, flags=re.M):
         if not block.strip():
             continue
-        title = block.splitlines()[0].replace("### ", "").strip()
-        n = int(re.match(r"Phase (\d+)", title).group(1))
-        summary = re.sub(r"\[Full (?:note|summary)\]\([^)]*\)", "", "\n".join(block.splitlines()[1:]))
-        sid = f"m-phase-{n}"
+        title = block.splitlines()[0].lstrip("#").strip()
+        ph = re.match(r"Phase (\d+)", title)
+        sid = f"m-phase-{ph.group(1)}" if ph else "m-" + re.sub(r"[^a-z]+", "-", title.lower()).strip("-")
         toc.append([sid, title])
-        body = [f'<section id="{sid}" class="phase"><h2>{title}</h2>',
-                f'<div class="summary">{_render(summary)}</div>']
-        if n in note_by_phase and n != 11:
-            body.append('<div class="note"><p class="eyebrow">Full technical note</p>'
-                        + _note_html(note_by_phase[n]) + "</div>")
-        body.append("</section>")
-        html.append("".join(body))
-    toc.append(["m-summary", "Technical summary of findings"])
-    html.append('<section id="m-summary" class="phase"><h2>Technical summary of findings</h2>'
-                + _note_html(vd.REPORTS / "11_synthesis.md") + "</section>")
-    toc.append(["m-repro", "Reproducing the analysis"])
-    html.append(f'<section id="m-repro">{_render(tail)}</section>')
+        body = _render(block.split("\n", 1)[1] if "\n" in block else "")
+        cls = ' class="phase"' if ph else ""
+        html.append(f'<section id="{sid}"{cls}><h2>{title}</h2>{body}</section>')
     return {"toc": toc, "html": "".join(html)}
 
 

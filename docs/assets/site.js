@@ -151,7 +151,11 @@
       gEl.removeAllListeners?.("plotly_click"); gEl.removeAllListeners?.("plotly_relayout");
       gEl.on("plotly_hover", (e) => { hovered = e.points[0].location; restyleOutline(); panel(hovered); });
       gEl.on("plotly_unhover", () => { hovered = null; restyleOutline(); panel(selected); });
-      gEl.on("plotly_click", (e) => { if (!dragged) select(e.points[0].location, false); });
+      gEl.on("plotly_click", (e) => {
+        if (dragged) return;
+        const c = e.points[0].location;
+        if (c === selected) deselect(); else select(c, false);
+      });
       gEl.on("plotly_relayout", (e) => {
         if (e["geo.projection.rotation.lon"] !== undefined) rot.lon = e["geo.projection.rotation.lon"];
         if (e["geo.projection.rotation.lat"] !== undefined) rot.lat = e["geo.projection.rotation.lat"];
@@ -197,6 +201,9 @@
     };
     requestAnimationFrame(step);
   }
+  function deselect() {
+    selected = null; restyleOutline(); panel(hovered);
+  }
   function select(code, fly = true) {
     if (!C[code]) return;
     selected = code; stopSpin(); panel(code); restyleOutline();
@@ -229,7 +236,7 @@
     if (!code || !C[code]) {
       el.innerHTML = `<p class="eyebrow">Select a country</p><h2>Turn the globe</h2>
         <p class="sub">Hover over a country to see its three warning levels and how they compare with
-        the measured dangers. Click to keep it here.</p>
+        the measured dangers. Click to keep it here; click it again to let go.</p>
         <p class="empty">Try ${["VNM", "BLR", "MEX", "KWT"].map((c) => `<a href="#home" data-sel="${c}">${esc(NAME[c])}</a>`).join(", ")}.</p>`;
       el.querySelectorAll("[data-sel]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); select(a.dataset.sel); }));
       return;
