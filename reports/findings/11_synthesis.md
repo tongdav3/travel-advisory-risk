@@ -51,7 +51,7 @@ than the perceived one (0.29-0.43), and political stability most of all (-0.70 t
   - *Explained by political instability:* Iran, Libya.
   - *The Gulf (Canada/US only):* Kuwait, Oman, Bahrain, UAE, Qatar. The UK rates them 0,
     in line with the evidence.
-- **Below measured harm:** Viet Nam, Mexico, Mozambique, Mongolia, Zambia (roads, plus
+- **Below measured harm:** Vietnam, Mexico, Mozambique, Mongolia, Zambia (roads, plus
   Mexico's cartel conflict), Ethiopia (conflict), and Thailand for the US.
 - **Systematic bias:** all three issuers rate the Middle East and North Africa above its
   measured harm (+0.3 to +0.7 levels). For Canada and the US the gap survives political

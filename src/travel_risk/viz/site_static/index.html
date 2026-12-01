@@ -3,284 +3,248 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Do travel warnings match the real dangers?</title>
-<meta name="description" content="Canada, US and UK travel warnings for 209 places, compared with what actually harms travelers: road crashes, drowning, crime, conflict and terrorism.">
+<title>Travel warnings vs. measured risk</title>
+<meta name="description" content="How Canada's, the US's and the UK's travel warnings for 209 places compare with what actually harms travelers: road crashes, drowning, crime, conflict and terrorism.">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/plotly.min.js"></script>
 <script src="assets/site.js" defer></script>
 </head>
 <body class="viz-root">
 
-<nav class="nav">
-  <div class="wrap nav-row">
-    <a class="brand" href="#overview"><span class="dot"></span>Travel Warnings vs Reality</a>
-    <div class="links" role="tablist">
-      <a href="#overview" data-tab="overview">Overview</a>
-      <a href="#explore" data-tab="explore">Explore a country</a>
-      <a href="#map" data-tab="map">Warned more or less?</a>
+<header class="masthead">
+  <div class="wrap mast-row">
+    <a class="title" href="#home">Travel warnings <span>vs.</span> measured risk</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#home" data-tab="home">Globe</a>
+      <a href="#profile" data-tab="profile">Country profiles</a>
+      <a href="#leaderboard" data-tab="leaderboard">Leaderboard</a>
       <a href="#kinds" data-tab="kinds">Kinds of danger</a>
       <a href="#methodology" data-tab="methodology">Methodology</a>
       <a href="#sources" data-tab="sources">Data sources</a>
-    </div>
-    <label class="theme" title="Colour theme">
-      <select id="theme" aria-label="Colour theme">
-        <option value="auto">Auto</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
+    </nav>
+    <select id="theme" aria-label="Colour theme">
+      <option value="auto">Auto</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
   </div>
-</nav>
+</header>
 
-<!-- ============================================================ OVERVIEW -->
-<section id="overview" class="page">
-  <header class="hero">
-    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
-    <div class="wrap hero-inner">
+<!-- ============================================================ HOME -->
+<main id="home" class="page">
+  <section class="wrap globe-section">
+    <div class="globe-head">
       <p class="eyebrow">Canada · United States · United Kingdom · 209 places</p>
-      <h1>Travel warnings follow <span class="hl-a">politics and war</span>,
-        not the <span class="hl-b">everyday dangers</span> that kill most travelers.</h1>
-      <p class="lede">We compared three governments' travel warnings with what actually harms
-        people abroad: road crashes, drowning, crime, conflict and terrorism.</p>
-      <div class="cta">
-        <a class="btn primary" href="#explore">Look up a country</a>
-        <a class="btn ghost" href="#story" data-scroll>See the evidence</a>
-      </div>
+      <h1>Do travel warnings match the dangers travelers face?</h1>
+      <p class="dek">Each country's warning level from three governments, set against what the
+        data say about road crashes, drowning, crime, conflict and terrorism.</p>
     </div>
-  </header>
+    <div class="globe-tools">
+      <div class="seg" role="group" aria-label="Colour the globe by" id="globe-mode">
+        <button data-mode="gap" aria-pressed="true">Gap vs. data</button>
+        <button data-mode="canada" aria-pressed="false">Canada</button>
+        <button data-mode="us" aria-pressed="false">US</button>
+        <button data-mode="uk" aria-pressed="false">UK</button>
+      </div>
+      <input id="globe-search" list="country-list" placeholder="Find a country" aria-label="Find a country">
+      <datalist id="country-list"></datalist>
+    </div>
+    <div class="globe-grid">
+      <div>
+        <div id="globe" class="globe" aria-label="Interactive globe"></div>
+        <div class="legend" id="globe-legend"></div>
+        <p class="hint">Drag to turn the globe. Hover for details, click to select.</p>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </section>
 
+  <section class="wrap findings">
+    <h2 class="section-title">Main findings</h2>
+    <div class="numbers">
+      <div><b id="n-everyday"></b><span>of Americans' deaths abroad (five causes compared) were road crashes or drowning</span></div>
+      <div><b id="n-terror"></b><span>were terrorism or armed conflict</span></div>
+      <div><b id="n-match"></b><span>how closely warning levels follow political instability (0 to 1)</span></div>
+      <div><b id="n-agree"></b><span>of places get the same level from Canada and the US</span></div>
+    </div>
+
+    <article class="finding">
+      <div class="finding-text">
+        <p class="idx">01</p>
+        <h3>Roads and drowning cause most deaths, but get the least attention</h3>
+        <p id="f1-text"></p>
+        <div class="keys" id="mix-keys"></div>
+      </div>
+      <div class="finding-chart"><div id="ov-mix" class="chart" style="height:300px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <p class="idx">02</p>
+        <h3>Warning levels follow politics and war</h3>
+        <p>Across all 209 places, a country's warning level rises most with political
+          instability, authoritarian rule and war deaths. It barely moves with the murder rate.
+          Political stability alone predicts each government's levels as well as all the crime,
+          road and conflict data together.</p>
+        <p class="note">Road deaths' link mostly disappears once stability is taken into account:
+          unstable places also tend to have dangerous roads.</p>
+      </div>
+      <div class="finding-chart"><div id="ov-lineup" class="chart" style="height:320px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <p class="idx">03</p>
+        <h3>Same warning, different danger</h3>
+        <p>Grouping countries by the <em>kind</em> of danger they pose shows that war zones get
+          high levels from all three governments, while places dangerous mainly for road crashes
+          or violent crime get about the same level as ordinary "middling" places.</p>
+        <p class="note"><a href="#kinds">See the five kinds of danger</a></p>
+      </div>
+      <div class="finding-chart"><div id="ov-kinds" class="chart" style="height:320px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <p class="idx">04</p>
+        <h3>The three governments often disagree</h3>
+        <p id="f4-text"></p>
+      </div>
+      <div class="finding-chart"><div id="ov-agree" class="chart" style="height:220px"></div></div>
+    </article>
+  </section>
+
+  <section class="wrap teaser">
+    <div class="teaser-head">
+      <h2 class="section-title">Warned more, or less, than the data suggest</h2>
+      <a class="more-link" href="#leaderboard">Full leaderboard</a>
+    </div>
+    <p class="dek small">Gap = actual warning level minus the level the measured dangers would
+      predict, averaged over the three governments. Click a country for its profile and the
+      reasons a gap may exist.</p>
+    <div class="board two" id="teaser-board"></div>
+  </section>
+</main>
+
+<!-- ============================================================ PROFILE -->
+<main id="profile" class="page" hidden>
   <div class="wrap">
-    <p class="notice">An independent data analysis, not travel advice. Always check your
-      government's current warning before you travel.</p>
-
-    <div class="stats" id="story">
-      <article class="stat reveal" style="--c: var(--road)">
-        <div class="big"><span data-count="everyday_deaths" data-pct>0</span></div>
-        <p class="what">of Americans' deaths abroad were <strong>road crashes or drowning</strong>*</p>
-        <p class="sub" id="s-everyday"></p>
-      </article>
-      <article class="stat reveal" style="--c: var(--terror)">
-        <div class="big"><span data-count="terror_deaths" data-pct>0</span></div>
-        <p class="what">were <strong>terrorism or armed conflict</strong></p>
-        <p class="sub" id="s-terror"></p>
-      </article>
-      <article class="stat reveal" style="--c: var(--accent)">
-        <div class="big">1</div>
-        <p class="what">score, <strong>political stability</strong>, predicts a country's warning level</p>
-        <p class="sub">as well as all the crime, road and conflict data put together.</p>
-      </article>
-      <article class="stat reveal" style="--c: var(--violence)">
-        <div class="big"><span data-count="agree_canada_us" data-pct>0</span></div>
-        <p class="what">of places get the <strong>same level</strong> from Canada and the US</p>
-        <p class="sub" id="s-agree"></p>
-      </article>
+    <div class="profile-tools">
+      <input id="profile-search" list="country-list" placeholder="Find a country" aria-label="Find a country">
+      <select id="country-select" aria-label="Country"></select>
     </div>
-    <p class="foot-note">* Share of deaths from the five causes compared below, in the
-      <span id="n-mix"></span> countries all three governments cover (US citizens abroad,
-      2002-2023).</p>
-
-    <article class="block reveal">
-      <div class="block-head">
-        <span class="step">1</span>
-        <div>
-          <h2>What kills travelers vs. what the warnings talk about</h2>
-          <p>Each bar adds up to 100%. Hover a cause to follow it across the four bars.</p>
-        </div>
-      </div>
-      <div class="chips" id="mix-chips"></div>
-      <div id="ov-mix" class="chart" style="height:300px"></div>
-      <div class="callouts">
-        <div class="callout" style="--c: var(--road)"><b>Roads and drowning</b> are 70% of the
-          deaths but a small slice of the warnings. US warnings barely mention roads at all.</div>
-        <div class="callout" style="--c: var(--terror)"><b>Terrorism and conflict</b> get
-          three to seven times more attention than their share of deaths.</div>
-      </div>
-    </article>
-
-    <article class="block reveal">
-      <div class="block-head">
-        <span class="step">2</span>
-        <div>
-          <h2>What the warning levels move with</h2>
-          <p>How closely each country's warning level rises with each measure
-            (0 = not at all, 1 = perfectly in step). Average of the three governments.</p>
-        </div>
-      </div>
-      <div id="ov-lineup" class="chart" style="height:330px"></div>
-      <p class="cap">Road deaths' link mostly disappears once political stability is taken into
-        account: politically unstable places also tend to have dangerous roads.</p>
-    </article>
-
-    <article class="block reveal">
-      <div class="block-head">
-        <span class="step">3</span>
-        <div>
-          <h2>Warned more, or less, than the danger data suggest</h2>
-          <p>Red: the warning is higher than the measured dangers would predict. Blue: lower.
-            Hover for details, click a country to open it.</p>
-        </div>
-      </div>
-      <div id="ov-map" class="chart" style="height:440px"></div>
-      <div class="lists">
-        <div>
-          <h3 class="more">Warned more than the data suggest</h3>
-          <p class="cap">Usually risks the death counts can't see: detention, hostility to the
-            issuing country, regional threats.</p>
-          <ul class="plist" id="list-more"></ul>
-        </div>
-        <div>
-          <h3 class="less">Warned less than the data suggest</h3>
-          <p class="cap">Mostly everyday killers: roads, homicide, cartel violence.</p>
-          <ul class="plist" id="list-less"></ul>
-        </div>
-      </div>
-    </article>
-
-    <article class="block reveal">
-      <div class="block-head">
-        <span class="step">4</span>
-        <div>
-          <h2>Same warning, different danger</h2>
-          <p>Average warning level for five kinds of country. War zones stand out; places
-            dangerous mainly for road crashes or violent crime get about the same level as
-            "middling" places.</p>
-        </div>
-      </div>
-      <div id="ov-kinds" class="chart" style="height:330px"></div>
-    </article>
-
-    <article class="block reveal">
-      <div class="block-head">
-        <span class="step">5</span>
-        <div>
-          <h2>The three governments don't always agree</h2>
-          <p>Average warning level on a 0-3 scale. The UK is consistently the most lenient,
-            partly because of how its scale is built.</p>
-        </div>
-      </div>
-      <div class="gauges" id="gauges"></div>
-      <div class="pairs" id="pairs"></div>
-    </article>
-
-    <article class="block cta-block reveal">
-      <h2>Look up a destination</h2>
-      <div class="search">
-        <input id="ov-search" list="country-list" placeholder="Type a country..." aria-label="Search a country">
-        <datalist id="country-list"></datalist>
-        <button class="btn primary" id="ov-go">Open</button>
-      </div>
-      <div class="chips quick" id="quick"></div>
-    </article>
-  </div>
-</section>
-
-<!-- ============================================================ EXPLORE -->
-<section id="explore" class="page" hidden>
-  <div class="wrap">
-    <div class="explore-head">
-      <div class="search">
-        <input id="ex-search" list="country-list" placeholder="Search a country..." aria-label="Search a country">
-        <select id="country-select" aria-label="Country"></select>
-      </div>
-      <div class="chips quick" id="quick2"></div>
-    </div>
-    <div class="country-title">
-      <h2 id="c-name"></h2>
-      <p class="muted" id="c-meta"></p>
-    </div>
+    <h1 id="c-name" class="page-title"></h1>
+    <p class="dek" id="c-meta"></p>
     <div class="tiles" id="c-tiles"></div>
-    <p class="muted small" id="c-tags"></p>
-    <div class="grid2">
-      <article class="card">
-        <h3>Where it sits on the two danger scales</h3>
-        <div id="ch-axes" class="chart" style="height:420px"></div>
-        <p class="cap">Across: counted deaths (homicide, road, conflict). Up: how unsafe it
-          feels (surveys). 0 = a typical rated place.</p>
-      </article>
-      <article class="card">
-        <h3>Measured profile</h3>
-        <div id="ch-profile" class="chart" style="height:330px"></div>
-        <p class="cap">Longer bar = more dangerous than more of the other places. The label is the measured value; for the two political scores (World Bank, about -2.5 to +2.5), lower values mean less stable or less free.</p>
-      </article>
-    </div>
-    <article class="card">
-      <h3>Warning level vs. what the data support</h3>
-      <div id="ch-expected" class="chart" style="height:260px"></div>
-      <div id="c-labels" class="verdicts"></div>
-      <p class="cap">"Supported by measured harm" is the level a model predicts from deaths and
+    <p class="note" id="c-tags"></p>
+
+    <section class="block">
+      <h2>Warning level vs. what the data support</h2>
+      <div id="ch-expected" class="chart" style="height:250px"></div>
+      <p class="note">"Supported by measured harm": the level a model predicts from deaths and
         perceived danger, using how the same government rates every other country. UK levels 2
         and 3 are combined here.</p>
-    </article>
-    <article class="card">
-      <h3>How Americans died there vs. what the warnings write about</h3>
-      <div id="ch-mix" class="chart" style="height:300px"></div>
-      <p id="c-nomix" class="muted" hidden>Fewer than 10 recorded US deaths from these five
-        causes (2002-2023), so no comparison is shown.</p>
-      <p class="cap">US citizens' deaths abroad, 2002-2023 (residents included). Warning text:
-        share of each advisory's country-specific passages about each risk. Hover for counts.</p>
-    </article>
-    <details class="card"><summary>Numbers behind these charts</summary><div id="c-table"></div></details>
-  </div>
-</section>
+    </section>
 
-<!-- ============================================================ MAP -->
-<section id="map" class="page" hidden>
-  <div class="wrap">
-    <h2 class="page-title">Warned more, or less, than the danger data suggest?</h2>
-    <p class="lead">For each place: the average, over the three governments, of the actual
-      warning level minus the level its measured dangers support. Red = warned more, blue =
-      warned less, outline only = not rated by all three.</p>
-    <article class="card"><div id="ch-divmap" class="chart" style="height:470px"></div></article>
-    <div class="toolbar">
-      <div class="filters" role="group" aria-label="Filter">
-        <button data-filter="all" aria-pressed="true">All</button>
-        <button data-filter="above" aria-pressed="false">Warned more</button>
-        <button data-filter="below" aria-pressed="false">Warned less</button>
-      </div>
-      <input id="div-search" placeholder="Filter by name..." aria-label="Filter by name">
+    <section class="block" id="why"></section>
+
+    <div class="grid2">
+      <section class="block">
+        <h2>Where it sits on the two danger scales</h2>
+        <div id="ch-axes" class="chart" style="height:400px"></div>
+        <p class="note">Across: counted deaths (murder, road, conflict). Up: how unsafe it feels
+          (surveys). 0 = a typical rated place.</p>
+      </section>
+      <section class="block">
+        <h2>Measured profile</h2>
+        <div id="ch-profile" class="chart" style="height:330px"></div>
+        <p class="note">Longer bar = more dangerous than more of the other places. The label is the
+          measured value; for the two political scores (World Bank, about -2.5 to +2.5), lower
+          values mean less stable or less free.</p>
+      </section>
     </div>
-    <div class="table-wrap"><table id="div-table"></table></div>
-    <p class="cap">Gap in warning levels. "Check" repeats the comparison with a different
-      model; where the two disagree (Dominican Republic, Palestine) the result is uncertain.
-      "Flagged" = the government's level is very unlikely given the data. UK levels 2 and 3
-      are combined.</p>
+
+    <section class="block">
+      <h2>How Americans died there vs. what the warnings write about</h2>
+      <div id="ch-mix" class="chart" style="height:290px"></div>
+      <p id="c-nomix" class="note" hidden>Fewer than 10 recorded US deaths from these five causes
+        (2002-2023), so no comparison is shown.</p>
+      <p class="note">US citizens' deaths abroad, 2002-2023 (residents included). Warning text:
+        share of each advisory's country-specific passages about each risk.</p>
+    </section>
+    <details class="block"><summary>Numbers behind these charts</summary><div id="c-table"></div></details>
   </div>
-</section>
+</main>
+
+<!-- ============================================================ LEADERBOARD -->
+<main id="leaderboard" class="page" hidden>
+  <div class="wrap">
+    <h1 class="page-title">Leaderboard</h1>
+    <p class="dek">Which places does each government warn about more, or less, than the measured
+      dangers suggest? The gap is the actual warning level minus the level predicted from murder,
+      road and conflict death rates and perceived danger, using how the same government rates
+      every other place (0-3 scale; the UK's levels 2 and 3 are combined).</p>
+    <div class="board-tools">
+      <div class="seg" role="group" aria-label="Government" id="board-issuer">
+        <button data-issuer="all" aria-pressed="true">All three (average)</button>
+        <button data-issuer="canada" aria-pressed="false">Canada</button>
+        <button data-issuer="us" aria-pressed="false">US</button>
+        <button data-issuer="uk" aria-pressed="false">UK</button>
+      </div>
+      <div class="seg" role="group" aria-label="How many" id="board-n">
+        <button data-n="15" aria-pressed="true">Top 15</button>
+        <button data-n="30" aria-pressed="false">Top 30</button>
+      </div>
+    </div>
+    <p class="legend-line"><span class="mk caveat">i</span> a risk outside this analysis may explain
+      the gap (see the profile) <span class="mk unsure">?</span> uncertain: a second model disagrees
+      <span class="mk flag">!</span> statistically flagged</p>
+    <div class="board two" id="board"></div>
+
+    <h2 class="section-title">All places</h2>
+    <input id="table-search" placeholder="Filter by name" aria-label="Filter by name">
+    <div class="table-wrap"><table id="all-table"></table></div>
+  </div>
+</main>
 
 <!-- ============================================================ KINDS -->
-<section id="kinds" class="page" hidden>
+<main id="kinds" class="page" hidden>
   <div class="wrap">
-    <h2 class="page-title">Kinds of danger</h2>
-    <p class="lead">Countries grouped by the kind of danger they pose, not just the amount.
-      Each panel shows one group (blue) against all other places (gray).</p>
-    <article class="card"><div id="ch-archmulti" class="chart" style="height:560px"></div></article>
-    <div class="toolbar"><label class="muted">Show on the map
-      <select id="arch-select"></select></label></div>
-    <article class="card"><div id="ch-archmap" class="chart" style="height:430px"></div></article>
+    <h1 class="page-title">Kinds of danger</h1>
+    <p class="dek">Countries grouped by the kind of danger they pose, not just the amount (k-means
+      clustering on murder, road and conflict death rates and perceived danger). Each panel shows
+      one group against all other places in gray.</p>
+    <section class="block"><div id="ch-archmulti" class="chart" style="height:560px"></div></section>
+    <div class="board-tools"><label class="note">Show on the map <select id="arch-select"></select></label></div>
+    <section class="block"><div id="ch-archmap" class="chart" style="height:430px"></div></section>
     <div class="table-wrap"><table id="arch-table"></table></div>
   </div>
-</section>
+</main>
 
 <!-- ============================================================ METHODOLOGY -->
-<section id="methodology" class="page" hidden>
-  <div class="wrap prose" id="methodology-body"></div>
-</section>
+<main id="methodology" class="page" hidden>
+  <div class="wrap doc">
+    <nav class="toc" id="toc" aria-label="Contents"></nav>
+    <article class="prose" id="methodology-body"></article>
+  </div>
+</main>
 
 <!-- ============================================================ SOURCES -->
-<section id="sources" class="page" hidden>
+<main id="sources" class="page" hidden>
   <div class="wrap">
-    <h2 class="page-title">Data sources</h2>
-    <p class="lead">Every source the analysis downloaded, with the exact address and file
-      format. Record counts and dates are from the project's download log. <code>{code}</code>
-      and <code>{country}</code> stand for one request per country.</p>
+    <h1 class="page-title">Data sources</h1>
+    <p class="dek">Every source the analysis downloaded, with its exact address and file format.
+      Record counts and dates come from the project's download log. <code>{code}</code> and
+      <code>{country}</code> stand for one request per country.</p>
     <div id="sources-body"></div>
   </div>
-</section>
+</main>
 
 <footer class="foot">
   <div class="wrap">
-    <p>Independent analysis; not affiliated with any government. Not travel advice.
-      <a href="https://github.com/tongdav3/travel-advisory-risk" target="_blank" rel="noopener">Code and full notes on GitHub</a>.</p>
+    <p>An independent data analysis, not travel advice, and not affiliated with any government.
+      Check your government's current warning before you travel.
+      <a href="https://github.com/tongdav3/travel-advisory-risk" target="_blank" rel="noopener">Code and data pipeline</a>.</p>
   </div>
 </footer>
 </body>

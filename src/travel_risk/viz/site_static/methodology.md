@@ -1,9 +1,11 @@
 ## How the project works
 
 The project asks one question: **do the travel warnings issued by Canada, the US and the UK
-match the dangers travelers actually face?** It was built in eleven phases. Each phase
-below says what was done, why, and what it found, and links to the full technical note in
-the [project repository](https://github.com/tongdav3/travel-advisory-risk).
+match the dangers travelers actually face?** It was built in eleven phases. For each phase
+this page gives a short plain-language summary of what was done, why, and what it found,
+followed by the complete technical note written at the time: every table, check and
+caveat. Use the contents list to jump between phases. The code is in the
+[project repository](https://github.com/tongdav3/travel-advisory-risk).
 
 ### Words used on this site
 

@@ -14,16 +14,18 @@ from plotly.subplots import make_subplots
 
 from travel_risk.viz.data import CATEGORY_TEXT, ISSUERS, LEVEL_TEXT, PROFILE, percentiles
 
-SERIES = {False: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"],
-          True: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b"]}
-INK = {False: {"text": "#191919", "muted": "#666666", "grid": "#e7e7e7", "axis": "#c2c2c2",
-               "surface": "#ffffff", "context": "#c9c9c9", "mid": "#efefef"},
-       True: {"text": "#efefef", "muted": "#9c9c9c", "grid": "#303030", "axis": "#474747",
-              "surface": "#191919", "context": "#4a4a4a", "mid": "#383838"}}
-# label ink inside a filled segment: white, except near-black on yellow
-INSIDE_INK = {False: ["#ffffff", "#ffffff", "#ffffff", "#0b0b0b", "#ffffff"],
-              True: ["#ffffff", "#ffffff", "#ffffff", "#0b0b0b", "#ffffff"]}
-FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
+SERIES = {False: ["#3f6fb5", "#c4683a", "#23907a", "#c19a2a", "#a8579a"],
+          True: ["#5f8fd8", "#d4773f", "#2ea386", "#b8942e", "#bb69ad"]}
+INK = {False: {"text": "#1f2328", "muted": "#6a6f76", "grid": "#ecebe7", "axis": "#c9c6bf",
+               "surface": "#ffffff", "context": "#cfcbc3", "mid": "#ebe8e2"},
+       True: {"text": "#e6e6e3", "muted": "#9aa0a6", "grid": "#2a2e33", "axis": "#3d4248",
+              "surface": "#1a1d21", "context": "#4a4f55", "mid": "#2c2f33"}}
+# diverging poles for the warned-more / warned-less maps
+DIVERGE = {False: ("#2f5d99", "#b0473a"), True: ("#6f9bd6", "#d6705e")}
+# label ink inside a filled segment: white, except near-black on ochre
+INSIDE_INK = {False: ["#ffffff", "#ffffff", "#ffffff", "#1f2328", "#ffffff"],
+              True: ["#ffffff", "#ffffff", "#ffffff", "#1a1d21", "#ffffff"]}
+FONT = '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif'
 
 
 def _style(fig: go.Figure, dark: bool, height: int, title: str | None = None) -> go.Figure:
@@ -177,7 +179,8 @@ def divergence_map(consensus: pd.DataFrame, column: str = "mean_resid_harm",
     """World map of the mean residual over the three issuers: red = rated above what
     measured harm supports, blue = below, gray = in line."""
     k = INK[dark]
-    scale = [[0.0, "#1757ac"], [0.5, k["mid"]], [1.0, "#c42b2c"]]
+    lo, hi = DIVERGE[dark]
+    scale = [[0.0, lo], [0.5, k["mid"]], [1.0, hi]]
     c = consensus.copy()
     c["levels"] = c.apply(lambda r: " / ".join(
         "-" if pd.isna(r[f"level_{i}"]) else str(int(r[f"level_{i}"]))

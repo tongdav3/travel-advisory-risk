@@ -57,3 +57,23 @@ def test_site_json_has_no_nan():
     out = _clean({"a": float("nan"), "b": [1.0, float("nan")], "c": {"d": "x"}})
     assert out == {"a": None, "b": [1.0, None], "c": {"d": "x"}}
     json.dumps(out, allow_nan=False)                     # would raise on NaN
+
+
+def test_markdown_shows_literal_tags_as_text():
+    from travel_risk.viz.site_content import _render
+    html = _render('Inline tags that split words ("a<b>rbitrary") are removed.')
+    assert "<b>" not in html and "&lt;b&gt;" in html
+
+
+def test_join_names():
+    from travel_risk.viz.site_content import _join
+    assert _join(["Canada"]) == "Canada"
+    assert _join(["Canada", "the UK"]) == "Canada and the UK"
+    assert _join(["Canada", "the US", "the UK"]) == "Canada, the US and the UK"
+
+
+def test_display_names():
+    from travel_risk.viz.data import display_name
+    assert display_name("Viet Nam") == "Vietnam"
+    assert display_name("Korea, Dem. People's Rep.") == "North Korea"
+    assert display_name("France") == "France"

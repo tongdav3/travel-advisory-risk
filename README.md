@@ -43,7 +43,7 @@ Dropped 2026-11-30: comparing how safe men and women feel (no sex-disaggregated 
   conflict and detention risk.
 - **Canada and the US agree closely (kappa 0.89); the UK is more lenient (0.56-0.64).**
 - **Rated above measured harm:** Belarus, North Korea, Russia, Cuba, Iran, Libya, and the
-  Gulf (Canada/US). **Below:** Viet Nam, Mexico, Mozambique, Mongolia, Zambia, Ethiopia.
+  Gulf (Canada/US). **Below:** Vietnam, Mexico, Mozambique, Mongolia, Zambia, Ethiopia.
 
 ## Data sources
 

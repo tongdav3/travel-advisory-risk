@@ -77,7 +77,7 @@ Robust in both models (`09_consensus.csv`, mean residual about -0.7 or below in 
 
 | Place | Levels CA/US/UK | Driver of the expected level | Mean residual logit / XGBoost |
 |---|---|---|---|
-| Viet Nam | 0/0/0 | road deaths 30.6 per 100k (median 15.3) | -1.10 / -0.72 |
+| Vietnam | 0/0/0 | road deaths 30.6 per 100k (median 15.3) | -1.10 / -0.72 |
 | Mexico | 1/1/1 | cartel (non-state) conflict 8.7, homicide 24.9 | -1.02 / -0.81 |
 | Mozambique | 1/1/1 | road deaths 30.0, conflict 2.3 | -0.82 / -0.80 |
 | Mongolia | 0/0/0 | road deaths 21.0, homicide 5.9 | -0.76 / -0.69 |
@@ -90,7 +90,7 @@ per 100k, among the world's highest) and **Mexico** (US). **Thailand** (US 0; ro
 residuals (-1.2 to -1.5, confirmed by XGBoost) just miss the harm-lens tail cut-off.
 
 The pattern is Phase 5's: **under-rating is about everyday lethal risk (roads, plus
-Mexico's cartel violence), while over-rating is about political risk.** Viet Nam,
+Mexico's cartel violence), while over-rating is about political risk.** Vietnam,
 Mongolia and Zambia are rated 0 by all three issuers despite road deaths 1.3-2x the median.
 
 **Model-dependent, so not counted:**
@@ -222,7 +222,7 @@ Zambia, Argentina. Where Canada warns regionally, its national level runs 0.32 b
 full model (p = 0.002). The danger is real but placed in a region, and a national rating
 compared with a national average understates it. This does not apply to the UK, whose
 scale already turns any regional warning into level 1 (Phase 2), nor to the road-heavy
-places rated 0 everywhere (Viet Nam, Mongolia), which carry no regional advisory.
+places rated 0 everywhere (Vietnam, Mongolia), which carry no regional advisory.
 
 **Net:** over-rating splits into authoritarian legal risk (partly measurable, through voice
 and accountability) and issuer threat assessments the data cannot test (the Gulf,
@@ -238,6 +238,6 @@ advisory text under-weights too. The proxies do not touch that gap.
 - Residuals use the unweighted logits. As a side result, the unweighted full logit scores
   QWK 0.75 / 0.74 / 0.61 in the same CV, close to Phase 8's weighted 0.72 / 0.70 / 0.64,
   so Phase 8's conclusions stand.
-- Several under-rated places (Viet Nam, Thailand, Ethiopia, Mozambique) lack a recent
+- Several under-rated places (Vietnam, Thailand, Ethiopia, Mozambique) lack a recent
   homicide value; their expectation rests on roads, conflict and perception.
 - Rated places only (209); 16 with insufficient evidence are not judged.

@@ -44,6 +44,27 @@ PROFILE = [
     ("ind_voice_accountability", "Voice and accountability (WGI)", False),
     ("ind_conflict_nearby", "Conflict deaths nearby (per year)", True),
 ]
+# World Bank names -> the names readers expect
+DISPLAY_NAMES = {
+    "Bahamas, The": "The Bahamas", "Brunei Darussalam": "Brunei", "Cote d'Ivoire": "Côte d'Ivoire",
+    "Congo, Dem. Rep.": "DR Congo", "Congo, Rep.": "Republic of the Congo", "Curacao": "Curaçao",
+    "Egypt, Arab Rep.": "Egypt", "Micronesia, Fed. Sts.": "Micronesia", "Gambia, The": "The Gambia",
+    "Hong Kong SAR, China": "Hong Kong", "Iran, Islamic Rep.": "Iran", "Kyrgyz Republic": "Kyrgyzstan",
+    "St. Kitts and Nevis": "Saint Kitts and Nevis", "Korea, Rep.": "South Korea", "Lao PDR": "Laos",
+    "St. Lucia": "Saint Lucia", "Macao SAR, China": "Macao", "Naoero": "Nauru",
+    "Korea, Dem. People's Rep.": "North Korea", "West Bank and Gaza": "Palestine (West Bank and Gaza)",
+    "Russian Federation": "Russia", "Somalia, Fed. Rep.": "Somalia",
+    "Sao Tome and Principe": "São Tomé and Príncipe", "Slovak Republic": "Slovakia",
+    "Sint Maarten (Dutch part)": "Sint Maarten", "Syrian Arab Republic": "Syria", "Turkiye": "Türkiye",
+    "St. Vincent and the Grenadines": "Saint Vincent and the Grenadines", "Venezuela, RB": "Venezuela",
+    "Viet Nam": "Vietnam", "Yemen, Rep.": "Yemen",
+}
+
+
+def display_name(name: str) -> str:
+    return DISPLAY_NAMES.get(name, name)
+
+
 CATEGORY_TEXT = {"road": "Road", "violence": "Violence", "terrorism_conflict":
                  "Terrorism / conflict", "drowning": "Drowning", "disaster": "Disaster"}
 
@@ -60,6 +81,7 @@ def build() -> dict[str, pd.DataFrame]:
              "ca_regional", "uk_regional", "serious_index", "perceived_index"]
             + [c for c, _, _ in PROFILE if c != "perceived_index"])
     c = a[cols].join(arch[["archetype", "uncertain"]])
+    c["name"] = c["name"].map(display_name)
     c["archetype"] = c["archetype"].fillna("No archetype (too little data)")
     c["us_tags"] = a[tags].apply(
         lambda r: ", ".join(t.replace("us_tag_", "").replace("_", " ")
@@ -74,6 +96,7 @@ def build() -> dict[str, pd.DataFrame]:
 
     con = interpret.consensus(pd.read_csv(interpret.DIVERGENCE, keep_default_na=False,
                                           na_values=[""]))
+    con["name"] = con["name"].map(display_name)
 
     dm = h.death_mix()
     tm = h.text_mix(h.chunk_tags())

@@ -3,8 +3,9 @@
 GitHub Pages serves static files only, so the Streamlit app cannot run there. build()
 writes docs/ with:
 
-  index.html               page shell (tabs: Findings, Country explorer, Divergence,
-                           Archetypes, Data and methods)
+  index.html               page shell: interactive globe and main findings, country
+                           profiles (with caveats explaining gaps), leaderboard, kinds of
+                           danger, full methodology (every phase note), data sources
   assets/data.json         per-country data (compact) + chart templates in light and dark
   assets/site.js           fills the templates in the browser with Plotly.js
   assets/site.css          light/dark styles (follows the system setting, with a toggle)
@@ -26,7 +27,7 @@ import pandas as pd
 import plotly
 import plotly.io as pio
 
-from travel_risk.viz import charts
+from travel_risk.viz import charts, site_content
 from travel_risk.viz import data as vd
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -355,7 +356,10 @@ def build(out: Path = DOCS) -> Path:
         "order": d["countries"].sort_values("name")[["iso3", "name"]].values.tolist(),
         "consensus": _consensus_rows(d),
         "archetype_table": _archetype_table(d),
-        "methodology_html": _methodology_html(),
+        "methodology": site_content.methodology_html(),
+        "caveats": site_content.caveats(),
+        "leaderboards": site_content.leaderboards(),
+        "coords": site_content.coordinates(),
         "overview": _overview(d),
         "sources": _sources(),
         "help": LABEL_HELP,
