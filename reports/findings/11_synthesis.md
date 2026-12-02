@@ -132,3 +132,57 @@ Plus a divergence map and list, and the archetype map.
 One note per phase in `reports/findings/` (01-10) with its tables, and one notebook per
 phase in `notebooks/`. Logic lives in `src/travel_risk/`, settings in
 `config/config.yaml`.
+
+## Rerun, December 2026: what changed
+
+The analysis was re-run phase by phase with data closer to the November 2026 ratings. The
+details are in each phase note's "Rerun" section.
+
+**Data:**
+- Conflict deaths are recency-weighted from January 2021 to October 2026 (UCDP GED plus
+  provisional Candidate events).
+- Missing or stale UNODC homicide is filled with WHO estimates calibrated to UNODC
+  (50 -> 16 missing).
+- Road deaths are WHO 2023 estimates (revised model), now log1p.
+- New context data: each issuer's strictest regional level, advisory dates, entry
+  difficulty for each issuer's passport, and INFORM natural-hazard exposure.
+
+**Findings that hold:**
+- Ratings track political stability and authoritarian rule most. Political stability
+  alone matches the linear model (QWK 0.68-0.72).
+- The roads-and-drowning vs terrorism-and-conflict text imbalance (Phase 10) is unchanged.
+- Canada and the US agree closely; the UK is the most lenient, and much of the gap is how
+  its scale folds regional warnings into one level (strictest-level kappa 0.69-0.76 vs
+  0.56-0.64).
+- The Middle East is rated above measured harm by all three (harm residual +0.54 / +0.64
+  / +0.24, CA / US / UK).
+- Detention risk, authoritarian rule and regional warnings explain much of the gaps.
+- Tourism adds nothing beyond stability.
+- Findings are robust to the least reliable data (Low: 23 places, all tiny territories
+  plus Taiwan).
+
+**Findings that changed:**
+- **War matters more than the first version showed.** Conflict deaths' independent link
+  to the levels roughly doubles for Canada and the US (partial rho 0.21-0.23 -> 0.37-0.39).
+  XGBoost beats the logit beyond noise for both (QWK 0.80 / 0.78 vs 0.72 / 0.70),
+  entirely through conflict, non-linearly.
+- **Everyday danger is not ignored completely.** Canada and the US rate violent-crime and
+  road-danger places about half a level above middling ones (CIs exclude zero), about a
+  quarter of the war effect. The UK does not.
+- **Divergence list:**
+  - Dropped: Iran (its 2025-26 conflict is now measured), the Dominican Republic (WHO road
+    revision), Ethiopia and Mexico (their conflicts eased).
+  - Added: Saudi Arabia, Iraq, Venezuela, Eritrea and Burundi (Canada), Trinidad and
+    Tobago (US), and Ecuador (under, US).
+- **Low-income bias** now clears noise for Canada (+0.33) and the US (+0.39).
+- **The road-danger kind no longer validates on US cause of death.** Local road deaths do
+  not raise the road share of US deaths (rho -0.30).
+
+**New tests:**
+- **Natural-hazard text** does not track hazard exposure (rho about 0 for Canada and the
+  US, 0.16 for the UK).
+- **Entry difficulty** for an issuer's own passport tracks its levels across places, but
+  this is mostly closed, authoritarian states. Within places, the issuer facing tougher
+  entry is not the stricter one (5 vs 9, p = 0.42).
+- **XGBoost as the expected-level model** was tried and rejected: it absorbs group-wide
+  gaps, and the Gulf flags vanished. The logit stays primary, with XGBoost as the check.

@@ -32,6 +32,7 @@
   const GAP = {};                                   // issuer -> iso -> [gap, agrees, flagged]
   for (const [k, rows] of Object.entries(D.leaderboards)) GAP[k] = Object.fromEntries(rows.map((r) => [r[0], r.slice(1)]));
   const CAV = D.caveats;
+  const kindName = (a) => String(a).split(" + ")[0];
 
   // ------------------------------------------------------------------ theme
   const themeSel = $("theme");
@@ -312,7 +313,7 @@
     }).join(" · ");
     const why = firstCaveat(code);
     el.innerHTML = `<p class="eyebrow">${code === selected ? "Selected" : "Country"}</p><h2>${esc(c.name)}</h2>
-      <p class="sub">${c.outside ? `Rated by ${U[code].n_rated} of the 3 governments · gaps estimated` : esc(c.region || "") + (c.archetype ? " · " + esc(c.archetype) : "")}</p>
+      <p class="sub">${c.outside ? `Rated by ${U[code].n_rated} of the 3 governments · gaps estimated` : esc(c.region || "") + (c.archetype ? " · " + esc(kindName(c.archetype)) : "")}</p>
       <div class="levels">${rows}</div>
       <p class="gap-line">Gap vs. data: ${gaps}</p>
       ${why ? `<p class="why">${why}</p>` : ""}
@@ -375,8 +376,8 @@
       luEl.on("plotly_unhover", () => Plotly.restyle(luEl, { "marker.opacity": 1 }));
     });
 
-    const order = ["Low risk", "Middling", "Road danger + high perceived", "Violent crime + high perceived", "Armed conflict + high perceived"];
-    const short = { "Low risk": "Low risk", "Middling": "Middling", "Road danger + high perceived": "Road danger", "Violent crime + high perceived": "Violent crime", "Armed conflict + high perceived": "Armed conflict" };
+    const order = D.kinds.kinds.map((k) => k.key);
+    const short = Object.fromEntries(D.kinds.kinds.map((k) => [k.key, k.name]));
     const at = Object.fromEntries(D.archetype_table.map((r) => [r[0], r]));
     plot("ov-kinds", {
       data: ISSUERS.map(([, name], j) => ({ type: "bar", name, x: order.map((a) => short[a]), y: order.map((a) => at[a][1 + j]),
@@ -398,12 +399,6 @@
   }
 
   // ================================================================== leaderboards
-  function recencyChanges(code, issuer) {
-    const r = D.recency[code];
-    if (!r) return false;
-    const ks = issuer === "all" ? Object.keys(r) : [issuer];
-    return ks.some((k) => r[k] && r[k][1] !== r[k][2]);
-  }
   function boardHtml(issuer, n, link = true) {
     const rows = D.leaderboards[issuer];
     const list = (items, dir) => items.map((r, i) => {
@@ -412,8 +407,7 @@
       const marks = (cv ? `<i class="mk caveat" title="${esc((CAV[code].outside[0] || "").replace(/<[^>]+>/g, ""))}">i</i>` : "")
         + (!agrees ? '<i class="mk unsure" title="A second model disagrees">?</i>' : "")
         + ((issuer === "all" ? flag > 0 : flag) ? '<i class="mk flag" title="Statistically flagged">!</i>' : "")
-        + (REL[code] && REL[code].rating === "Low" ? '<i class="mk weak" title="Low data reliability: see the profile">△</i>' : "")
-        + (recencyChanges(code, issuer) ? '<i class="mk recent" title="This result changes when 2025-2026 conflict deaths are counted: see the profile">↻</i>' : "");
+        + (REL[code] && REL[code].rating === "Low" ? '<i class="mk weak" title="Low data reliability: see the profile">△</i>' : "");
       const w = Math.min(Math.abs(gap) / 2.4, 1) * 100;
       return `<li><a href="#profile/${code}"><span class="rk">${i + 1}</span><span class="nm">${esc(NAME[code])}${marks}</span>` +
         `<span><span class="bar" style="display:block;width:${w}%;background:var(--${dir})"></span></span><span class="gv ${dir}">${signed(gap)}</span></a></li>`;
@@ -495,6 +489,21 @@
     el.innerHTML = `<h2>How reliable are these figures? <span class="rel-badge ${r.rating}">${r.rating}</span></h2>${items}${tour}` +
       `<p class="note">Rating rules and source quality: Methodology, Phase 12.</p>`;
   }
+  const ENTRY_PLAIN = { "visa free": "visa-free entry", "eta": "travel authorisation (eTA) needed", "e-visa": "e-visa needed",
+    "visa on arrival": "visa on arrival", "visa required": "visa required in advance", "no admission": "no entry", "covid ban": "no entry" };
+  const PASSPORT = { canada: "Canadians", us: "Americans", uk: "Britons" };
+  // Under each government's level: its strictest regional warning, when it last updated the
+  // advisory, and what its citizens need to enter (Phase 2 / 13 data).
+  function tileDetails(code, k, level) {
+    const a = (D.advisory[code] || {})[k];
+    if (!a) return "";
+    const bits = [];
+    if (a.worst !== null && level !== null && a.worst > level) bits.push(`strictest regional warning: level ${a.worst}`);
+    if (k === "us" && D.advisory[code].us_unnamed) bits.push("says some areas carry more risk (level not named)");
+    if (a.updated) bits.push(`${k === "us" ? "reissued" : "updated"} ${a.updated}${a.old ? " (over a year old)" : ""}`);
+    if (a.entry) bits.push(`${PASSPORT[k]}: ${ENTRY_PLAIN[a.entry] || a.entry}`);
+    return bits.map((b) => `<div class="reg">${esc(b)}</div>`).join("");
+  }
   function renderUnrated(u) {
     sel.value = "";
     document.title = `${u.name} · Travel warnings vs. measured risk`;
@@ -533,9 +542,9 @@
     sel.value = iso;
     document.title = `${c.name} · Travel warnings vs. measured risk`;
     $("c-name").textContent = c.name;
-    $("c-meta").innerHTML = [c.region, c.income, c.archetype ? `kind of danger: ${esc(c.archetype)}` : ""].filter(Boolean).map((x, i) => (i < 2 ? esc(x) : x)).join(" · ");
+    $("c-meta").innerHTML = [c.region, c.income, c.archetype ? `kind of danger: ${esc(kindName(c.archetype))}` : ""].filter(Boolean).map((x, i) => (i < 2 ? esc(x) : x)).join(" · ");
     $("c-tiles").innerHTML = ISSUERS.map(([k, name]) => `<div class="tile">${badge(c.levels[k])}<div><div class="who">${name}</div>` +
-      `<div class="txt">${esc(c.level_text[k])}</div>${c.regional[k] ? '<div class="reg">plus warnings for some regions</div>' : ""}</div></div>`).join("");
+      `<div class="txt">${esc(c.level_text[k])}</div>${c.regional[k] ? '<div class="reg">plus warnings for some regions</div>' : ""}${tileDetails(iso, k, c.levels[k])}</div></div>`).join("");
     $("c-tags").textContent = c.tags ? "Risks the US flags: " + c.tags + "." : "";
 
     const ex = surfaceTemplate(copy(t.expected));
@@ -605,14 +614,14 @@
   const KSHORT = Object.fromEntries(K.kinds.map((k) => [k.key, k.name]));
   const archSel = $("arch-select");
   Object.keys(D.templates.light.archmaps).forEach((n) => archSel.add(new Option(KSHORT[n] || n, n)));
-  archSel.value = "Road danger + high perceived";
+  archSel.value = (K.kinds.find((k) => k.name === "Road danger") || K.kinds[0]).key;
   archSel.addEventListener("change", () => plot("ch-archmap", surfaceTemplate(copy(T().archmaps[archSel.value]))));
-  const byKey = Object.fromEntries(K.kinds.map((k) => [k.key, k]));
+  const byKey = Object.fromEntries(K.kinds.map((k) => [k.name, k]));   // by short name
   const lvRange = (k) => { const v = ISSUERS.map(([i]) => k.levels[i]); return `${Math.min(...v).toFixed(1)}-${Math.max(...v).toFixed(1)}`; };
   $("kinds-numbers").innerHTML = [
-    [byKey["Armed conflict + high perceived"].levels.canada.toFixed(1), "average Canada level for armed-conflict places"],
-    [byKey["Road danger + high perceived"].levels.canada.toFixed(1), "for road-danger places"],
-    [byKey["Violent crime + high perceived"].levels.canada.toFixed(1), "for violent-crime places"],
+    [byKey["Armed conflict"].levels.canada.toFixed(1), "average Canada level for armed-conflict places"],
+    [byKey["Road danger"].levels.canada.toFixed(1), "for road-danger places"],
+    [byKey["Violent crime"].levels.canada.toFixed(1), "for violent-crime places"],
     [byKey["Middling"].levels.canada.toFixed(1), "for middling places"],
   ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
   $("kinds-none").textContent = `${K.kinds.reduce((a, k) => a + k.n, 0)} of the 209 rated places have enough data to be grouped; the other ${K.n_none} miss two or more of the four measures.`;
@@ -636,7 +645,19 @@
       <dt>vs. middling</dt><dd>${vs}</dd></dl>
       <p class="ex"><span class="note">Examples:</span> ${ex}</p></div>`;
   }).join("");
-  $("kinds-takeaway").textContent = `All three governments warn far more about armed-conflict places than middling ones (Canada and the US by about ${byKey["Armed conflict + high perceived"].vs_middling.canada[0].toFixed(1)} levels, the UK by ${byKey["Armed conflict + high perceived"].vs_middling.uk[0].toFixed(1)}). Places dangerous mainly for road crashes or murder get roughly middling warnings: at most a third of a level more, and within what chance could produce. Calm places get about half a level less. Political stability, which the warnings follow most closely, helps explain why: violent-crime places are on average a little more stable than middling ones (World Bank score ${signed(byKey["Violent crime + high perceived"].stability)} against ${signed(byKey["Middling"].stability)}), while armed-conflict places are by far the least stable (${signed(byKey["Armed conflict + high perceived"].stability)}).`;
+  {
+    const ac = byKey["Armed conflict"], rd = byKey["Road danger"], vc = byKey["Violent crime"], md = byKey["Middling"];
+    const clear = (v) => v && (v[1] > 0 || v[2] < 0);
+    const who = (k) => ISSUERS.filter(([i]) => clear(k.vs_middling[i]) && k.vs_middling[i][0] > 0).map(([, n]) => n);
+    const everyday = [...new Set([...who(rd), ...who(vc)])];
+    $("kinds-takeaway").textContent = `All three governments warn far more about armed-conflict places than middling ones ` +
+      `(Canada by ${ac.vs_middling.canada[0].toFixed(1)} levels, the US by ${ac.vs_middling.us[0].toFixed(1)}, the UK by ${ac.vs_middling.uk[0].toFixed(1)}). ` +
+      (everyday.length ? `${everyday.map((n) => (n === "US" || n === "UK" ? "the " + n : n)).join(" and ")} also warn${everyday.length === 1 ? "s" : ""} somewhat more about road-danger and violent-crime places ` +
+        `(about ${Math.max(rd.vs_middling.canada[0], vc.vs_middling.us[0]).toFixed(1)} of a level at most), a quarter of the war effect; ` : "") +
+      `the UK does not distinguish them from middling places. Political stability, which the warnings follow most closely, helps explain the pattern: ` +
+      `violent-crime places are about as stable as middling ones (World Bank score ${signed(vc.stability)} against ${signed(md.stability)}), ` +
+      `while armed-conflict places are by far the least stable (${signed(ac.stability)}).`;
+  }
   $("arch-table").innerHTML = `<thead><tr><th>Kind of danger</th><th class="num">Places</th><th class="num">Canada average level</th><th class="num">US</th><th class="num">UK</th></tr></thead><tbody>` +
     K.kinds.map((k) => `<tr><td>${esc(k.name)}</td><td class="num">${k.n}</td>${ISSUERS.map(([i]) => `<td class="num">${k.levels[i].toFixed(2)}</td>`).join("")}</tr>`).join("") + "</tbody>";
   function drawKinds() {
@@ -703,12 +724,31 @@
   const G = D.governments;
   const MEASURE_PLAIN = { ind_political_stability: "Political stability", ind_voice_accountability: "Political freedom",
     ind_conflict_total_log: "War and conflict deaths", ind_conflict_nearby_log: "War deaths nearby", ind_homicide_log: "Murder rate",
-    ind_road_deaths: "Road deaths", perceived_index: "How unsafe it feels" };
+    ind_road_deaths_log: "Road deaths", perceived_index: "How unsafe it feels" };
   const RISK_PLAIN = { emph_crime: "Crime", emph_terrorism: "Terrorism", emph_armed_conflict: "Armed conflict", emph_kidnapping: "Kidnapping",
     emph_arbitrary_detention: "Detention", emph_civil_unrest: "Unrest", emph_road_safety: "Roads", emph_water_safety: "Water", emph_natural_hazard: "Natural hazards" };
   const shortRegion = (r) => r.replace("Middle East, North Africa, Afghanistan & Pakistan", "Middle East & N. Africa").replace("Latin America & Caribbean", "Latin America & Carib.");
   function drawGovernments() {
     const p = P();
+    const W = G.worst, pairsW = ["Canada-US", "Canada-UK", "US-UK"];
+    const kv = (lev, pr) => (W.find((r) => r.levels === lev && r.pair === pr) || {}).kappa_quadratic;
+    plot("gov-worst", { data: [["national", "National level", p.axis], ["strictest anywhere", "Strictest level anywhere", p.series[0]]].map(([lev, name, col]) => ({
+        type: "bar", name, x: pairsW, y: pairsW.map((pr) => kv(lev, pr)), marker: { color: col },
+        text: pairsW.map((pr) => kv(lev, pr).toFixed(2)), textposition: "outside", cliponaxis: false, textfont: { color: p.text },
+        hovertemplate: `<b>%{x}</b><br>${name}: agreement %{y:.2f}<extra></extra>` })),
+      layout: layout({ barmode: "group", bargap: 0.3, showlegend: true, legend: { orientation: "h", x: 0, y: 1.15, font: { color: p.muted } },
+        yaxis: Object.assign(layout().yaxis, { range: [0, 1.05], title: { text: "Agreement score (1 = perfect)", font: { color: p.muted, size: 12 } } }),
+        xaxis: Object.assign(layout().xaxis, { showgrid: false }), margin: { l: 10, r: 10, t: 36, b: 30 } }) });
+    $("gov-worst-text").textContent = `On national levels the UK's agreement score with Canada is ${kv("national", "Canada-UK").toFixed(2)} and with the US ${kv("national", "US-UK").toFixed(2)} (0 = no better than chance, 1 = perfect). ` +
+      `Counting each government's strictest regional warning raises both, to ${kv("strictest anywhere", "Canada-UK").toFixed(2)} and ${kv("strictest anywhere", "US-UK").toFixed(2)}: much of the UK's apparent leniency comes from folding regional warnings into one national level. ` +
+      `The UK is still the most lenient, mostly because it does not flag places the others mark "extra caution".`;
+    const E = G.entry, S = E.summary, ac = Object.fromEntries(E.across.map((r) => [r.issuer, r]));
+    $("gov-entry-text").textContent = `At first sight, yes: places that are harder to enter on a government's own passport get higher warnings from it (Canada ${ac.canada.rho.toFixed(2)}, US ${ac.us.rho.toFixed(2)}, UK ${ac.uk.rho.toFixed(2)}). ` +
+      `But these are mostly closed, authoritarian states. Once political stability is held fixed the link shrinks to ${ac.canada.rho_given_stability.toFixed(2)}, ${ac.us.rho_given_stability.toFixed(2)} and ${ac.uk.rho_given_stability.toFixed(2)}. ` +
+      `The cleaner test compares governments within the same country, where the danger is identical. In the ${S.places} places that treat the three passports differently, the government facing tougher entry was stricter in ${S.stricter || 0} cases, more lenient in ${S["more lenient"] || 0} and the same in ${S["same level"] || 0}. ` +
+      `So there is no sign that a government warns more because of how its own citizens are treated at the border.`;
+    $("gov-entry").innerHTML = `<thead><tr><th>Place</th><th>Tougher entry for</th><th class="num">Its level</th><th>Easier entry for</th><th class="num">Its level</th></tr></thead><tbody>` +
+      E.within.map((r) => `<tr><td><a href="#profile/${r.iso3}">${esc(NAME[r.iso3] || r.iso3)}</a></td><td>${esc(r.tougher_entry)}</td><td class="num">${badge(r.level_tougher)}</td><td>${esc(r.easier_entry)}</td><td class="num">${badge(r.level_easier)}</td></tr>`).join("") + "</tbody>";
     const pr = Object.fromEntries(G.pairs.map((r) => [r.pair, r]));
     $("gov-numbers").innerHTML = [[pr["Canada - US"].same_level, "Canada and the US"], [pr["Canada - UK"].same_level, "Canada and the UK"],
       [pr["US - UK"].same_level, "the US and the UK"], [G.share_all_agree, "all three"]].map(([v, t]) => `<div><b>${pct(v)}</b><span>of places get the same level from ${t}</span></div>`).join("");

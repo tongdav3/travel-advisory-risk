@@ -205,9 +205,9 @@ def archetype_multiples(countries: pd.DataFrame, dark: bool = False) -> go.Figur
     distinguishable)."""
     k, s = INK[dark], SERIES[dark]
     c = countries.dropna(subset=["serious_index", "perceived_index"])
-    names = [a for a in ["Low risk", "Middling", "Road danger + high perceived",
-                         "Violent crime + high perceived", "Armed conflict + high perceived"]
-             if a in set(c["archetype"])]
+    order = ["Low risk", "Middling", "Road danger", "Violent crime", "Armed conflict"]
+    present = {a.split(" + ")[0]: a for a in set(c["archetype"]) if not a.startswith("No ")}
+    names = [present[o] for o in order if o in present]
     size = countries["archetype"].value_counts()
     short = lambda n: n.replace(" + high perceived", "")
     fig = make_subplots(rows=2, cols=3, subplot_titles=[f"{short(n)} ({size[n]} places)"

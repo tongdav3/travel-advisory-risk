@@ -50,11 +50,7 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
     div = _divergence() if div is None else div
     pop = _population()
     med = train.load()[["ind_homicide", "ind_road_deaths"]].median()   # typical among the common set
-    from travel_risk.models.interpret import recent_conflict
-    recent = recent_conflict()            # 2025 final + Jan-Oct 2026 provisional, annualized
-    rec = _recency_table().set_index(["iso3", "issuer"])["resid_harm_recent"]
-    regap = lambda iso, issuers: "; ".join(
-        f"{ISSUER_NAME[i]} {rec[(iso, i)]:+.2f}" for i in issuers if (iso, i) in rec.index)
+    stale_us = _stale_us()
     tag = lambda iso, t: bool(a.at[iso, f"us_tag_{t}"]) if pd.notna(a.at[iso, f"us_tag_{t}"]) else False
     out = {}
     for iso, g in div.groupby("iso3"):
@@ -73,14 +69,10 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
         conflict, onesided = r["ind_conflict_total"], r["ind_conflict_onesided"]
 
         if over:
-            rc = recent.get(iso, np.nan)
-            if pd.notna(conflict) and pd.notna(rc) and rc >= 0.5 and rc >= 1.5 * conflict:
-                outside.append(f"<b>Recent escalation.</b> War and political-violence deaths here "
-                               f"ran at {rc:.1f} per 100,000 a year from January 2025 to October 2026 "
-                               f"(2026 figures provisional), against {conflict:.1f} over 2021-2025, the "
-                               "period this analysis uses."
-                               + (f" Counting the recent figure instead, the gap becomes: {regap(iso, over)} "
-                                  "levels." if regap(iso, over) else ""))
+            if "us" in over and iso in stale_us:
+                outside.append(f"<b>An old US advisory.</b> The US last reissued this advisory in "
+                               f"{stale_us[iso]}, over a year before these ratings were collected, "
+                               "so its level may not reflect recent changes.")
             if tag(iso, "wrongful_detention"):
                 outside.append("<b>Wrongful detention.</b> The US State Department warns that "
                                "foreigners risk arbitrary or wrongful detention here. No death "
@@ -163,14 +155,10 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
                 outside.append("<b>The UK scale.</b> The UK warns against all or most travel to "
                                "parts of the country, but its whole-country level counts any "
                                "regional warning as 1.")
-            rc = recent.get(iso, np.nan)
-            if pd.notna(conflict) and pd.notna(rc) and conflict >= 0.5 and rc <= 0.5 * conflict:
-                outside.append(f"<b>Conflict has eased.</b> War and political-violence deaths fell to "
-                               f"{rc:.1f} per 100,000 a year from January 2025 to October 2026 (2026 "
-                               f"provisional), from an average of {conflict:.1f} over 2021-2025. The "
-                               "measured danger used here leans on earlier fighting."
-                               + (f" Counting the recent figure instead, the gap becomes: "
-                                  f"{regap(iso, under)} levels." if regap(iso, under) else ""))
+            if "us" in under and iso in stale_us:
+                outside.append(f"<b>An old US advisory.</b> The US last reissued this advisory in "
+                               f"{stale_us[iso]}, over a year before these ratings were collected, "
+                               "so its level may not reflect recent changes.")
             if pd.isna(r["ind_homicide"]):
                 outside.append("<b>Missing murder rate.</b> No recent figure is available, so the "
                                "expected level rests on road deaths, conflict deaths and perceived "
@@ -296,7 +284,20 @@ def governments() -> dict:
         "weights": _records(w[["feature", "issuer", "coef", "ci_low", "ci_high"]]),
         "text": {k: {i: float(v) for i, v in row.items()} for k, row in te.iterrows()},
         "lean": {r: {i: float(v) for i, v in row.items()} for r, row in lean.iterrows()},
+        "worst": _records(pd.read_csv(vd.REPORTS / "04_worst_region_kappa.csv")[
+            ["levels", "pair", "exact_agree", "kappa_quadratic"]]),
+        "entry": _entry(),
     }
+
+
+def _entry() -> dict:
+    from travel_risk.analysis import issuers as iss
+    e = iss.entry_check()
+    w = e["within"].copy()
+    w["name"] = w["iso3"].map(lambda c: vd.display_name(str(c)))
+    return {"across": _records(e["across"]), "summary": e["summary"],
+            "within": _records(w[["iso3", "tougher_entry", "easier_entry", "level_tougher",
+                                  "level_easier", "result"]])}
 
 
 def tourism() -> dict:
@@ -422,26 +423,24 @@ def unrated(rated: set) -> dict:
 
 # ------------------------------------------------------------------ kinds of danger page
 
-_KIND_TEXT = {
-    "Low risk": ("Low risk",
-                 "Below-average murder, road and war deaths, and people feel safe. Mostly Europe, "
-                 "plus the Gulf states, East Asia and Australasia."),
-    "Middling": ("Middling",
-                 "Close to the typical place on every measure. Nothing stands out; this is the "
-                 "group the others are compared with."),
-    "Road danger + high perceived": ("Road danger",
-                 "Road deaths far above typical, and people feel unsafe. Murder is a little above "
-                 "typical and there is little war. Almost all in Sub-Saharan Africa."),
-    "Violent crime + high perceived": ("Violent crime",
-                 "Murder rates far above typical, and people feel unsafe. Road and war deaths are "
-                 "about typical. Mostly Latin America and the Caribbean, plus South Africa."),
-    "Armed conflict + high perceived": ("Armed conflict",
-                 "War and political-violence deaths far above typical. Murder and road deaths are "
-                 "about typical, but data are often thin in war zones. Mexico is here because of "
-                 "deaths in fighting between cartels and the state."),
+_KIND_TEXT = {   # keyed by short name (the clustering names add " + high perceived" by rule)
+    "Low risk": "Below-average murder, road and war deaths, and people feel safe. Mostly Europe, "
+                "plus the Gulf states, Japan, South Korea and Australasia.",
+    "Middling": "Close to the typical place on every measure; nothing stands out. Includes China, "
+                "India, Türkiye, Egypt, Indonesia and Russia. The group the others are compared with.",
+    "Road danger": "Road deaths and how unsafe people feel are above typical; murder is a little "
+                   "above and there is little war. Mostly Sub-Saharan Africa, plus Argentina, Chile, "
+                   "Bangladesh and North Korea. A looser group than the others: how Americans died "
+                   "there is not more road-heavy than elsewhere.",
+    "Violent crime": "Murder rates far above typical, and people feel unsafe. Mostly Latin America and "
+                     "the Caribbean, plus South Africa, Nigeria and DR Congo. Mexico is here: its "
+                     "cartel conflict eased in 2025-26 and murder now leads.",
+    "Armed conflict": "War and political-violence deaths far above typical, through October 2026: "
+                      "Ukraine, Sudan, Palestine, Lebanon, Iran, Myanmar and the Sahel. Murder and "
+                      "road data are often thin in war zones.",
 }
-_KIND_ORDER = ["Low risk", "Middling", "Road danger + high perceived",
-               "Violent crime + high perceived", "Armed conflict + high perceived"]
+_KIND_ORDER = ["Low risk", "Middling", "Road danger", "Violent crime", "Armed conflict"]
+kind_short = lambda name: str(name).split(" + ")[0]
 
 
 def kinds() -> dict:
@@ -459,9 +458,11 @@ def kinds() -> dict:
     j = a.join(ar["archetype"]).join(X.add_prefix("z_"))
     mu, sd = (-a["ind_political_stability"]).mean(), a["ind_political_stability"].std()
     out = []
-    for name in _KIND_ORDER:
+    full = {kind_short(x): x for x in ar["archetype"].dropna().unique()}
+    for short in _KIND_ORDER:
+        name = full[short]
         m = j[j["archetype"] == name]
-        short, desc = _KIND_TEXT[name]
+        desc = _KIND_TEXT[short]
         reg = m["region"].str.strip().value_counts(normalize=True)
         ex = pop.reindex(m.index).sort_values(ascending=False).index[:6]
         diff = {r.issuer.lower(): [r.diff_vs_baseline, r.ci_low, r.ci_high]
@@ -487,18 +488,35 @@ def kinds() -> dict:
 
 
 
-def _recency_table() -> pd.DataFrame:
-    """Phase 9 harm residuals and labels re-run with current conflict deaths (2025 final +
-    January-October 2026 provisional), saved by interpret.recency_check()."""
-    return pd.read_csv(vd.REPORTS / "09_recency_check_current.csv", keep_default_na=False, na_values=[""])
+def _stale_us(snapshot: str = "2026-11-30", days: int = 365) -> dict:
+    """iso3 -> 'Month YYYY' for US advisories last reissued more than `days` before the
+    ratings snapshot (Phase 2 advisory dates)."""
+    from travel_risk.features import build
+    f = pd.read_csv(build.FEATURES, index_col="iso3", usecols=["iso3", "us_updated"])
+    d = pd.to_datetime(f["us_updated"], utc=True, errors="coerce").dropna()
+    old = d[d < pd.Timestamp(snapshot, tz="UTC") - pd.Timedelta(days=days)]
+    return {iso: t.strftime("%B %Y") for iso, t in old.items()}
 
 
-def recency() -> dict:
-    """iso3 -> issuer -> [gap with current conflict data, flagged now, flagged with it]."""
-    m = _recency_table()
-    fl = lambda s: s.str.startswith(("above harm", "below harm"))
-    m = m.assign(now=fl(m["label"]), cur=fl(m["label_recent"]))
+def advisory_details() -> dict:
+    """iso3 -> per issuer: strictest level anywhere (national or regional), last update,
+    whether the update is old, and the entry requirement for that issuer's own passport;
+    plus whether the US names its higher-risk areas (Phase 2)."""
+    from travel_risk.features import build
+    f = pd.read_csv(build.FEATURES, index_col="iso3", keep_default_na=False, na_values=[""])
+    snap = pd.Timestamp("2026-11-30", tz="UTC")
     out = {}
-    for r in m.itertuples():
-        out.setdefault(r.iso3, {})[r.issuer] = [round(float(r.resid_harm_recent), 2), bool(r.now), bool(r.cur)]
+    for iso, r in f.iterrows():
+        rec = {}
+        for k, p in [("canada", "ca"), ("us", "us"), ("uk", "uk")]:
+            if pd.isna(r.get(f"{p}_level")):
+                continue
+            d = pd.to_datetime(r.get(f"{p}_updated"), utc=True, errors="coerce")
+            rec[k] = {"worst": None if pd.isna(r.get(f"{p}_worst")) else int(r[f"{p}_worst"]),
+                      "updated": None if pd.isna(d) else d.strftime("%b %Y"),
+                      "old": bool(pd.notna(d) and d < snap - pd.Timedelta(days=365)),
+                      "entry": r.get(f"{p}_entry_req") if isinstance(r.get(f"{p}_entry_req"), str) else None}
+        if rec:
+            rec["us_unnamed"] = str(r.get("us_unnamed_areas")) == "True"
+            out[iso] = rec
     return out

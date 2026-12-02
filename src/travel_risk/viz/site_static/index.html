@@ -84,9 +84,10 @@
         <p class="idx">02</p>
         <h3>Warning levels follow politics and war</h3>
         <p>Across all 209 places, a country's warning level rises most with political
-          instability, authoritarian rule and war deaths. It barely moves with the murder rate.
-          Political stability alone predicts each government's levels as well as all the crime,
-          road and conflict data together.</p>
+          instability, authoritarian rule and war deaths. It barely moves with the murder rate or
+          road deaths. Political stability on its own predicts each government's levels about as
+          well as a straight-line model using all the crime, road and war data together. A more
+          flexible model shows war deaths matter too, once they are counted up to October 2026.</p>
         <p class="note">Road deaths' link mostly disappears once stability is taken into account:
           unstable places also tend to have dangerous roads.</p>
       </div>
@@ -98,8 +99,9 @@
         <p class="idx">03</p>
         <h3>Same warning, different danger</h3>
         <p>Grouping countries by the <em>kind</em> of danger they pose shows that war zones get
-          high levels from all three governments, while places dangerous mainly for road crashes
-          or violent crime get about the same level as ordinary "middling" places.</p>
+          high levels from all three governments. Places dangerous mainly for road crashes or
+          violent crime get only a little more than ordinary "middling" places: about half a level
+          from Canada and the US, nothing from the UK.</p>
         <p class="note"><a href="#kinds">See the five kinds of danger</a></p>
       </div>
       <div class="finding-chart"><div id="ov-kinds" class="chart" style="height:320px"></div></div>
@@ -220,7 +222,7 @@
     </div>
     <p class="legend-line"><span class="mk caveat">i</span> a risk outside this analysis may explain
       the gap (see the profile) <span class="mk unsure">?</span> uncertain: a second model disagrees
-      <span class="mk flag">!</span> statistically flagged <span class="mk weak">△</span> low data reliability <span class="mk recent">↻</span> changes with 2025-2026 conflict data</p>
+      <span class="mk flag">!</span> statistically flagged <span class="mk weak">△</span> low data reliability</p>
     <div class="board two" id="board"></div>
 
     <h2 class="section-title">All places</h2>
@@ -273,7 +275,8 @@
         <h3>What each government's level responds to</h3>
         <p>All three respond most to political instability and authoritarian rule. Canada leans
           most on stability, the UK on authoritarian rule; only the US level clearly rises with
-          war deaths. None responds to road deaths or how unsafe a place feels.</p>
+          war deaths, and only the UK's (modestly) with the murder rate. None responds to road
+          deaths or how unsafe a place feels.</p>
         <p class="note">Effect of a one-standard-deviation change on the odds of a higher level
           (ordinal model, 95% interval). Dots left of zero for stability and freedom mean higher
           warnings where they are low.</p>
@@ -293,11 +296,34 @@
 
     <article class="finding">
       <div class="finding-text">
+        <h3>Counting regional warnings narrows the UK gap</h3>
+        <p id="gov-worst-text"></p>
+        <p class="note">Strictest level anywhere = the national level or any regional warning,
+          whichever is higher. It ignores how much of the country a warning covers, and the US now
+          often says only that "some areas have increased risk" without naming a level, so its
+          figure is a floor.</p>
+      </div>
+      <div class="finding-chart"><div id="gov-worst" class="chart" style="height:260px"></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
+        <h3>Do governments warn more where their own citizens face tougher entry?</h3>
+        <p id="gov-entry-text"></p>
+        <p class="note">Entry difficulty for each government's own passport (visa-free, e-visa or
+          visa on arrival, visa required), from the open Passport Index dataset. A rough proxy for
+          relations between the two countries, never a measure of danger.</p>
+      </div>
+      <div class="finding-chart"><div class="table-wrap"><table id="gov-entry"></table></div></div>
+    </article>
+
+    <article class="finding">
+      <div class="finding-text">
         <h3>Leaning against the data, by region</h3>
         <p>Measured against the dangers, all three warn more than expected about the Middle East
-          and North Africa (Canada and the US by about two-thirds of a level, the UK by a third).
-          Elsewhere none leans clearly either way, including Sub-Saharan Africa, where the UK is
-          much lower than the others.</p>
+          and North Africa: the US by about two-thirds of a level, Canada by half, the UK by a
+          quarter. Elsewhere none leans clearly either way, including Sub-Saharan Africa, where the
+          UK is much lower than the others.</p>
       </div>
       <div class="finding-chart"><div id="gov-lean" class="chart" style="height:300px"></div></div>
     </article>

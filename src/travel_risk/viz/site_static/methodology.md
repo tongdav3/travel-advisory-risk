@@ -18,6 +18,35 @@ described below: what was done, how, and what it found. The code and the full te
 notes for each phase are in the
 [project repository](https://github.com/tongdav3/travel-advisory-risk).
 
+## What changed in December 2026
+
+The whole analysis was re-run to bring the measured data closer to the warnings, which
+date from November 2026:
+
+- **War deaths now run to October 2026.** They include UCDP's provisional monthly data for
+  2026, and recent months count more than older ones, so new wars are not diluted and
+  ended ones fade.
+- **Murder rates fill the gaps.** Where no recent official figure exists, a World Health
+  Organization model estimate is used, scaled to match the official figures. Places with
+  no murder rate fall from 50 to 16.
+- **Road deaths are WHO's 2023 estimates**, up from 2019. WHO revised its method, and some
+  places moved a lot: the Dominican Republic fell from 65 to 31 deaths per 100,000.
+- **New context data:**
+  - each government's strictest regional warning;
+  - when each advisory was last updated;
+  - what each government's citizens need to enter;
+  - natural-hazard exposure.
+
+**What changed in the results:**
+- Iran is no longer warned more than its data suggest: its 2025-26 violence now counts.
+  Vietnam, the Dominican Republic and Mozambique are no longer clearly warned less.
+- Warnings follow war more closely than the first version showed.
+- Canada and the US now measurably rate violent-crime and road-danger places a little
+  higher than ordinary ones.
+- The main findings hold: warnings track political instability and war far more than the
+  everyday dangers that most often kill travelers, and the Middle East is warned more than
+  its measured dangers support.
+
 ## Words used on this site
 
 | Term | Meaning |
@@ -34,12 +63,15 @@ notes for each phase are in the
 
 ### Phase 1 - Collect and match the data
 
-**What:** downloaded every source listed on the *Sources* page. These are the three
-governments' advisories (collected November 2026), murder rates (UN Office on Drugs and
-Crime), road deaths (World Health Organization), war and political-violence deaths
-(Uppsala Conflict Data Program), governance scores (World Bank), perceived safety (Gallup
-and Numbeo), 16,081 deaths of US citizens abroad (2002-2023), and UK consular cases
-(2019-2024).
+**What:** downloaded every source listed on the *Sources* page:
+- the three governments' advisories (collected November 2026);
+- murder rates (UN Office on Drugs and Crime, with World Health Organization estimates);
+- road deaths (WHO);
+- war and political-violence deaths (Uppsala Conflict Data Program, to October 2026);
+- governance scores (World Bank);
+- perceived safety (Gallup and Numbeo);
+- 16,081 deaths of US citizens abroad (2002-2023) and UK consular cases (2019-2024);
+- for context: tourism, natural-hazard exposure (EU INFORM index) and visa requirements.
 
 **How:** every source names countries differently ("Viet Nam", "Vietnam", "Socialist
 Republic of Vietnam"), so all were matched on a standard three-letter country code. Any
@@ -61,13 +93,19 @@ common 0-3 level:
 The UK scale works differently. It has no general "take extra care" level, so places
 Canada and the US rate 1 often get UK 0. And a UK warning for *part* of a country counts as
 level 1 even if that part covers most of a war zone. Both make the UK look more lenient
-than it may be.
+than it may be. To check this, each government's *strictest* warning anywhere in a
+country (national or regional) is also recorded.
 
-**Measures.** Each country gets its most recent figure, as long as it is no more than 10
-years older than the newest data in that source. Murder and war-death rates vary hugely
-(a few countries are dozens of times higher than the rest), so they were put on a
-logarithmic scale. This compresses the extremes so that a handful of places do not
-dominate every result.
+**Measures:**
+- **Murder rate:** the official UN figure when it is from 2018 or later. Otherwise WHO's
+  model estimate, scaled to match the official figures (WHO's estimates run about 30%
+  higher where both exist).
+- **Road deaths:** WHO's 2023 estimates.
+- **War deaths:** a monthly average from January 2021 to October 2026 in which each year
+  back counts half as much as the year after it.
+- **Log scale:** murder, road and war rates vary hugely (a few countries are dozens of
+  times higher than the rest), so they are put on a logarithmic scale. This compresses
+  the extremes so that a handful of places do not dominate every result.
 
 **Causes of death.** The US records of citizens' deaths abroad were sorted into ten causes:
 road crash, homicide, drowning, terrorism and war, natural disaster, and so on.
@@ -82,8 +120,11 @@ used as a measure of danger. Only the *mix* within a country is used: for exampl
 share of US deaths in Mexico were road crashes. A mix is a proportion, so it does not
 depend on how many people visit.
 
-**First sign of the main finding:** warning levels line up with political stability far
-more closely than with murder rates.
+**First sign of the main finding:**
+- Warning levels line up with political stability (correlation about 0.7) and with war
+  deaths (0.7) far more closely than with murder rates (about 0.2).
+- With current war data, war deaths still matter almost as much as stability when the
+  two are compared directly.
 
 ### Phase 4 - Do the governments agree?
 
@@ -91,22 +132,29 @@ more closely than with murder rates.
 corrects for agreement that would happen by chance. It runs from 0 (no better than chance)
 to 1 (perfect), and a two-level disagreement counts as much worse than a one-level one.
 
-**Found:** Canada and the US give the same level in 81% of places (agreement score 0.89,
-very high). The UK matches Canada in 59% and the US in 55% (0.64 and 0.56), and when it
-differs it is almost always lower. Part of that is the UK's scale (Phase 2).
+**Found:**
+- **Canada and the US** give the same level in 81% of places (agreement score 0.89, very
+  high).
+- **The UK** matches Canada in 59% and the US in 55% (0.64 and 0.56), and when it differs
+  it is almost always lower.
+- **Counting regional warnings** (the strictest level anywhere in a country) raises the
+  UK's agreement to 0.76 with Canada and 0.69 with the US. Much of the UK's apparent
+  leniency is how its scale folds regional warnings into one level.
 
 ### Phase 5 - Two danger scores
 
-**How:** built two scores per place. *Serious harm* combines murder, road and war deaths.
-*Perceived danger* combines Gallup's Law and Order index (a national survey asking, among
-other things, whether people feel safe walking alone at night) and Numbeo (online ratings, mostly from city residents and
-expatriates). Each measure was rescaled so that 0 is a typical place and each unit is a
-typical spread from it. Measures in very different units, such as murders per 100,000 and
-survey percentages, can then be combined within a score. The two scores are never averaged
-together.
+**How:**
+- Built two scores per place. *Serious harm* combines murder, road and war deaths.
+  *Perceived danger* combines Gallup's Law and Order index (a national survey asking, among
+  other things, whether people feel safe walking alone at night) and Numbeo (online
+  ratings, mostly from city residents and expatriates).
+- Each measure was rescaled so that 0 is a typical place and each unit is a typical spread
+  from it. Measures in very different units, such as murders per 100,000 and survey
+  percentages, can then be combined within a score.
+- The two scores are never averaged together.
 
 **Found:**
-- The two scores are related but not the same (correlation 0.73).
+- The two scores are related but not the same (correlation 0.70).
 - Warning levels follow serious harm (about 0.5) more than perceived danger (0.3-0.4).
 - They follow political stability most of all (about 0.7).
 
@@ -115,17 +163,22 @@ together.
 **How:** grouped places by the *kind* of danger they pose, using k-means clustering. This is
 a method that sorts places into groups so that members of a group have similar profiles
 (here: murder, road deaths, war deaths and perceived danger). It produced five kinds: low
-risk, middling, road danger, violent crime, and armed conflict. As a check, the groups
-were compared with data not used to make them, and each group's main danger shows up in
-how Americans died there:
-- road crashes are 39% of US deaths in road-danger places, against about 30% elsewhere;
-- homicide is 28% in violent-crime places, against 7-18%;
-- terrorism and war are 21% in armed-conflict places, against 0-4%.
+risk, middling, road danger, violent crime, and armed conflict. On the updated data the
+boundaries between groups are soft: four, five and six groups fit about equally well.
+Five were kept, because four would merge road danger and violent crime.
+
+**Checked against how Americans died there:**
+- homicide is 29% of US deaths in violent-crime places, against 4-18% elsewhere;
+- terrorism and war are 18% in armed-conflict places, against 0-4%;
+- road-danger places no longer stand out (road crashes are about a third of US deaths
+  almost everywhere), so that group is the loosest of the five.
 
 **Found:**
-- All three governments rate armed-conflict places 1.1-1.8 levels higher than middling
+- All three governments rate armed-conflict places 1.5-2.2 levels higher than middling
   ones.
-- Places dangerous mainly for road crashes or violent crime get roughly middling warnings.
+- Canada and the US rate violent-crime and road-danger places about half a level higher
+  than middling ones. That is clearly more than chance, but about a quarter of the war
+  effect. The UK does not distinguish them.
 
 ### Phase 7 - What the warnings talk about
 
@@ -140,17 +193,23 @@ how Americans died there:
 - **Emphasis** is the share of an advisory's passages about each risk.
 
 **Found:**
-- The amount of crime text follows the real murder rate, even though the warning *levels*
-  do not. The information is in the text but does not reach the rating.
-- War is where text, data and levels all line up.
+- The amount of crime text follows the real murder rate (about 0.4), even though the
+  warning *levels* do not. The information is in the text but does not reach the rating.
+- War is where text, data and levels all line up (0.6-0.7).
+- **Natural-hazard text does not follow natural-hazard exposure** (EU INFORM index;
+  correlation about 0 for Canada and the US, 0.16 for the UK). It takes the largest share
+  in calm places, where there is little else to write about.
 
 ### Phase 8 - What predicts each government's rating?
 
-**How:** fitted a model for each government that predicts its warning level from the
-measured data. The main model is an *ordinal logistic regression*: a standard statistical
-model for ranked outcomes like levels 0-3. It gives each measure a weight showing how much
-it pushes the level up or down. A more flexible machine-learning model (XGBoost, which
-combines many decision trees) was run as a check.
+**How:**
+- Fitted a model for each government that predicts its warning level from the measured
+  data.
+- The main model is an *ordinal logistic regression*: a standard statistical model for
+  ranked outcomes like levels 0-3. It gives each measure a weight showing how much it
+  pushes the level up or down.
+- A more flexible machine-learning model (XGBoost, which combines many decision trees)
+  was run alongside it.
 
 **Testing:** to test a model fairly, it must be scored on places it did not learn from.
 Each model was fitted on four-fifths of the places and tested on the remaining fifth,
@@ -159,62 +218,70 @@ different splits (cross-validation). Accuracy was scored with the same kind of a
 score as in Phase 4, between predicted and actual levels.
 
 **Found:**
-- **Political stability on its own predicts each rating as well as all the measured
-  data together** (agreement score 0.68-0.72).
-- Once stability is known, murder, road deaths and perceived danger add nothing.
-- The flexible model, extra tuning, and adding region or income did not do better than the
-  simple model.
+- **Political stability on its own predicts each rating as well as the main model with
+  all the measured data** (agreement score 0.68-0.72).
+- **The flexible model does better for Canada and the US** (0.80 and 0.78), and the whole
+  gain comes from war deaths. War matters in ways a straight-line model cannot capture:
+  how much it counts depends on the other measures. Simple fixes, such as a "war or not"
+  marker, did not close the gap.
+- Murder, road deaths and perceived danger add almost nothing once stability is known.
+  The one exception is a modest link to the murder rate for the UK.
+- Extra tuning and adding region or income did not help.
 
 ### Phase 9 - Warned more or less than the data suggest
 
 **How:**
-- For each place, the Phase 8 model estimated the level its measured harm supports (the
-  *expected level*), fitted without that place so a place never predicts itself.
+- For each place, the main (straight-line) model estimated the level its measured harm
+  supports (the *expected level*), fitted without that place so a place never predicts
+  itself.
 - A place is **flagged** when the model gave less than a 10% chance to a level that high
   (or that low). A small gap is normal; a flag means a gap unusual enough to stand out.
 - A second view adds political stability. Places warned highly because of political risk
   are then marked "risk outside the measured data" rather than "over-warned".
+- The flexible model is the cross-check; a profile says when it disagrees.
+
+**Why the main model and not the more accurate flexible one:** the flexible model judges
+each place partly by look-alike places. When a whole group shares a distinctive profile and
+the same warning, like the Gulf states, it learns that group's warning as normal, and
+their over-warning vanishes. Here the question is what one rule over the measured dangers
+supports, so the straight-line model sets the expected level.
 
 **Found, warned more than measured harm suggests:**
-- Belarus, North Korea, Russia and Cuba (risks the data do not measure, such as arbitrary
-  detention).
-- Iran and Libya (explained by political instability).
-- The Gulf states, by Canada and the US only. The UK rates them 0, in line with the data.
+- Belarus, North Korea and Cuba (all three governments), and Russia (UK). These are risks
+  the data do not measure, such as arbitrary detention.
+- The Gulf states (Bahrain, Kuwait, Oman, Qatar, the UAE, Saudi Arabia), by Canada and the
+  US only. The UK rates them 0, in line with the data.
+- Iraq, Venezuela, Eritrea and Burundi (Canada), Libya (US), and Mauritania (both),
+  mostly explained by political instability. Also Uganda, Macao, and Trinidad and Tobago
+  (US).
 
 **Found, warned less:**
-- Vietnam, Mexico, Mozambique, Mongolia and Zambia, mostly because of road deaths (plus
-  Mexico's cartel violence).
-- Ethiopia (war), and Thailand for the US.
+- Ecuador (US; murder rate 46 per 100,000).
+- Leaning the same way without a flag: Mexico, Zambia, Argentina, Mongolia, Kazakhstan and
+  Vietnam.
 
-**By region:** all three governments warn more about the Middle East and North Africa than
-measured harm supports, by 0.3-0.7 of a level.
+**No longer flagged:**
+- **Iran:** its 2025-26 violence now counts.
+- **The Dominican Republic:** WHO halved its road-death estimate.
+- **Ethiopia and Mexico:** their wars eased.
+
+**Patterns:**
+- **By region:** all three governments warn more about the Middle East and North Africa
+  than measured harm supports: the US by about 0.6 of a level, Canada 0.5, the UK 0.25.
+- **By income:** Canada and the US also warn more about low-income countries than their
+  measured harm supports (by about 0.3-0.4).
 
 **Why some gaps exist:**
-- Authoritarian legal risk (wrongful detention, arbitrary enforcement) raises warnings.
-  The World Bank's "voice and accountability" score (how free political life is) captures
-  part of it.
+- Authoritarian legal risk (wrongful detention, arbitrary enforcement) raises warnings by
+  about 0.6-0.7 of a level. The World Bank's "voice and accountability" score (how free
+  political life is) captures part of it.
 - The Gulf warnings reflect the threat of missile and drone strikes, which no death count
-  measures.
+  measures. War in neighbouring countries does not explain them statistically.
 - Many under-warned places carry a *regional* warning: the danger is placed in one area,
-  and the national level understates it.
-- The Dominican Republic's flag depends entirely on one extreme road-death estimate, so it
-  is not counted.
-
-**Recent conflict.** War deaths are averaged over 2021-2025 (final UCDP data) because
-they swing from year to year, but an average dilutes a recent escalation and stops at the
-end of 2025. So this phase was re-run with the most current figures: 2025 plus UCDP's
-provisional monthly data for January-October 2026.
-
-- **Iran** is no longer over-warned by any government: about 23,700 conflict deaths were
-  recorded there in 2026, most in January.
-- **Russia** is unchanged: deaths on Russian territory fell in 2026. Its warnings follow
-  the war next door, detention and conscription, none of which counts as deaths inside
-  Russia.
-- **Others that change:** Mexico (US) and Ethiopia are no longer under-warned.
-- **Overall:** 17 of 627 results change, and the regional findings hold.
-
-The leaderboard marks places whose result changes (↻), and their profiles give the
-updated gap.
+  and the national level understates it. That holds for 10 of Canada's 15 most
+  under-warned places.
+- Some US advisories have not been reissued in over a year. Profiles say so where it may
+  matter.
 
 **Places rated by only one or two governments** (Canada, the US and the UK themselves,
 Greenland, Puerto Rico, Monaco...) are shown on the globe with the ratings they have. The
@@ -245,11 +312,17 @@ Both are shares within a country, so no count of travelers is needed.
 - The imbalance holds even using only the governments' own section headings, with no AI
   tagging.
 
-**Locals or travelers?** A further check asked whether warnings ignore murder because it
-mostly hits locals, not visitors. It does not: violence causes 39-65% of US deaths in
-Mexico, Colombia, Honduras and Guatemala, against 13% in a typical place. The pattern is
-by *kind* of risk: warning levels respond to risks aimed at foreigners or that governments
-must handle themselves (war, terrorism, detention, evacuation), not to everyday ones.
+**Locals or travelers?** A further check asked whether local dangers reach visitors.
+- **Violence does.** Where locals face more murder, a larger share of US deaths are
+  violent (correlation 0.41). Violence causes 39-65% of US deaths in Mexico, Colombia,
+  Honduras and Guatemala, against 13% in a typical place.
+- **Road danger shows differently.** Road crashes are about a third of US deaths almost
+  everywhere, whatever the local road-death rate, so they are the largest single cause
+  wherever travelers go.
+
+The pattern is by *kind* of risk: warning levels respond to risks aimed at foreigners or
+that governments must handle themselves (war, terrorism, detention, evacuation), not to
+everyday ones.
 
 ### Phase 11 - Summary, dashboard and this site
 
@@ -263,31 +336,32 @@ and how much it rests on. Each source's quality:
 
 | Measure | Places covered (of 209) | Years | Main weakness |
 |---|---|---|---|
-| Murder rate (UNODC) | 159 | 2013-2023 | Missing or old where record-keeping is weak, often in war zones |
-| Road deaths (WHO) | 185 | mostly 2019 | Largely a statistical estimate where deaths are not all registered, as in many poorer countries |
-| War deaths (UCDP) | 201 | 2021-2025 | Coded from news reports; can undercount where reporting is thin |
+| Murder rate (UNODC; WHO estimate where missing) | 193 | mostly 2021-2023 | WHO estimates are models, not counts; official counts are weak where record-keeping is |
+| Road deaths (WHO) | 185 | mostly 2023 | Largely a statistical estimate where deaths are not all registered, as in many poorer countries |
+| War deaths (UCDP) | 201 | 2021 to October 2026 | Coded from news reports; can undercount where reporting is thin; 2026 figures provisional |
 | Political stability, freedom (World Bank) | 201 | 2025 | Expert judgments, not counts |
 | Perceived danger (Gallup, Numbeo) | 163 | 2023-2026 | Numbeo's respondents are self-selected and mostly urban |
 | US deaths abroad (State Department) | 184 | 2002-2023 | Includes residents and dual nationals; few deaths in many places |
 | Tourism (UN Tourism) | 186 | 2015-2019 | Countries count visitors differently |
 
 **Rating rules:**
-- **Serious problems:** no murder rate from 2013 or later, or one from 2017 or earlier; no
-  road-death estimate, or an extreme outlier; a population under 100,000, where a few
-  deaths swing every rate; three or more of the five risk measures missing.
-- **Minor problems:** a murder rate from 2018-2019; a modeled road-death estimate; a
-  population under one million; no perception survey, or only one; a cause-of-death mix
-  resting on fewer than 30 deaths; tourism figures older than 2019.
+- **Serious problems:** no murder rate at all, or only an official one from 2017 or
+  earlier; no road-death estimate; a population under 100,000, where a few deaths swing
+  every rate; three or more of the five risk measures missing.
+- **Minor problems:** a WHO-estimated or 2018-2019 murder rate; a modelled road-death
+  estimate in a lower-income country; a population under one million; no perception survey,
+  or only one; a cause-of-death mix resting on fewer than 30 deaths; tourism figures older
+  than 2019.
 - A place is rated **Low** with too little data, two serious problems, or one serious
   problem plus three minor ones. It is rated **Medium** with one serious problem or two
   minor ones. Otherwise it is **High**.
 
 **Found:**
-- 90 places are rated High, 79 Medium and 40 Low.
-- Low-rated places are mostly tiny islands and territories, and countries at war or with
-  collapsed record-keeping (Syria, Sudan, Yemen, DR Congo).
-- **The main findings hold without the Low-rated places.** The Middle East over-warning,
-  the leaderboards and the roads-vs-terrorism imbalance barely change.
+- 96 places are rated High, 90 Medium and 23 Low (was 90, 79 and 40 before the update).
+- Low-rated places are now almost all tiny islands and territories, plus Taiwan, which
+  has no World Bank data.
+- **The main findings do not depend on them.** None is flagged in Phase 9, and the Middle
+  East result is identical without them.
 - Each profile lists its own data problems.
 
 ### Phase 13 - How the three governments differ
@@ -302,18 +376,27 @@ to see how much it moves.
 - **Canada and the US are close to interchangeable.** The US is slightly stricter (0.1 of a
   level on average), mainly in the Middle East and on Latin American crime.
 - **The UK is lower almost everywhere it differs:** by about 0.25 of a level in Europe and
-  East Asia, and 0.7-1 level in Sub-Saharan Africa and the Middle East. This is partly its
-  scale design.
-- **Agreement is lowest where danger is everyday.** All three agree in 23% of road-danger
-  places, against 57% of low-risk places.
+  East Asia, and 0.7-1 level in Sub-Saharan Africa and the Middle East. Counting regional
+  warnings closes much of that gap (Phase 4).
+- **Agreement is lowest where danger is everyday.** All three agree in 30% of
+  violent-crime and 39% of road-danger places, against 57% of low-risk places.
 - **What each responds to:** all three follow political instability and authoritarian
-  rule. Canada leans most on stability, the UK on authoritarian rule, and only the US
-  clearly rises with war deaths.
+  rule. Canada leans most on stability and the UK on authoritarian rule. Only the US
+  clearly rises with war deaths, and only the UK (modestly) with the murder rate.
 - **What each writes about:** US advisories read as security briefs (crime, terrorism,
   kidnapping). Canada's and the UK's read as practical guides with real space for roads,
   water and natural hazards.
-- **Regional lean:** all three warn more about the Middle East than the data support:
-  Canada and the US by about two-thirds of a level, the UK by about a third.
+- **Regional lean:** all three warn more about the Middle East than the data support.
+- **Visas:**
+  - Places that are harder to enter on a government's own passport get higher warnings
+    from it (correlation about 0.4-0.5). These are mostly closed, authoritarian states,
+    and the link mostly disappears once political stability and freedom are accounted
+    for.
+  - Within the same country, where the danger is identical, the government whose
+    citizens face tougher entry is not the stricter one: stricter in 5 cases, more
+    lenient in 9, the same in 14.
+  - So there is no sign that a government warns more because of how its own citizens are
+    treated at the border.
 
 ### Phase 14 - Do warnings track tourism?
 
@@ -335,7 +418,7 @@ and busy, tourist-friendly places with high crime warned less?
   high-crime places, tourist-heavy Caribbean islands get low warnings. Saint Kitts and
   Nevis, with 64 murders per 100,000, is rated 0 by all three.
 - **But the link disappears once political stability is taken into account**
-  (correlation about -0.05 to -0.09, within noise). Adding tourism to the model changes
+  (correlation about -0.04 to -0.09, within noise). Adding tourism to the model changes
   nothing. Those Caribbean islands are also among the most politically stable places in
   the data. Stable places attract tourists *and* get low warnings.
 - **Caveats:**
@@ -356,14 +439,12 @@ and busy, tourist-friendly places with high crime warned less?
 - **Shared judgment.** The political-stability score that best predicts warnings is
   itself an expert judgment, so part of the match may be experts and governments reading
   the same news.
-- **Timing.** Warnings are a November 2026 snapshot, but most measures lag:
-  - murder rates are mostly from 2023, some much older (Iran's is from 2014);
-  - road deaths are mostly 2019 estimates;
-  - final war-death data end in 2025.
-
-  Provisional war deaths for January-October 2026 are used to check how much this
-  matters (Phase 9). They change 17 of 627 results, including Iran's, but not the
-  overall findings.
+- **Timing.** Warnings are a November 2026 snapshot:
+  - War deaths run to October 2026, but 2026 figures are provisional and UCDP revises
+    them.
+  - Murder rates are mostly 2021-2023, and road deaths 2023.
+  - Some advisories are themselves old: 35 US advisories had not been reissued in over a
+    year.
 - **Who the US deaths are.** The US records include residents and dual nationals, who live
   more like locals than tourists.
 
