@@ -1,9 +1,9 @@
 iso3,name,ind_homicide,ind_tourism_per_capita,ind_political_stability,ca_level,us_level,uk_level,gap
-IRN,"Iran, Islamic Rep.",2.38,0.1,-1.69,3.0,3.0,3.0,1.79
-BDI,Burundi,5.65,0.02,-1.23,2.0,2.0,1.0,0.87
-NER,Niger,,0.01,-1.77,3.0,3.0,3.0,0.84
-PNG,Papua New Guinea,,0.02,-0.55,2.0,2.0,1.0,0.82
-VEN,"Venezuela, RB",12.65,0.02,-1.51,3.0,2.0,1.0,0.78
-UGA,Uganda,8.97,0.03,-0.87,2.0,3.0,0.0,0.69
-HTI,Haiti,41.15,0.08,-1.38,3.0,3.0,3.0,0.66
-SYR,Syrian Arab Republic,,0.09,-2.32,3.0,3.0,3.0,0.65
+VEN,"Venezuela, RB",12.65,0.02,-1.51,3.0,2.0,1.0,1.27
+BDI,Burundi,4.54,0.02,-1.23,2.0,2.0,1.0,1.07
+ERI,Eritrea,6.99,0.04,-0.6,2.0,1.0,1.0,0.95
+UGA,Uganda,8.97,0.03,-0.87,2.0,3.0,0.0,0.84
+NER,Niger,6.35,0.01,-1.77,3.0,3.0,3.0,0.62
+CAF,Central African Republic,11.56,0.02,-1.69,3.0,3.0,1.0,0.61
+PNG,Papua New Guinea,6.98,0.02,-0.55,2.0,2.0,1.0,0.57
+GTM,Guatemala,23.37,0.14,-0.21,1.0,2.0,1.0,0.56

@@ -1,11 +1,11 @@
 measure,severity,places
 Coverage,major,16
 How Americans died,minor,43
-Murder rate,major,66
-Murder rate,minor,11
+Murder rate,major,17
+Murder rate,minor,60
 Perceived danger,minor,87
 Population,major,15
 Population,minor,30
-Road deaths,major,25
+Road deaths,major,24
 Road deaths,minor,76
 Tourism,minor,17

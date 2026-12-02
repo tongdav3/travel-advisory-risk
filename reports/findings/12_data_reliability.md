@@ -79,3 +79,46 @@ dropped):
 So the headline findings do not rest on the least reliable figures. The places most
 affected are individual profiles. Where a profile's figures are weak, the site says so
 next to them.
+
+## Rerun, December 2026
+
+**Rule changes:**
+- A murder rate that is a calibrated WHO estimate (no recent UNODC figure) is a
+  **minor** issue: "a model estimate, treat as approximate". Before, these places had no
+  murder rate at all, which was a major issue.
+- The conflict measure is now monthly and recency-weighted through October 2026 (2026
+  provisional).
+- Road deaths are WHO 2023 estimates. The old extreme-outlier rule (Dominican Republic)
+  no longer triggers.
+
+**Coverage** (of 209):
+
+| Measure | Places | Years (median) |
+|---|---|---|
+| Murder rate | 193 (was 159) | 2014-2023 (2022) |
+| Road deaths | 185 | 2013-2023 (2023; was 2019) |
+| War deaths | 201 | 2021-Oct 2026 |
+
+**Ratings: High 96, Medium 90, Low 23** (was 90 / 79 / 40).
+- 17 places move Low -> Medium and 6 move Medium -> High; none moves down.
+- Low is now almost entirely tiny territories and islands: Anguilla, Aruba, Bermuda, the
+  Cayman Islands, Curaçao, Guadeloupe, Liechtenstein, the Marshall Islands, Nauru, Palau,
+  St Kitts and Nevis, Turks and Caicos, Tuvalu... It also includes Taiwan, which has no
+  World Bank data.
+- Syria, Sudan, Yemen, DR Congo, Mali, Burundi, Liberia, Malawi, Laos, Eritrea and Guinea
+  are no longer Low. They now have a (WHO-estimated) murder rate.
+
+**Issue counts:**
+- Murder rate: 17 major, 60 minor (most minor ones are WHO estimates).
+- Road deaths: 24 major (none available), 76 minor.
+- Population: 15 major, 30 minor.
+- Perceived danger: 87 minor.
+- US death mix: 43 minor.
+- Coverage: 16 major.
+
+**Robustness, rerun:**
+- **None of the 23 Low-rated places is flagged in Phase 9** or appears in either top-15
+  list.
+- The Middle East harm residual is identical with and without them (+0.54 / +0.64 /
+  +0.24).
+- The headline findings do not rest on the least reliable data.

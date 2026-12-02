@@ -1,0 +1,4 @@
+issuer,n,rho,p,rho_given_stability,p_given_stability,rho_given_voice_accountability,p_given_voice_accountability,rho_with_harm_residual,p_with_harm_residual
+canada,193,0.488,0.0,0.267,0.0002,0.177,0.0136,0.383,0.0
+us,193,0.469,0.0,0.213,0.0029,0.142,0.0486,0.355,0.0
+uk,193,0.411,0.0,0.145,0.0448,0.11,0.1277,0.221,0.002

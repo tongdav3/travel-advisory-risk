@@ -6,6 +6,7 @@
 - which risks each government's rating responds to (Phase 8 extended model coefficients)
 - what each government's text emphasizes (Phase 7)
 - each government's lean against the measured data by region (Phase 9 residuals)
+- whether a government warns more where its own passport faces tougher entry (rerun)
 """
 from __future__ import annotations
 
@@ -97,3 +98,60 @@ def lean_by_region() -> pd.DataFrame:
     b = pd.read_csv(t.REPORTS / "09_bias.csv")
     b = b[(b["by"] == "region") & (b["lens"] == "harm") & (b["n"] >= 5)]
     return b.pivot_table(index="group", columns="issuer", values="mean_resid")
+
+
+ENTRY = {"canada": "ca_entry", "us": "us_entry", "uk": "uk_entry"}
+
+
+def entry_check() -> dict:
+    """Does a government warn more where its own citizens face tougher entry? Entry
+    difficulty for its passport (0 visa-free ... 3 no admission; Passport Index dataset)
+    as a proxy for bilateral relations, never for danger.
+
+    - `across`: Spearman of each issuer's level with its own entry difficulty, raw and
+      with political stability or voice and accountability held fixed (partial
+      Spearman), and with the Phase 9 harm residual.
+    - `within`: places where the three passports are treated differently. For each issuer
+      pair whose entry differs, is the issuer facing tougher entry also the stricter one?
+      Local danger is identical for both, so concordance points to bilateral relations.
+    """
+    from scipy import stats
+    from travel_risk.analysis.harm_mix import _partial_spearman
+    a = t.load()
+    div = pd.read_csv(t.PROCESSED / "divergence.csv", keep_default_na=False, na_values=[""])
+    rows = []
+    for k, lv in LEVEL.items():
+        d = a[[lv, ENTRY[k], "ind_political_stability", "ind_voice_accountability"]].dropna()
+        rho, p = stats.spearmanr(d[ENTRY[k]], d[lv])
+        rec = {"issuer": k, "n": len(d), "rho": round(float(rho), 3), "p": round(float(p), 4)}
+        for z, name in [("ind_political_stability", "stability"),
+                        ("ind_voice_accountability", "voice_accountability")]:
+            r, pp, _ = _partial_spearman(d[ENTRY[k]], d[lv], d[z])
+            rec[f"rho_given_{name}"], rec[f"p_given_{name}"] = round(r, 3), round(pp, 4)
+        res = div[div["issuer"] == k].set_index("iso3")["resid_harm"]
+        e = pd.concat([a[ENTRY[k]], res], axis=1).dropna()
+        r2, p2 = stats.spearmanr(e.iloc[:, 0], e.iloc[:, 1])
+        rec["rho_with_harm_residual"], rec["p_with_harm_residual"] = round(float(r2), 3), round(float(p2), 4)
+        rows.append(rec)
+    across = pd.DataFrame(rows)
+    pairs = []
+    ent = a[list(ENTRY.values())]
+    diff = a[ent.notna().all(axis=1) & (ent.nunique(axis=1) > 1)]
+    for iso, r in diff.iterrows():
+        for i, j in PAIRS:
+            de = r[ENTRY[i]] - r[ENTRY[j]]
+            if de == 0:
+                continue
+            dl = r[LEVEL[i]] - r[LEVEL[j]]
+            hi, lo = (i, j) if de > 0 else (j, i)
+            pairs.append({"iso3": iso, "name": r["name"], "tougher_entry": NAMES[hi], "easier_entry": NAMES[lo],
+                          "level_tougher": int(r[LEVEL[hi]]), "level_easier": int(r[LEVEL[lo]]),
+                          "result": "stricter" if np.sign(dl) == np.sign(de) and dl != 0 else
+                                    ("same level" if dl == 0 else "more lenient")})
+    within = pd.DataFrame(pairs)
+    c = within["result"].value_counts()
+    n_dir = int(c.get("stricter", 0) + c.get("more lenient", 0))
+    p_sign = stats.binomtest(int(c.get("stricter", 0)), n_dir, 0.5).pvalue if n_dir else np.nan
+    summary = {"places": int(diff.shape[0]), "pairs": len(within), **{k: int(v) for k, v in c.items()},
+               "sign_test_p": round(float(p_sign), 4)}
+    return {"across": across, "within": within, "summary": summary}

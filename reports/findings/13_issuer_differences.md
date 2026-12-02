@@ -113,3 +113,69 @@ of what the measured harm supports. Where the three disagree widely, the UK's lo
 level is closest to the measured harm in 14 of 25 places (the Gulf, Uganda, Iraq,
 Libya...). The US or Canada is closest in the most intense war zones, where the UK's
 regional-only warnings understate the danger (Phase 9).
+
+## Rerun, December 2026
+
+**Unchanged** (the ratings and text did not change): pair gaps, levels by region,
+agreement by region, places 2+ levels apart, and text emphasis.
+
+**Agreement by kind of danger (Phase 6 rerun kinds).** All three agree in:
+- 57% of low-risk places and 51% of middling;
+- 47% of armed conflict;
+- 39% of road danger;
+- 30% of violent crime.
+
+Agreement is still lowest where the danger is everyday.
+
+**What each rating responds to** (Phase 8 rerun, extended logit, per SD, 95% CI):
+
+| Measure | Canada | US | UK |
+|---|---|---|---|
+| Voice and accountability | **-1.54** [-2.31, -0.99] | **-1.33** [-1.86, -0.84] | **-2.10** [-2.79, -1.11] |
+| Political stability | **-1.14** [-2.13, -0.40] | **-0.72** [-1.39, -0.11] | **-0.53** [-1.75, -0.02] |
+| Conflict deaths (recency-weighted) | 0.58 [-0.12, 1.83] | **1.08** [0.58, 1.94] | 0.32 [-0.01, 0.83] |
+| Murder rate | 0.26 (ns) | 0.31 (ns) | **0.73** [0.08, 1.32] |
+| Road deaths, perceived, nearby conflict | ns | ns | ns |
+
+- Still: all three weight authoritarian rule and instability most.
+- The US is the one clearly responding to war deaths.
+- **The UK now has a clear (if modest) link to the murder rate**; it was borderline.
+
+**Regional lean** (Phase 9 rerun): Middle East +0.54 / +0.64 / +0.24 (CA / US / UK), was
++0.67 / +0.74 / +0.32. Other regions are within +/-0.15; Sub-Saharan Africa is about 0.
+
+**New: entry difficulty for each government's own passport** (`13_entry_across.csv`,
+`13_entry_within.csv`, `issuers.entry_check`). Source: the open Passport Index dataset.
+Score: 0 visa-free, 1 visa on arrival / e-visa / travel authorisation, 2 visa required,
+3 no admission. 193 places.
+
+| | Canada | US | UK |
+|---|---|---|---|
+| Spearman, level vs own entry difficulty | 0.49 | 0.47 | 0.41 |
+| ...holding political stability fixed | **0.27** (p<0.001) | **0.21** (p=0.003) | 0.15 (p=0.04) |
+| ...holding voice and accountability fixed | 0.18 (p=0.01) | 0.14 (p=0.05) | 0.11 (p=0.13) |
+| ...holding both fixed | **0.16** (p=0.02) | 0.11 (p=0.12) | 0.08 (p=0.26) |
+| Entry difficulty vs Phase 9 harm residual | 0.38 | 0.36 | 0.22 |
+
+**Within-country test.**
+- Only 14 places treat the three passports differently. That gives 28 issuer pairs whose
+  entry differs.
+- The government facing tougher entry is **stricter in 5, more lenient in 9, and at the
+  same level in 14** (sign test p = 0.42).
+- Examples:
+  - Rwanda: the US faces an e-visa and rates it 2 (Canada 0, UK 1).
+  - Venezuela: Canada and the US need a visa and rate it 3 and 2; the UK enters
+    visa-free and rates it 1.
+  - Honduras: only the UK needs a visa, yet it is the most lenient.
+  - Qatar: Canada and the UK need an ETA, yet the US is strictest.
+
+**Reading:**
+- Places that are hard to enter get higher warnings, and are warned more than their
+  measured harm suggests. That mostly reflects closed, authoritarian states.
+- Once stability and political freedom are both held fixed, only a small Canada link
+  remains.
+- There is **no sign that a government warns more because of how its own citizens are
+  treated at the border**: within a country, the passport facing tougher entry is not the
+  stricter one.
+- Entry rules are a proxy for relations, not a measure of them, and the within-country
+  test is small. So "no bilateral effect" means "none detectable here".

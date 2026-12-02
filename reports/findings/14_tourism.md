@@ -81,3 +81,26 @@ tourists but are also among the least stable.
     ratings helps only a little, because warnings change slowly.
   - **Small islands.** Their per-100,000 murder rates rest on a handful of killings
     (Extension 12), so "high crime" there is less certain than it looks.
+
+## Rerun, December 2026
+
+Tourism data unchanged. The residuals and stability controls use the rerun Phase 9 and
+Phase 2 measures.
+
+- **Raw link unchanged.** Arrivals per resident vs level: Canada -0.55, US -0.53, UK
+  -0.55.
+- **Still accounted for by political stability.** Holding stability fixed: -0.04 /
+  -0.08 / -0.09 (all p > 0.2).
+- **Still nothing in the model.** Tourism coefficient +0.13 / -0.08 / -0.12 per SD (CIs
+  span zero); QWK gain -0.005 to +0.008.
+- **Against measured harm alone, a weak pattern remains.** Fewest-tourists tercile
+  +0.05 / +0.09 / +0.13; most-tourists -0.10 / -0.16 / -0.12 (only the UK's most-tourists
+  CI excludes zero). With stability added, every tercile is within +/-0.08.
+- **High crime and high tourism** (top third by murder rate, now 62 places with the WHO
+  fills). More tourism goes with lower warnings (-0.69 to -0.74).
+  - Holding stability fixed, this falls to -0.12 to -0.18 (ns).
+  - Holding population size fixed, it stays at **-0.40 to -0.46** (p <= 0.001), stronger
+    than before (-0.26 to -0.30).
+  - Small, stable, tourism-heavy island states with high murder rates are rated low. That
+    is political stability, not tourism, as before.
+- **Conclusion unchanged:** tourism tracks the warnings only through political stability.

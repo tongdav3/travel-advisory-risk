@@ -49,6 +49,10 @@ def assess(a: pd.DataFrame | None = None) -> dict:
                      "exists but is too old to use.") if pd.notna(r["ind_homicide_stale"]) else ""
             add("Murder rate", "No murder rate from 2013 or later is available, so murder is left "
                 "out of this country's measured danger." + extra, MAJOR)
+        elif str(r.get("ind_homicide_source", "")).startswith("WHO"):
+            add("Murder rate", f"No recent official figure; this is a WHO model estimate "
+                f"({int(r['ind_homicide_year'])}), scaled to match UN-recorded rates "
+                "elsewhere. Treat it as approximate.", MINOR)
         elif r["ind_homicide_year"] <= 2017:
             add("Murder rate", f"The latest murder rate is from {int(r['ind_homicide_year'])}; "
                 "it may not reflect current conditions.", MAJOR)
@@ -116,12 +120,14 @@ def summary(rel: dict | None = None) -> pd.DataFrame:
 def coverage_table() -> pd.DataFrame:
     """Per measure: places with a value, latest year range, and how the figure is produced."""
     a = t.load()
-    spec = [("Murder rate (UNODC)", "ind_homicide", "ind_homicide_year",
-             "Police or public-health records of intentional homicides, compiled by UNODC"),
+    spec = [("Murder rate (UNODC; WHO estimate where missing)", "ind_homicide", "ind_homicide_year",
+             "Police or public-health records compiled by UNODC (2018+); otherwise WHO's modelled "
+             "estimate, calibrated to UNODC"),
             ("Road deaths (WHO)", "ind_road_deaths", "ind_road_deaths_year",
              "WHO estimate; counted deaths where registration is good, modeled elsewhere"),
             ("War and conflict deaths (UCDP)", "ind_conflict_total", None,
-             "Every reported organized-violence event, coded from news and reports; 2021-2025 mean"),
+             "Every reported organized-violence event, coded from news and reports; monthly, "
+             "recency-weighted, January 2021 to October 2026 (2026 provisional)"),
             ("Political stability (World Bank WGI)", "ind_political_stability", "ind_political_stability_year",
              "Composite of expert and survey ratings"),
             ("Voice and accountability (World Bank WGI)", "ind_voice_accountability", "ind_voice_accountability_year",
@@ -136,7 +142,7 @@ def coverage_table() -> pd.DataFrame:
         yrs = a.loc[have, ycol] if ycol else None
         rows.append({"measure": name, "places_with_value": int(have.sum()), "of": len(a),
                      "years": (f"{int(yrs.min())}-{int(yrs.max())}" if yrs is not None and len(yrs) else
-                               ("2021-2025" if "conflict" in col else "2023-2026 surveys" if "perceived" in col else "")),
+                               ("2021-2026" if "conflict" in col else "2023-2026 surveys" if "perceived" in col else "")),
                      "median_year": (int(np.median(yrs)) if yrs is not None and len(yrs) else None),
                      "how_produced": how})
     return pd.DataFrame(rows)

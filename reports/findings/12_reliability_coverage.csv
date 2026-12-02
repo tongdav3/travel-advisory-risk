@@ -1,7 +1,7 @@
 measure,places_with_value,of,years,median_year,how_produced
-Murder rate (UNODC),159,209,2013-2023,2023.0,"Police or public-health records of intentional homicides, compiled by UNODC"
-Road deaths (WHO),185,209,2013-2019,2019.0,"WHO estimate; counted deaths where registration is good, modeled elsewhere"
-War and conflict deaths (UCDP),201,209,2021-2025,,"Every reported organized-violence event, coded from news and reports; 2021-2025 mean"
+Murder rate (UNODC; WHO estimate where missing),193,209,2014-2023,2022.0,"Police or public-health records compiled by UNODC (2018+); otherwise WHO's modelled estimate, calibrated to UNODC"
+Road deaths (WHO),185,209,2013-2023,2023.0,"WHO estimate; counted deaths where registration is good, modeled elsewhere"
+War and conflict deaths (UCDP),201,209,2021-2026,,"Every reported organized-violence event, coded from news and reports; monthly, recency-weighted, January 2021 to October 2026 (2026 provisional)"
 Political stability (World Bank WGI),201,209,2025-2025,2025.0,Composite of expert and survey ratings
 Voice and accountability (World Bank WGI),201,209,2017-2025,2025.0,Composite of expert and survey ratings
 "Perceived danger (Gallup, Numbeo)",163,209,2023-2026 surveys,,Gallup: national household survey; Numbeo: self-selected online respondents

@@ -1,0 +1,29 @@
+iso3,name,tougher_entry,easier_entry,level_tougher,level_easier,result
+ARM,Armenia,Canada,US,0,1,more lenient
+ARM,Armenia,Canada,UK,0,1,more lenient
+BLR,Belarus,US,Canada,3,3,same level
+BLR,Belarus,US,UK,3,3,same level
+BOL,Bolivia,US,Canada,1,1,same level
+BOL,Bolivia,US,UK,1,1,same level
+CHN,China,Canada,US,1,1,same level
+CHN,China,UK,US,0,1,more lenient
+GMB,"Gambia, The",US,Canada,1,1,same level
+GMB,"Gambia, The",US,UK,1,0,stricter
+HND,Honduras,UK,Canada,0,1,more lenient
+HND,Honduras,UK,US,0,2,more lenient
+MHL,Marshall Islands,Canada,US,0,0,same level
+MHL,Marshall Islands,Canada,UK,0,0,same level
+PLW,Palau,Canada,US,0,0,same level
+PLW,Palau,UK,US,0,0,same level
+QAT,Qatar,Canada,US,1,2,more lenient
+QAT,Qatar,UK,US,0,2,more lenient
+RWA,Rwanda,US,Canada,2,0,stricter
+RWA,Rwanda,US,UK,2,1,stricter
+TJK,Tajikistan,UK,Canada,0,1,more lenient
+TJK,Tajikistan,UK,US,0,1,more lenient
+UZB,Uzbekistan,US,Canada,0,0,same level
+UZB,Uzbekistan,US,UK,0,0,same level
+VEN,"Venezuela, RB",Canada,UK,3,1,stricter
+VEN,"Venezuela, RB",US,UK,2,1,stricter
+VNM,Viet Nam,Canada,UK,0,0,same level
+VNM,Viet Nam,US,UK,0,0,same level
