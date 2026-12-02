@@ -51,6 +51,11 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
     pop = _population()
     med = train.load()[["ind_homicide", "ind_road_deaths"]].median()   # typical among the common set
     stale_us = _stale_us()
+    ref = train.load()
+    entry_col = {"canada": "ca_entry", "us": "us_entry", "uk": "uk_entry"}
+    # typical level by entry difficulty for each issuer's own passport (common set)
+    entry_mean = {i: ref.groupby(c)[vd.LEVEL_COL[i]].mean() for i, c in entry_col.items()}
+    citizens = {"canada": "Canadians", "us": "Americans", "uk": "Britons"}
     tag = lambda iso, t: bool(a.at[iso, f"us_tag_{t}"]) if pd.notna(a.at[iso, f"us_tag_{t}"]) else False
     out = {}
     for iso, g in div.groupby("iso3"):
@@ -73,6 +78,22 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
                 outside.append(f"<b>An old US advisory.</b> The US last reissued this advisory in "
                                f"{stale_us[iso]}, over a year before these ratings were collected, "
                                "so its level may not reflect recent changes.")
+            hard = [i for i in vd.ISSUERS if i in over and pd.notna(r.get(entry_col[i])) and r[entry_col[i]] >= 2]
+            if hard:
+                i0 = hard[0]
+                easy = [j for j in vd.ISSUERS if j not in hard and pd.notna(r.get(entry_col[j]))
+                        and r[entry_col[j]] == 0 and pd.notna(r[vd.LEVEL_COL[j]])
+                        and r[vd.LEVEL_COL[j]] >= max(r[vd.LEVEL_COL[i]] for i in hard)]
+                txt = (f"<b>Hard to enter.</b> {_join([citizens[i] for i in hard])} need a visa in "
+                       f"advance. Across all places, {ISSUER_NAME[i0]} averages level "
+                       f"{entry_mean[i0].get(2, np.nan):.1f} where its citizens need one, against "
+                       f"{entry_mean[i0].get(0, np.nan):.1f} where they enter visa-free. That mostly "
+                       "reflects closed, authoritarian states, and adds little once political freedom "
+                       "and stability are counted (Governments page).")
+                if easy:
+                    txt += (f" Here {_join([citizens[j] for j in easy])} enter visa-free yet get an "
+                            "equally high warning, so the entry rule does not explain the level.")
+                outside.append(txt)
             if tag(iso, "wrongful_detention"):
                 outside.append("<b>Wrongful detention.</b> The US State Department warns that "
                                "foreigners risk arbitrary or wrongful detention here. No death "

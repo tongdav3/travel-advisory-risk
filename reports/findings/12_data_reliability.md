@@ -122,3 +122,42 @@ next to them.
 - The Middle East harm residual is identical with and without them (+0.54 / +0.64 /
   +0.24).
 - The headline findings do not rest on the least reliable data.
+
+### Self-reported figures and authoritarian governments
+
+- **Which figures are self-reported.** Of the risk measures, only the UNODC murder rate is
+  reported by the rated government itself (police or public-health records).
+- **Which are independent:**
+  - UCDP conflict deaths are coded by an independent research team from news and NGO
+    reports (they can undercount where there is no free press).
+  - WHO road deaths are modelled where registration is weak or not trusted.
+  - The WGI scores and the Gallup and Numbeo perception data are independent, though
+    survey respondents may self-censor.
+
+**Do authoritarian governments under-report murder?** Official UNODC vs WHO estimate, 161
+places with both:
+- The ratio rises with voice and accountability (Spearman 0.30, p < 0.001).
+- Median official/WHO: authoritarian (VA < -1) **0.71**, middle 0.73, free (VA > 0) 0.91.
+- Extremes include Qatar 0.07 vs 0.48, Kuwait 0.25 vs 1.71 and Oman 0.14 vs 0.76. Some
+  low ratios are in freer states with weak recording (Senegal, Indonesia), so not all of
+  the gap is concealment.
+
+**Does it change Phase 9?** Two variants of the divergence analysis:
+- (A) For VA < -1, use WHO's estimate where it is higher than the official figure.
+- (B) Drop homicide from the harm lens entirely.
+
+| | Flags | MENA harm residual (CA / UK / US) |
+|---|---|---|
+| Main | 31 | 0.54 / 0.24 / 0.64 |
+| A: WHO where higher | 34 | 0.55 / 0.25 / 0.66 |
+| B: no homicide | 31 | 0.54 / 0.24 / 0.63 |
+
+- Residuals for Belarus, North Korea, Cuba, Russia, the Gulf, Mauritania, Iraq and
+  Venezuela move by at most 0.1.
+- Every main-analysis flag among them survives both variants. The exception is North
+  Korea for Canada, which drops out without homicide.
+- The over-warning of authoritarian states is not an artifact of under-reported murder:
+  the ratings put little weight on homicide.
+
+**Profiles.** A minor reliability item now flags official murder figures from governments
+with VA < -1 that are below half of WHO's estimate.

@@ -37,6 +37,9 @@ def assess(a: pd.DataFrame | None = None) -> dict:
     `a` defaults to the places all three issuers rate."""
     a = t.load() if a is None else a
     pop = _population()
+    from travel_risk.data.ingest import read_tidy
+    who = (read_tidy("indicator_who_homicide").dropna(subset=["iso3", "value"])
+           .sort_values("year").groupby("iso3")["value"].last())
     from travel_risk.analysis.harm_mix import death_mix
     dm = death_mix()
     out = {}
@@ -58,6 +61,15 @@ def assess(a: pd.DataFrame | None = None) -> dict:
                 "it may not reflect current conditions.", MAJOR)
         elif r["ind_homicide_year"] <= 2019:
             add("Murder rate", f"The latest murder rate is from {int(r['ind_homicide_year'])}.", MINOR)
+        # official figures from governments rated authoritarian: they report lower murder
+        # rates than WHO estimates (median 0.71 vs 0.91 in free countries, rerun Phase 12)
+        va = r.get("ind_voice_accountability")
+        if (str(r.get("ind_homicide_source", "")) == "UNODC" and pd.notna(va) and va < -1
+                and iso in who.index and who[iso] > 0 and r["ind_homicide"] < 0.5 * who[iso]):
+            add("Murder rate", f"The official figure ({r['ind_homicide']:.1f} per 100,000) comes from "
+                f"a government the World Bank rates as authoritarian, and is less than half WHO's "
+                f"estimate ({who[iso]:.1f}). Such figures may undercount; murder rates carry little "
+                "weight in the warnings, so this barely changes the results.", MINOR)
         # road deaths: WHO modeled estimates
         if pd.isna(r["ind_road_deaths"]):
             add("Road deaths", "No road-death estimate is available.", MAJOR)

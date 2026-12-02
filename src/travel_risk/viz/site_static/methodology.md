@@ -356,6 +356,23 @@ and how much it rests on. Each source's quality:
   problem plus three minor ones. It is rated **Medium** with one serious problem or two
   minor ones. Otherwise it is **High**.
 
+**Who reports the figures.** Murder rates are the one measure governments report about
+themselves (via police and health records sent to the UN):
+- **The other measures are independent of the governments being rated.** War deaths are
+  coded by an independent research team from news and NGO reports. Road deaths are WHO
+  estimates, which WHO models where it does not trust official registration. The
+  governance scores and surveys are independent too.
+- **Authoritarian states do report lower murder rates.** Where both exist, governments the
+  World Bank rates as authoritarian report a median of 71% of WHO's estimate, against 91%
+  in free countries. The Gulf is the extreme: Qatar, Kuwait and Oman report 5-7 times
+  less than WHO estimates.
+- **This does not explain the "warned more" results.** Re-running Phase 9 with WHO's
+  higher estimates for authoritarian states, or with murder rates left out entirely,
+  moves every gap by 0.1 of a level or less. Belarus, North Korea, Cuba, Russia and the
+  Gulf stay over-warned. The warnings barely respond to murder rates in the first place.
+- Profiles flag official figures from authoritarian governments that are less than half
+  of WHO's estimate.
+
 **Found:**
 - 96 places are rated High, 90 Medium and 23 Low (was 90, 79 and 40 before the update).
 - Low-rated places are now almost all tiny islands and territories, plus Taiwan, which
