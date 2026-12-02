@@ -193,3 +193,37 @@ The UK consular share, the second check, gives the same answer.
   what kills Americans abroad, and that it does not even follow where roads kill them.
 - **Short US advisories make the US text mix noisy** (a few chunks per place); its
   per-country distances are the least reliable.
+
+## Rerun, December 2026
+
+The US cause-of-death mix and the advisory text tags are unchanged, so every composition
+result is identical:
+- pooled shares (`10_pooled.csv`), dominance ratios, tracking, rating vs mix;
+- robustness, distance, and the UK consular check.
+
+**The headline stands:** road crashes and drowning are 70% of the US deaths compared and
+get 27% (Canada, UK) and 4% (US) of the text; terrorism and conflict are 7% of the deaths
+and get 21-50% of the text.
+
+Only the locals-vs-travelers check uses the updated measures (`10_exposure_*.csv`):
+
+| Local rate (updated) | Traveler side | rho old | rho new |
+|---|---|---|---|
+| Homicide (log; WHO fills, n 88 -> 97) | Violence share of US deaths | 0.42 | 0.41 |
+| Homicide | UK crime-victim share (n 118 -> 132) | 0.44 | 0.43 |
+| Conflict (recency-weighted) | Terrorism/conflict share | 0.55 | 0.56 |
+| Road deaths (WHO 2023) | Road share of US deaths | -0.10 (p 0.34) | **-0.30 (p 0.004)** |
+
+- **Local homicide and conflict still reach travelers.** That finding is unchanged.
+- **Local road danger does not show up as a larger road share of US deaths; on the WHO
+  2023 estimates, if anything it shows up as a smaller one.**
+  - The road share of US deaths is roughly flat (about 0.3) across countries.
+  - Countries with deadlier roads tend to be poorer, where violence and conflict take a
+    larger share of US deaths. Shares are compositional, so this pushes the road share
+    down.
+  - This matches the Phase 6 rerun, where the road-danger kind no longer validates on US
+    road shares.
+  - It does not weaken the roads-vs-text imbalance, which is about the pooled mix:
+    roads are the largest single cause of US deaths everywhere, whatever the local rate.
+- Residual vs traveler-side harm (does over- or under-rating follow what hits
+  travelers?) stays about zero for every issuer (|rho| <= 0.09).

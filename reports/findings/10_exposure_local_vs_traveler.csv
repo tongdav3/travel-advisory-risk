@@ -1,5 +1,5 @@
 local_rate,traveler_side,n,rho,p
-ind_homicide_log,violence,88,0.424,0.0
-ind_road_deaths,road,92,-0.1,0.3425
-ind_conflict_total_log,terrorism_conflict,97,0.548,0.0
-ind_homicide_log,ukc_crime_victims_share,118,0.436,0.0
+ind_homicide_log,violence,97,0.414,0.0
+ind_road_deaths,road,92,-0.295,0.0043
+ind_conflict_total_log,terrorism_conflict,97,0.556,0.0
+ind_homicide_log,ukc_crime_victims_share,132,0.434,0.0
