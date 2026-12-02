@@ -187,6 +187,14 @@ divergence:
   #   full: + political stability (separates 'risk outside the measured axes')
   #   extended: full + voice & accountability + nearby conflict (omitted-factor check)
   lenses: {harm: harm, full: risk, stability: polstab, extended: extended}
+  # expected levels come from `model`; `check_model` is the model-dependence check.
+  # Rerun (Dec 2026): XGBoost beats the ordinal logit for Canada and the US (Phase 8), but
+  # as the expected-level model it judges each place by look-alike places and absorbs
+  # group-wide gaps (the Gulf states' over-warning vanished; the logit on the same data
+  # keeps it). Phase 9 asks what one rule over measured harm supports, so the logit stays
+  # primary and XGBoost is the check (decision 2026-12-02, Phase 9 note).
+  model: logit
+  check_model: xgboost
   # flag when the model gives less than this probability to a level at least as high
   # (over-warned) or at least as low (under-warned) as the actual one
   tail: 0.10

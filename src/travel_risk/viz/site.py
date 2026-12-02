@@ -105,7 +105,7 @@ def _country_data(d: dict, countries: pd.DataFrame | None = None,
                 e = div.loc[(iso, i)]
                 exp[i] = {"actual": _num(e["actual"], 2), "harm": _num(e["expected_harm"], 3),
                           "full": _num(e["expected_full"], 3), "label": e["label"],
-                          "xgb_agrees": str(e.get("xgb_agrees"))}
+                          "check_agrees": str(e.get("check_agrees"))}
         m = mix[mix["iso3"] == iso]
         mixd = None
         if (m["source"] == "US deaths").any():
@@ -149,7 +149,7 @@ def _consensus_rows(d: dict) -> list:
     for _, r in con.iterrows():
         rows.append({"iso3": r["iso3"], "name": r["name"],
                      "resid": _num(r["mean_resid_harm"], 2),
-                     "resid_xgb": _num(r.get("mean_resid_harm_xgb"), 2),
+                     "resid_check": _num(r.get("mean_resid_harm_check"), 2),
                      "above": int(r["n_above"]), "below": int(r["n_below"]),
                      "levels": [_num(r[f"level_{i}"], 0) for i in ["canada", "us", "uk"]],
                      "labels": [r.get(f"label_{i}", "") for i in ["canada", "us", "uk"]]})

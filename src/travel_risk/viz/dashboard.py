@@ -94,7 +94,7 @@ def country_tab(d: dict, iso3: str, dark: bool) -> None:
     for issuer, name in vd.ISSUERS.items():
         if issuer in dv.index:
             lab = dv.at[issuer, "label"]
-            note = "" if str(dv.at[issuer, "xgb_agrees"]) != "False" or lab == "in line" \
+            note = "" if str(dv.at[issuer, "check_agrees"]) != "False" or lab == "in line" \
                 else " *(depends on the model: the tree model disagrees)*"
             st.markdown(f"**{name}:** {lab}{note}. {LABEL_HELP.get(lab, '')}")
     st.caption("Expected levels come from ordinal logistic models fitted on the other "
@@ -136,7 +136,7 @@ def divergence_tab(d: dict, dark: bool) -> None:
     else:
         con = con.reindex(con["mean_resid_harm"].abs().sort_values(ascending=False).index)
     cols = {"name": "place", "mean_resid_harm": "mean residual (logit)",
-            "mean_resid_harm_xgb": "mean residual (trees)",
+            "mean_resid_harm_check": "mean residual (check model)",
             "n_above": "issuers flagging above", "n_below": "issuers flagging below",
             "level_canada": "Canada level", "level_us": "US level",
             "level_uk": "UK level (2 = levels 2-3)", "label_canada": "Canada",

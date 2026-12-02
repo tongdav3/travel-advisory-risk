@@ -333,3 +333,97 @@ leaderboard (↻) and gives the current-window gap in the profile caveats ("rece
 escalation" / "conflict has eased"). It also adds a "war next door" caveat for
 over-warned places with 1,000+ conflict deaths a year within 1,000 km of the capital
 (Russia, Belarus...), since only deaths inside a country count as measured danger.
+
+## Rerun, December 2026
+
+**Inputs.** Phase 2 indicators: calibrated WHO homicide, WHO 2023 road deaths (log1p),
+and conflict deaths recency-weighted through October 2026 (2026 provisional). The current
+conflict data are now in the main measure, so the separate recency check and the site's
+↻ markers above are superseded. Same lenses, tail rule (10%) and minimum-evidence rule.
+
+**Which model sets the expected level.** Phase 8 found XGBoost predicts the ratings
+better than the ordinal logit for Canada and the US (+0.08 QWK). It was tried as the
+expected-level model and rejected:
+- XGBoost judges each place partly by look-alike places. When a whole group shares a
+  distinctive profile and the same rating, it learns that rating as "normal" for the
+  profile.
+- The Gulf states share very low homicide and perceived danger and are all rated 1-2 by
+  Canada and the US. Under XGBoost their harm residuals fell from +1.3 to +1.5 (logit,
+  same new data) to +0.4 to +1.0, and every Gulf flag disappeared.
+- Monotonicity constraints cannot be imposed on a multiclass model.
+
+Phase 9 asks what one rule over measured harm supports, so the **logit stays primary**
+(config `divergence.model`), with **XGBoost as the check** (`check_model`). The check
+columns are renamed `resid_harm_check` and `check_agrees` (were `*_xgb`). Residual
+rankings agree across the two models: Spearman 0.84-0.92.
+
+**Flags (tail probability < 10%).** 31 issuer-place pairs (was 32); 22 are unchanged.
+
+Over-warned, above harm and stability unless noted:
+- **Belarus, North Korea, Cuba:** all three issuers.
+- **Russia:** UK.
+- **The Gulf:**
+  - Canada: Bahrain, Kuwait, Oman, **Saudi Arabia (new)**.
+  - US: UAE, Oman, Qatar; Bahrain is above harm, in line with stability.
+- **Macao, Uganda and Trinidad and Tobago (new):** US.
+- **Mauritania:** Canada and the US.
+- **Above harm, in line with stability:**
+  - Canada: Eritrea, Iraq, Venezuela, Burundi (Iraq, Venezuela and Burundi new).
+  - US: Libya.
+
+Under-warned:
+- **Ecuador:** US, new (homicide 45.7). The XGBoost check agrees.
+- **Ethiopia:** US.
+- **Palestine:** Canada.
+- **Ukraine:** UK, its regional-only scale.
+- XGBoost does not confirm the last three.
+
+**No longer flagged:**
+- **Iran** (all three). Its 2025-26 conflict deaths now enter the measure (+1.36 serious
+  index), so its high levels are in line with measured harm.
+- **Dominican Republic** (Canada; WHO road deaths 64.6 -> 30.8), **Ethiopia** (Canada;
+  its war ended), **Mexico** (US; conflict fell), Libya (Canada), Kuwait (US), Palestine
+  (UK), Guinea-Bissau (US).
+
+**Consensus ranking** (mean harm residual over the three issuers):
+- Most over-warned: Belarus +2.19, North Korea +1.62, Russia +1.51, Cuba +1.35, Iraq
+  +1.29, Venezuela +1.27, Mauritania +1.22, Libya +1.21, Burundi, Saudi Arabia, South
+  Sudan, Eritrea, Israel, Oman, Bahrain.
+- Most under-warned: Ecuador -0.91, Mexico -0.82, Zambia -0.80, Micronesia, Argentina,
+  Mongolia, Kazakhstan, Belize, Montenegro, Palestine, Vietnam -0.62, Barbados, Ethiopia.
+- The Dominican Republic (was -1.43) and Mozambique leave the list. Vietnam falls from
+  -1.10 to -0.62 and is unflagged.
+
+**Bias by region** (harm lens; CA / UK / US mean residual, bootstrap CI):
+- **Middle East, North Africa, Afghanistan & Pakistan:** +0.54 / +0.24 / +0.64 (was
+  +0.67 / +0.32 / +0.74). Every CI excludes zero.
+  - Full lens (with stability): Canada +0.32 [0.01, 0.62], US +0.45 [0.19, 0.72].
+  - The bias persists, smaller, now that Iran's conflict is counted.
+- **Sub-Saharan Africa:** +0.06 / -0.03 / +0.08 (none flagged). South Asia is about zero.
+- **New: low-income places** are rated above measured harm by Canada (+0.33 [0.08, 0.61])
+  and the US (+0.39 [0.11, 0.68]; full lens +0.29 [0.03, 0.57]). Before, the US figure
+  straddled zero. High-income places sit slightly below for the UK (-0.10).
+
+**Why the gaps exist** (all hold):
+- **US risk tags, rated above the full model:**
+  - Wrongful detention: +0.70 / +0.56 / +0.57 (CA / UK / US).
+  - Armed conflict: +0.47 (Canada) and +0.70 (US).
+  - Terrorism and crime: US +0.23 and +0.20.
+- **Voice and accountability explains part of the Gulf and Middle East gap; nearby
+  conflict explains none.**
+  - MENA residual for the full model: Canada 0.32 -> 0.26 with VA, US 0.45 -> 0.37.
+  - Gulf residuals fall by about 0.3-0.4 with VA but stay at about +0.3 to +1.3.
+- **Localization:** 10 of Canada's 15 most under-warned places carry a regional advisory
+  (67% vs 34% of all places): Ecuador, Mexico, Palestine, Colombia, Zambia, Argentina,
+  Armenia, Malaysia, Uruguay, Mozambique.
+- **Where the three disagree widely,** the UK's level is closest to measured harm in 14
+  of 25 places (Canada 6, US 5).
+- **Missed harm:** with stability held fixed, conflict deaths still add a little (rho
+  0.21-0.24 for Canada and the US). Homicide, road deaths and perceived danger add almost
+  nothing (|rho| <= 0.14).
+
+**Partly rated places** (`09_outside_sensitivity.csv`, rerun):
+- Adding them to each issuer's analyses still moves nothing by more than 0.04 (QWK, rho,
+  coefficients, MENA residual).
+- Their estimated gaps: the US -0.89 by Canada, -0.47 by the UK; Canada -0.60 by the US,
+  -0.15 by the UK; the UK +0.68 by Canada, +0.55 by the US. None flagged.

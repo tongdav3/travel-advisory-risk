@@ -19,6 +19,9 @@ from travel_risk.viz import data as vd
 
 GAP = 0.5            # |actual - expected level| (harm lens) treated as a notable gap
 ISSUER_NAME = {"canada": "Canada", "us": "the US", "uk": "the UK"}
+# how the site describes the Phase 9 check model (config divergence.check_model)
+CHECK_KIND = {"xgboost": "tree-based", "logit": "simpler (linear)"}[
+    vd.CFG["divergence"]["check_model"]]
 ISSUER_CAP = {"canada": "Canada", "us": "The US", "uk": "The UK"}
 
 
@@ -150,12 +153,12 @@ def caveats(a: pd.DataFrame | None = None, div: pd.DataFrame | None = None) -> d
                                f"{verb} against travel to specific regions rather than the whole "
                                "country. The national level understates danger concentrated there, "
                                "while other regions may be much safer.")
-            doubt = [ISSUER_NAME[i] for i in under if str(g.at[i, "xgb_agrees"]) == "False"]
+            doubt = [ISSUER_NAME[i] for i in under if str(g.at[i, "check_agrees"]) == "False"]
             if doubt:
-                outside.append(f"<b>Uncertain result.</b> For {_join(doubt)}, a second, tree-based "
-                               "model finds a much smaller gap, in line with how the same government "
-                               "rates similar places. That part of the result rests on extrapolating "
-                               "unusually extreme values.")
+                outside.append(f"<b>Uncertain result.</b> For {_join(doubt)}, a second, "
+                               f"{CHECK_KIND} model finds a much smaller gap or none, in line with how "
+                               "the same government rates similar places. That part of the result "
+                               "depends on which model is used.")
             if "uk" in under and r["uk_level"] == 1 and bool(r["uk_regional"]):
                 outside.append("<b>The UK scale.</b> The UK warns against all or most travel to "
                                "parts of the country, but its whole-country level counts any "
@@ -197,10 +200,10 @@ def leaderboards() -> dict:
     out = {}
     for issuer, g in div.groupby("issuer"):
         g = g.sort_values("resid_harm", ascending=False)
-        out[issuer] = [[r.iso3, round(r.resid_harm, 2), str(r.xgb_agrees) != "False",
+        out[issuer] = [[r.iso3, round(r.resid_harm, 2), str(r.check_agrees) != "False",
                         r.label.startswith(("above harm", "below harm"))]
                        for r in g.itertuples()]
-    m = div.groupby("iso3").agg(gap=("resid_harm", "mean"), xgb=("resid_harm_xgb", "mean"),
+    m = div.groupby("iso3").agg(gap=("resid_harm", "mean"), xgb=("resid_harm_check", "mean"),
                                 n_flags=("label", lambda s: int(s.str.startswith(("above harm", "below harm")).sum())))
     m = m.sort_values("gap", ascending=False)
     out["all"] = [[iso, round(float(r["gap"]), 2),

@@ -91,7 +91,7 @@ def build() -> dict[str, pd.DataFrame]:
 
     div = pd.read_csv(interpret.DIVERGENCE, keep_default_na=False, na_values=[""])
     keep = ["issuer", "iso3", "actual", "expected_harm", "expected_full", "expected_extended",
-            "resid_harm", "resid_full", "resid_extended", "resid_harm_xgb", "xgb_agrees",
+            "resid_harm", "resid_full", "resid_extended", "resid_harm_check", "check_agrees",
             "extended_explains", "label", "n_missing"]
     div = div[[k for k in keep if k in div.columns]]
 

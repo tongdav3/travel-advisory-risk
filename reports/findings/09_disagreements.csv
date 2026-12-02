@@ -1,26 +1,26 @@
 iso3,resid_canada,resid_uk,resid_us,closest,ca_level,us_level,uk_level,name
-TCD,0.04,0.07,1.07,canada,2,3,1,Chad
-GUY,0.01,-0.41,0.96,canada,1,2,0,Guyana
-HND,0.06,-0.44,0.84,canada,1,2,0,Honduras
-NIC,0.22,-0.32,1.09,canada,1,2,0,Nicaragua
-ARE,0.52,-0.19,1.43,uk,1,2,0,United Arab Emirates
-UGA,0.81,-0.52,1.77,uk,2,3,0,Uganda
-TTO,0.41,-0.37,1.26,uk,1,2,0,Trinidad and Tobago
-RWA,-1.1,0.49,0.88,uk,0,2,1,Rwanda
-QAT,0.58,-0.19,1.4,uk,1,2,0,Qatar
-OMN,1.51,-0.23,1.42,uk,2,2,0,Oman
-MAC,0.69,-0.03,1.62,uk,1,2,0,"Macao SAR, China"
-MMR,1.01,0.17,0.71,uk,3,3,1,Myanmar
-KWT,1.34,-0.27,1.33,uk,2,2,0,Kuwait
-IRQ,1.58,0.33,1.09,uk,3,3,1,Iraq
-GNB,0.34,-0.19,1.45,uk,1,2,0,Guinea-Bissau
-CAF,0.53,-0.23,0.3,uk,3,3,1,Central African Republic
-BHR,1.64,-0.16,1.53,uk,2,2,0,Bahrain
-LBY,2.04,0.52,2.0,uk,3,3,1,Libya
-UKR,0.04,-0.91,0.0,us,3,3,1,Ukraine
-LBN,0.46,-0.3,0.15,us,3,3,1,Lebanon
-PSE,-0.99,-0.91,0.0,us,2,3,1,West Bank and Gaza
-SDN,0.06,-0.82,0.03,us,3,3,1,Sudan
-SOM,0.18,-0.52,0.09,us,3,3,1,"Somalia, Fed. Rep."
-COD,0.32,-0.32,0.31,us,3,3,1,"Congo, Dem. Rep."
-VEN,1.57,0.39,0.37,us,3,2,1,"Venezuela, RB"
+GNB,0.25,-0.35,1.32,canada,1,2,0,Guinea-Bissau
+GUY,0.01,-0.43,0.99,canada,1,2,0,Guyana
+HND,-0.1,-0.56,0.75,canada,1,2,0,Honduras
+NIC,0.2,-0.33,1.12,canada,1,2,0,Nicaragua
+RWA,-0.63,0.73,1.26,canada,0,2,1,Rwanda
+TCD,0.09,0.13,1.04,canada,2,3,1,Chad
+ARE,0.62,-0.13,1.52,uk,1,2,0,United Arab Emirates
+BHR,1.49,-0.23,1.36,uk,2,2,0,Bahrain
+CAF,1.08,0.05,0.69,uk,3,3,1,Central African Republic
+COD,0.57,-0.05,0.38,uk,3,3,1,"Congo, Dem. Rep."
+IRQ,1.88,0.42,1.58,uk,3,3,1,Iraq
+KWT,1.4,-0.27,1.32,uk,2,2,0,Kuwait
+LBY,1.63,0.26,1.72,uk,3,3,1,Libya
+MAC,0.68,-0.05,1.54,uk,1,2,0,"Macao SAR, China"
+MMR,0.87,0.08,0.58,uk,3,3,1,Myanmar
+OMN,1.52,-0.22,1.41,uk,2,2,0,Oman
+QAT,0.54,-0.21,1.34,uk,1,2,0,Qatar
+TTO,0.54,-0.19,1.48,uk,1,2,0,Trinidad and Tobago
+UGA,1.0,-0.48,1.98,uk,2,3,0,Uganda
+VEN,2.07,0.7,1.02,uk,3,2,1,"Venezuela, RB"
+LBN,0.08,-0.59,0.01,us,3,3,1,Lebanon
+PSE,-1.0,-0.88,0.0,us,2,3,1,West Bank and Gaza
+SDN,0.02,-0.84,0.01,us,3,3,1,Sudan
+SOM,0.19,-0.38,0.05,us,3,3,1,"Somalia, Fed. Rep."
+UKR,0.01,-0.96,0.0,us,3,3,1,Ukraine

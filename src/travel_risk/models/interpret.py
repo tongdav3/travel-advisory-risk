@@ -36,7 +36,13 @@ def shap_importance(model, X: pd.DataFrame) -> pd.Series:
     return pd.Series(np.abs(sv).mean(axis=(0, 1)), index=X.columns).sort_values(ascending=False)
 
 
-def residuals(model: str = "logit", a: pd.DataFrame | None = None) -> pd.DataFrame:
+def _estimator(model: str | None = None):
+    """The configured expected-level model (`divergence.model`) or the named one."""
+    model = model or DCFG["model"]
+    return t.ordinal_logit() if model == "logit" else t.XGBLevel()
+
+
+def residuals(model: str | None = None, a: pd.DataFrame | None = None) -> pd.DataFrame:
     """Out-of-fold expected level per issuer, lens and place (unweighted model), with the
     residual (actual - expected) and the two tail probabilities P(Y >= actual), P(Y <=
     actual). model='xgboost' runs the same with XGBoost as a model-dependence check."""
@@ -45,7 +51,7 @@ def residuals(model: str = "logit", a: pd.DataFrame | None = None) -> pd.DataFra
     for issuer in t.MCFG["targets"]:
         y = t.target(a, issuer)
         for lens, spec in DCFG["lenses"].items():
-            est = t.ordinal_logit() if model == "logit" else t.XGBLevel()
+            est = _estimator(model)
             _, oof = t.cross_validate(est, t.design(a, spec), y, weighted=False)
             P = oof.to_numpy()
             cls = np.array([int(c[1:]) for c in oof.columns])
@@ -76,12 +82,12 @@ def _label(row, tail: float) -> str:
     return "in line"
 
 
-def divergence(r: pd.DataFrame | None = None, rx: pd.DataFrame | None = None,
+def divergence(r: pd.DataFrame | None = None, rc: pd.DataFrame | None = None,
                save: bool = True) -> pd.DataFrame:
     """One row per issuer and place: the harm and full lenses side by side, and a label.
     'above harm' / 'below harm' need a tail probability below `tail` under the harm lens;
     the full lens then says whether political stability accounts for it. With the
-    XGBoost residuals `rx`, adds the XGBoost harm residual and `xgb_agrees` (same sign and
+    check-model residuals `rc`, adds the check model's harm residual and `check_agrees` (same sign and
     at least half the logit residual): a linear logit extrapolates extreme values (the
     Dominican Republic's road deaths), trees do not, so a disagreement marks a divergence
     that depends on the model."""
@@ -108,11 +114,11 @@ def divergence(r: pd.DataFrame | None = None, rx: pd.DataFrame | None = None,
     # a place missing most of the evidence gets an imputed expectation, not a judgment
     w["n_missing"] = t.design(a, "risk").isna().sum(axis=1).reindex(w["iso3"]).to_numpy()
     w.loc[w["n_missing"] > DCFG["max_missing"], "label"] = "insufficient evidence"
-    if rx is not None:
-        x = rx[rx["lens"] == "harm"].set_index(["issuer", "iso3"])["resid"]
-        w["resid_harm_xgb"] = x.reindex(pd.MultiIndex.from_frame(w[["issuer", "iso3"]])).to_numpy()
-        w["xgb_agrees"] = ((np.sign(w["resid_harm_xgb"]) == np.sign(w["resid_harm"]))
-                           & (w["resid_harm_xgb"].abs() >= 0.5 * w["resid_harm"].abs()))
+    if rc is not None:
+        x = rc[rc["lens"] == "harm"].set_index(["issuer", "iso3"])["resid"]
+        w["resid_harm_check"] = x.reindex(pd.MultiIndex.from_frame(w[["issuer", "iso3"]])).to_numpy()
+        w["check_agrees"] = ((np.sign(w["resid_harm_check"]) == np.sign(w["resid_harm"]))
+                             & (w["resid_harm_check"].abs() >= 0.5 * w["resid_harm"].abs()))
     w = w.join(a[["name", "region", "income_group"]], on="iso3").round(3)
     if save:
         w.to_csv(DIVERGENCE, index=False)
@@ -129,8 +135,8 @@ def consensus(div: pd.DataFrame) -> pd.DataFrame:
     g = d.groupby(["iso3", "name"])
     out = pd.DataFrame({"n_above": g["above"].sum(), "n_below": g["below"].sum(),
                         "mean_resid_harm": g["resid_harm"].mean().round(2)})
-    if "resid_harm_xgb" in d:
-        out["mean_resid_harm_xgb"] = g["resid_harm_xgb"].mean().round(2)
+    if "resid_harm_check" in d:
+        out["mean_resid_harm_check"] = g["resid_harm_check"].mean().round(2)
     lv = d.pivot_table(index="iso3", columns="issuer", values="actual")
     out = out.join(lv.add_prefix("level_"), on="iso3")
     labels = d.pivot_table(index="iso3", columns="issuer", values="label", aggfunc="first")
@@ -152,13 +158,13 @@ def contributions(issuer: str, lens: str = "harm") -> pd.DataFrame:
     return c.T.groupby(level=0).sum().T[list(X.columns)]
 
 
-def model_agreement(r_logit: pd.DataFrame, r_xgb: pd.DataFrame) -> pd.DataFrame:
-    """Spearman between logit and XGBoost residuals per issuer and lens: is the divergence
-    ranking a property of the data or of the model family?"""
+def model_agreement(r_main: pd.DataFrame, r_check: pd.DataFrame) -> pd.DataFrame:
+    """Spearman between the primary and check model residuals per issuer and lens: is the
+    divergence ranking a property of the data or of the model family?"""
     from scipy import stats
-    m = r_logit.merge(r_xgb, on=["issuer", "lens", "iso3"], suffixes=("_logit", "_xgb"))
+    m = r_main.merge(r_check, on=["issuer", "lens", "iso3"], suffixes=("_main", "_check"))
     return (m.groupby(["issuer", "lens"])
-             .apply(lambda g: round(stats.spearmanr(g["resid_logit"], g["resid_xgb"])[0], 3),
+             .apply(lambda g: round(stats.spearmanr(g["resid_main"], g["resid_check"])[0], 3),
                     include_groups=False)
              .unstack("lens"))
 
@@ -232,12 +238,13 @@ def plot_consensus(c: pd.DataFrame, top: int = 12) -> None:
     d = pd.concat([c.head(top), c.tail(top)])
     y = np.arange(len(d))
     fig, ax = plt.subplots(figsize=(7, 0.3 * len(d) + 1))
-    ax.scatter(d["mean_resid_harm"], y, color="k", label="ordinal logit", zorder=3)
-    if "mean_resid_harm_xgb" in d:
-        ax.scatter(d["mean_resid_harm_xgb"], y, facecolors="none", edgecolors="tab:red",
-                   label="XGBoost", zorder=3)
-        ax.hlines(y, d[["mean_resid_harm", "mean_resid_harm_xgb"]].min(axis=1),
-                  d[["mean_resid_harm", "mean_resid_harm_xgb"]].max(axis=1), color="0.7")
+    names = {"logit": "ordinal logit", "xgboost": "XGBoost"}
+    ax.scatter(d["mean_resid_harm"], y, color="k", label=names[DCFG["model"]], zorder=3)
+    if "mean_resid_harm_check" in d:
+        ax.scatter(d["mean_resid_harm_check"], y, facecolors="none", edgecolors="tab:red",
+                   label=names[DCFG["check_model"]], zorder=3)
+        ax.hlines(y, d[["mean_resid_harm", "mean_resid_harm_check"]].min(axis=1),
+                  d[["mean_resid_harm", "mean_resid_harm_check"]].max(axis=1), color="0.7")
     ax.axvline(0, color="0.6", lw=1)
     ax.axhline(top - 0.5, color="0.85", lw=1)
     ax.set_yticks(y, d["name"].str.slice(0, 26), fontsize=8)
@@ -270,7 +277,7 @@ def extension_check(focus=("BLR", "PRK", "CUB", "RUS", "MAC", "IRN", "LBY", "KWT
     for issuer in t.MCFG["targets"]:
         y = t.target(a, issuer)
         for name, cols in specs.items():
-            s, oof = t.cross_validate(t.ordinal_logit(), a[cols], y, weighted=False)
+            s, oof = t.cross_validate(_estimator(), a[cols], y, weighted=False)
             cls = np.array([int(c[1:]) for c in oof.columns])
             r = y - oof.to_numpy() @ cls
             rows.append({"issuer": issuer, "spec": name, "qwk": round(s["qwk"].mean(), 3),
@@ -358,7 +365,7 @@ def outside_gaps() -> pd.DataFrame:
         rec = {"issuer": issuer, "iso3": o.index, "actual": act}
         for lens in ("harm", "full"):
             spec = DCFG["lenses"][lens]
-            m = t.ordinal_logit().fit(t.design(rated, spec), y)
+            m = _estimator().fit(t.design(rated, spec), y)
             P = m.predict_proba(t.design(o, spec))
             cls = np.asarray(m.classes_)
             rec[f"expected_{lens}"] = P @ cls
@@ -368,7 +375,7 @@ def outside_gaps() -> pd.DataFrame:
         rows.append(pd.DataFrame(rec))
     r = pd.concat(rows, ignore_index=True)
     r["label"] = r.apply(_label, axis=1, tail=DCFG["tail"])
-    r["xgb_agrees"] = ""                 # the tree-model check is run on the common set only
+    r["check_agrees"] = ""               # the check model is run on the common set only
     return r.round(3)
 
 
@@ -398,7 +405,7 @@ def outside_sensitivity() -> pd.DataFrame:
             coef = pd.Series(m[-1].coef_, index=m[:-1].get_feature_names_out())
             for c in ["ind_political_stability", "ind_homicide_log", "ind_road_deaths_log", "ind_conflict_total_log"]:
                 rec[f"coef_{c.replace('ind_', '').replace('_log', '')}"] = round(float(coef[c]), 2)
-            _, oof = t.cross_validate(t.ordinal_logit(), t.design(a, "harm"), y, weighted=False)
+            _, oof = t.cross_validate(_estimator(), t.design(a, "harm"), y, weighted=False)
             cls = np.array([int(c[1:]) for c in oof.columns])
             resid = y - oof.to_numpy() @ cls
             mena = a["region"].str.contains("Middle East", na=False)

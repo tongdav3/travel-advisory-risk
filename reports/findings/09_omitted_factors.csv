@@ -1,73 +1,73 @@
 issuer,factor,lens,n_with,diff,p
-canada,US tag: armed_conflict,full,16,0.51,0.0014
-canada,US tag: armed_conflict,extended,16,0.43,0.0103
-canada,US tag: crime,full,89,0.04,0.1448
-canada,US tag: crime,extended,89,0.05,0.1481
-canada,US tag: health,full,48,0.05,0.0998
-canada,US tag: health,extended,48,0.06,0.1906
-canada,US tag: kidnapping,full,34,0.01,0.6274
-canada,US tag: kidnapping,extended,34,0.06,0.3134
-canada,US tag: landmines_uxo,full,25,0.21,0.013
-canada,US tag: landmines_uxo,extended,25,0.12,0.1855
-canada,US tag: natural_disaster,full,6,0.26,0.2136
-canada,US tag: natural_disaster,extended,6,0.24,0.2095
-canada,US tag: other,full,22,0.54,0.0017
-canada,US tag: other,extended,22,0.4,0.0288
-canada,US tag: terrorism,full,68,0.17,0.0066
-canada,US tag: terrorism,extended,68,0.2,0.0082
-canada,US tag: unrest,full,61,0.07,0.2133
-canada,US tag: unrest,extended,61,0.09,0.1503
-canada,US tag: wrongful_detention,full,8,0.76,0.004
-canada,US tag: wrongful_detention,extended,8,0.46,0.196
-canada,ca_regional,full,65,-0.32,0.0023
-canada,ca_regional,extended,65,-0.36,0.0001
-canada,uk_regional,full,56,-0.13,0.4062
-canada,uk_regional,extended,56,-0.11,0.3114
-uk,US tag: armed_conflict,full,16,0.06,0.6757
-uk,US tag: armed_conflict,extended,16,-0.03,0.6826
-uk,US tag: crime,full,89,-0.0,0.3567
-uk,US tag: crime,extended,89,-0.01,0.3759
-uk,US tag: health,full,48,-0.05,0.1039
-uk,US tag: health,extended,48,-0.08,0.1091
-uk,US tag: kidnapping,full,34,0.12,0.1349
-uk,US tag: kidnapping,extended,34,0.16,0.0904
-uk,US tag: landmines_uxo,full,25,0.0,0.5154
-uk,US tag: landmines_uxo,extended,25,-0.05,0.2843
-uk,US tag: natural_disaster,full,6,0.01,0.8966
-uk,US tag: natural_disaster,extended,6,0.03,0.9793
-uk,US tag: other,full,22,0.25,0.3458
-uk,US tag: other,extended,22,0.15,0.5034
-uk,US tag: terrorism,full,68,0.02,0.9903
-uk,US tag: terrorism,extended,68,0.03,0.5867
-uk,US tag: unrest,full,61,0.05,0.7594
-uk,US tag: unrest,extended,61,0.06,0.5927
-uk,US tag: wrongful_detention,full,8,0.57,0.021
-uk,US tag: wrongful_detention,extended,8,0.35,0.0698
-uk,ca_regional,full,65,0.16,0.0115
-uk,ca_regional,extended,65,0.12,0.0318
-uk,uk_regional,full,56,0.29,0.0
-uk,uk_regional,extended,56,0.28,0.0
-us,US tag: armed_conflict,full,16,0.7,0.0004
-us,US tag: armed_conflict,extended,16,0.57,0.0008
-us,US tag: crime,full,89,0.17,0.0019
-us,US tag: crime,extended,89,0.19,0.0021
-us,US tag: health,full,48,0.23,0.0015
-us,US tag: health,extended,48,0.25,0.0025
-us,US tag: kidnapping,full,34,-0.07,0.8924
-us,US tag: kidnapping,extended,34,-0.01,0.619
-us,US tag: landmines_uxo,full,25,0.26,0.0093
-us,US tag: landmines_uxo,extended,25,0.18,0.0805
-us,US tag: natural_disaster,full,6,0.11,0.4466
-us,US tag: natural_disaster,extended,6,0.14,0.4291
-us,US tag: other,full,22,0.48,0.0085
-us,US tag: other,extended,22,0.32,0.107
-us,US tag: terrorism,full,68,0.24,0.0012
-us,US tag: terrorism,extended,68,0.27,0.0009
-us,US tag: unrest,full,61,0.16,0.0109
-us,US tag: unrest,extended,61,0.2,0.008
-us,US tag: wrongful_detention,full,8,0.6,0.042
-us,US tag: wrongful_detention,extended,8,0.31,0.3671
-us,ca_regional,full,65,-0.1,0.3682
-us,ca_regional,extended,65,-0.15,0.1241
-us,uk_regional,full,56,-0.14,0.5653
-us,uk_regional,extended,56,-0.12,0.4038
+canada,US tag: armed_conflict,full,16,0.47,0.0024
+canada,US tag: armed_conflict,extended,16,0.4,0.0105
+canada,US tag: crime,full,89,0.07,0.0588
+canada,US tag: crime,extended,89,0.07,0.1308
+canada,US tag: health,full,48,0.1,0.0538
+canada,US tag: health,extended,48,0.08,0.1707
+canada,US tag: kidnapping,full,34,-0.04,0.9852
+canada,US tag: kidnapping,extended,34,0.03,0.4849
+canada,US tag: landmines_uxo,full,25,0.22,0.0138
+canada,US tag: landmines_uxo,extended,25,0.12,0.1999
+canada,US tag: natural_disaster,full,6,0.21,0.3891
+canada,US tag: natural_disaster,extended,6,0.23,0.1951
+canada,US tag: other,full,22,0.59,0.0005
+canada,US tag: other,extended,22,0.44,0.014
+canada,US tag: terrorism,full,68,0.15,0.0209
+canada,US tag: terrorism,extended,68,0.2,0.0088
+canada,US tag: unrest,full,61,0.05,0.27
+canada,US tag: unrest,extended,61,0.08,0.2216
+canada,US tag: wrongful_detention,full,8,0.7,0.008
+canada,US tag: wrongful_detention,extended,8,0.4,0.233
+canada,ca_regional,full,65,-0.29,0.0026
+canada,ca_regional,extended,65,-0.33,0.0001
+canada,uk_regional,full,56,-0.11,0.5368
+canada,uk_regional,extended,56,-0.09,0.3568
+uk,US tag: armed_conflict,full,16,0.05,0.8152
+uk,US tag: armed_conflict,extended,16,-0.03,0.6453
+uk,US tag: crime,full,89,0.0,0.4426
+uk,US tag: crime,extended,89,-0.01,0.3865
+uk,US tag: health,full,48,-0.05,0.2474
+uk,US tag: health,extended,48,-0.09,0.1441
+uk,US tag: kidnapping,full,34,0.1,0.067
+uk,US tag: kidnapping,extended,34,0.15,0.0508
+uk,US tag: landmines_uxo,full,25,0.01,0.7011
+uk,US tag: landmines_uxo,extended,25,-0.06,0.4671
+uk,US tag: natural_disaster,full,6,-0.0,0.611
+uk,US tag: natural_disaster,extended,6,0.06,0.8615
+uk,US tag: other,full,22,0.27,0.3295
+uk,US tag: other,extended,22,0.16,0.6251
+uk,US tag: terrorism,full,68,0.02,0.5942
+uk,US tag: terrorism,extended,68,0.04,0.3261
+uk,US tag: unrest,full,61,0.05,0.9735
+uk,US tag: unrest,extended,61,0.06,0.4492
+uk,US tag: wrongful_detention,full,8,0.56,0.0239
+uk,US tag: wrongful_detention,extended,8,0.38,0.0659
+uk,ca_regional,full,65,0.16,0.0059
+uk,ca_regional,extended,65,0.13,0.0194
+uk,uk_regional,full,56,0.3,0.0
+uk,uk_regional,extended,56,0.29,0.0
+us,US tag: armed_conflict,full,16,0.7,0.0006
+us,US tag: armed_conflict,extended,16,0.58,0.0005
+us,US tag: crime,full,89,0.2,0.0004
+us,US tag: crime,extended,89,0.21,0.0011
+us,US tag: health,full,48,0.28,0.0003
+us,US tag: health,extended,48,0.27,0.0011
+us,US tag: kidnapping,full,34,-0.11,0.7595
+us,US tag: kidnapping,extended,34,-0.04,0.6985
+us,US tag: landmines_uxo,full,25,0.25,0.0094
+us,US tag: landmines_uxo,extended,25,0.15,0.1029
+us,US tag: natural_disaster,full,6,0.08,0.4646
+us,US tag: natural_disaster,extended,6,0.13,0.2969
+us,US tag: other,full,22,0.52,0.0023
+us,US tag: other,extended,22,0.34,0.0845
+us,US tag: terrorism,full,68,0.23,0.0037
+us,US tag: terrorism,extended,68,0.27,0.0008
+us,US tag: unrest,full,61,0.14,0.0233
+us,US tag: unrest,extended,61,0.18,0.0113
+us,US tag: wrongful_detention,full,8,0.57,0.0351
+us,US tag: wrongful_detention,extended,8,0.28,0.4061
+us,ca_regional,full,65,-0.08,0.4243
+us,ca_regional,extended,65,-0.12,0.1806
+us,uk_regional,full,56,-0.1,0.7884
+us,uk_regional,extended,56,-0.09,0.5576
